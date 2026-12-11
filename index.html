@@ -400,11 +400,15 @@
       .budget-field input:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: transparent; }
       @media (max-width: 380px) { .budget-field { grid-template-columns: 1fr 128px; } }
       /* ---------- grafik ---------- */
+      /* Tiap grafik Statistik punya kartu berborder sendiri-sendiri:
+         Arus Kas, Pengeluaran, dan Diagram Kategori tidak lagi berada
+         dalam satu border besar yang sama. */
+      .chart-card { margin-bottom: 12px; }
       .chart-title { font-size: 0.9rem; font-weight: 700; margin: 2px 0 2px; }
       .chart-sub { font-size: 0.78rem; color: var(--muted); margin: 0 0 8px; }
       .chart-svg { width: 100%; height: auto; display: block; }
       .chart-svg text { font-family: inherit; }
-      .donut-wrap { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+      .donut-wrap { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
       .donut-wrap svg { width: 132px; height: 132px; flex: none; }
       .donut-legend { flex: 1; min-width: 0; display: grid; gap: 7px; }
       .legend-row { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; }
@@ -992,7 +996,7 @@
       <!-- ===== Statistik ===== -->
       <section class="page" id="page-statistik" hidden>
         <h2 class="page-title">Statistik</h2>
-        <div class="card" id="chartCard"></div>
+        <div id="chartCard"></div>
         <h2 class="sec">Total Per Bulan</h2>
         <div class="card monthly-card" id="monthlyCard"></div>
       </section>
@@ -1476,8 +1480,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v15";
+      var APP_VERSION = "v16";
       var WHATS_NEW = {
+        "v16": [
+          "Statistik — Arus Kas, Pengeluaran, dan Diagram Kategori kini terpisah, masing-masing dengan border sendiri.",
+          "Grafik — batang pengeluaran selalu merah, batang pemasukan selalu hijau."
+        ],
         "v15": [
           "Sapaan Beranda — latar kotaknya kini transparan, bordernya tetap."
         ],
@@ -1715,6 +1723,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "untuk mencatat sendiri.": "to add one yourself.",
         "Arus Kas 6 Bulan Terakhir": "Cash Flow, Last 6 Months",
         "Pengeluaran 6 Bulan Terakhir": "Expenses, Last 6 Months",
+        "Pengeluaran Per Kategori": "Spending By Category",
         "Total Keluar": "Total Expenses",
         "Grafik Batang Pengeluaran 6 Bulan Terakhir": "Bar Chart Of Expenses For The Last 6 Months",
         "Grafik Arus Kas Masuk Dan Keluar 6 Bulan Terakhir": "Cash Flow Chart Of Income And Expenses For The Last 6 Months",
@@ -1858,7 +1867,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         [/^Belum ada pengeluaran di (.+)\.$/, "No expenses in $1."],
         [/^Tidak ada catatan yang cocok dengan pencarianmu di (.+)\. Coba kata lain atau ganti bulan\.$/, "No records match your search in $1. Try another word or change the month."],
         [/^Ada (\d+) catatan di bulan lain — saldo & total keseluruhan di atas menghitung semua bulan\.$/, "There are $1 records in other months — the balance & grand total above count all months."],
-        [/^Total (Rp [\d.,]+) · batang hijau tua = (.+)$/, "Total $1 · dark green bar = $2"],
+        [/^Total (Rp [\d.,]+) · batang merah tua = (.+)$/, "Total $1 · dark red bar = $2"],
         [/^Kategori “(.+)” ditambahkan\.$/, "Category “$1” added."],
         [/^Kategori “(.+)” dihapus\.$/, "Category “$1” deleted."],
         [/^Hapus Kategori (.+)$/, function (m) { return "Delete Category " + catEn(m[1]); }],
@@ -2270,7 +2279,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function renderCharts() {
         var card = $("chartCard");
         if (!card) return;
-        /* Batang pengeluaran 6 bulan berakhir di bulan yang ditampilkan. */
+        /* Batang pengeluaran 6 bulan berakhir di bulan yang ditampilkan.
+           Aturan warna: keluar/pengeluaran selalu merah, masuk/pemasukan
+           selalu hijau — jangan sampai tertukar. */
         var months = [];
         for (var i = 5; i >= 0; i--) {
           var d = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - i, 1);
@@ -2294,7 +2305,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             ? '<text x="' + (x + bw / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">' + fmtCompact(m.out) + '</text>'
             : "") +
             '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="5" fill="' +
-            (isView ? "#0c7a4c" : "#3ecf8e") + '" opacity="' + (isView ? "1" : "0.55") + '"></rect>' +
+            (isView ? "#bf3b21" : "#ff8266") + '" opacity="' + (isView ? "1" : "0.55") + '"></rect>' +
             '<text x="' + (x + bw / 2) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="11" font-weight="' +
             (isView ? "800" : "600") + '" fill="' + (isView ? "var(--ink)" : "var(--muted)") + '">' +
             esc(shortMonth.format(m.date)) + '</text>';
@@ -2318,11 +2329,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }).join("");
         var cfSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik Arus Kas Masuk Dan Keluar 6 Bulan Terakhir">' +
           '<line x1="6" y1="' + base + '" x2="' + (W - 6) + '" y2="' + base + '" stroke="var(--line)" stroke-width="1.5"></line>' + cfBars + '</svg>';
-        var html = '<div class="chart-title">Arus Kas 6 Bulan Terakhir</div>' +
+        var html = '<div class="card chart-card"><div class="chart-title">Arus Kas 6 Bulan Terakhir</div>' +
           '<div class="legend-inline"><span><span class="dot in"></span>Masuk</span><span><span class="dot out"></span>Keluar</span></div>' +
-          cfSvg +
-          '<div class="chart-title" style="margin-top:16px">Pengeluaran 6 Bulan Terakhir</div>' +
-          '<p class="chart-sub">Total ' + fmtRp(total6) + ' · batang hijau tua = ' + monthFmt.format(viewMonth) + '</p>' + barSvg;
+          cfSvg + '</div>' +
+          '<div class="card chart-card"><div class="chart-title">Pengeluaran 6 Bulan Terakhir</div>' +
+          '<p class="chart-sub">Total ' + fmtRp(total6) + ' · batang merah tua = ' + monthFmt.format(viewMonth) + '</p>' + barSvg + '</div>';
         /* Diagram lingkaran per kategori untuk bulan yang ditampilkan. */
         var byCat = {}, mOut = 0;
         txs.forEach(function (t) {
@@ -2348,13 +2359,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               '<span class="legend-val">' + fmtRp(row.val) + '</span>' +
               '<span class="legend-pct">' + Math.round(row.val / mOut * 100) + '%</span></div>';
           }).join("");
-          html += '<div class="donut-wrap"><svg viewBox="0 0 132 132" role="img" aria-label="Diagram Lingkaran Pengeluaran Per Kategori ' +
+          html += '<div class="card chart-card"><div class="chart-title">Pengeluaran Per Kategori</div>' +
+            '<p class="chart-sub">' + monthFmt.format(viewMonth) + '</p>' +
+            '<div class="donut-wrap"><svg viewBox="0 0 132 132" role="img" aria-label="Diagram Lingkaran Pengeluaran Per Kategori ' +
             esc(monthFmt.format(viewMonth)) + '">' + segs +
             '<text x="66" y="63" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">' + fmtCompact(mOut) + '</text>' +
             '<text x="66" y="79" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">Total Keluar</text></svg>' +
-            '<div class="donut-legend">' + legend + '</div></div>';
+            '<div class="donut-legend">' + legend + '</div></div></div>';
         } else {
-          html += '<div class="empty-note">Belum ada pengeluaran di ' + monthFmt.format(viewMonth) + ' untuk diagram kategori.</div>';
+          html += '<div class="card chart-card"><div class="chart-title">Pengeluaran Per Kategori</div>' +
+            '<div class="empty-note">Belum ada pengeluaran di ' + monthFmt.format(viewMonth) + ' untuk diagram kategori.</div></div>';
         }
         card.innerHTML = html;
       }
