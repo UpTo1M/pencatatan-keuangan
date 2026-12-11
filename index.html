@@ -362,7 +362,7 @@
 
       /* Layar pembuka 3D berkilau (pola aplikasi keuangan: logo muncul
          bertahap — dompet, koin jatuh, nama naik per huruf — lalu kilau
-         menyapu sebagai aksen terakhir; singkat, sekitar 1,6 detik,
+         menyapu sebagai aksen terakhir; sekitar 2,6 detik,
          murni CSS tanpa unduhan tambahan). */
       .app-splash { position: relative; overflow: hidden; transition: opacity 0.34s ease, transform 0.34s ease; }
       .app-splash.splash-leave { opacity: 0; transform: scale(1.04); pointer-events: none; }
@@ -376,8 +376,8 @@
         position: absolute; inset: 2%; border-radius: 30%; border: 2px solid rgba(62,207,142,0.55);
         opacity: 0; animation: splashRing 1.9s ease-out 0.3s infinite;
       }
-      .logo3d { position: absolute; inset: 7%; transform-style: preserve-3d; animation: logoIn 0.85s cubic-bezier(0.2,1.35,0.35,1) both; }
-      .logo3d-tilt { position: absolute; inset: 0; transform-style: preserve-3d; animation: logoFloat 3.2s ease-in-out 0.85s infinite; }
+      .logo3d { position: absolute; inset: 7%; transform-style: preserve-3d; animation: logoIn 1.25s cubic-bezier(0.2,1.35,0.35,1) both; }
+      .logo3d-tilt { position: absolute; inset: 0; transform-style: preserve-3d; animation: logoFloat 3.2s ease-in-out 1.25s infinite; }
       .logo3d-edge {
         position: absolute; inset: 0; border-radius: 27%; transform: translateZ(-16px);
         background: linear-gradient(145deg, #0a4a30, #04241a);
@@ -389,14 +389,14 @@
         box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -14px 24px rgba(0,0,0,0.35), 0 24px 38px rgba(0,0,0,0.38);
       }
       .logo3d-face svg { position: absolute; inset: 4%; width: 92%; height: 92%; display: block; }
-      .logo3d .part-wallet { transform-box: fill-box; transform-origin: 50% 60%; animation: walletPop 0.7s cubic-bezier(0.2,1.35,0.35,1) 0.05s both; }
-      .logo3d .part-coin { transform-box: fill-box; transform-origin: 50% 100%; animation: coinDrop 0.85s cubic-bezier(0.25,1.4,0.4,1) 0.2s both; }
-      .logo3d .coin-glint { transform-box: fill-box; transform-origin: center; opacity: 0; animation: coinGlint 2.7s ease-in-out 0.55s infinite; }
+      .logo3d .part-wallet { transform-box: fill-box; transform-origin: 50% 60%; animation: walletPop 1s cubic-bezier(0.2,1.35,0.35,1) 0.1s both; }
+      .logo3d .part-coin { transform-box: fill-box; transform-origin: 50% 100%; animation: coinDrop 1.25s cubic-bezier(0.25,1.4,0.4,1) 0.35s both; }
+      .logo3d .coin-glint { transform-box: fill-box; transform-origin: center; opacity: 0; animation: coinGlint 2.7s ease-in-out 0.9s infinite; }
       .logo3d-shine {
         position: absolute; top: -25%; bottom: -25%; left: 0; width: 55%; pointer-events: none;
         background: linear-gradient(100deg, transparent, rgba(255,255,255,0.08) 30%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0.08) 70%, transparent);
         transform: translateX(-230%) skewX(-18deg);
-        animation: logoShine 2.7s ease-in-out 0.35s infinite;
+        animation: logoShine 2.7s ease-in-out 0.6s infinite;
       }
       .spark {
         position: absolute; width: 18px; height: 18px; opacity: 0; pointer-events: none;
@@ -412,7 +412,7 @@
       .splash-shadow {
         position: absolute; left: 18%; right: 18%; bottom: -8%; height: 18px; border-radius: 50%;
         background: radial-gradient(ellipse, rgba(0,0,0,0.42), transparent 70%); filter: blur(4px);
-        animation: shadowPulse 3.2s ease-in-out 0.85s infinite;
+        animation: shadowPulse 3.2s ease-in-out 1.25s infinite;
       }
       .splash-name {
         display: flex; justify-content: center; font-size: 2.05rem; font-weight: 800;
@@ -422,13 +422,13 @@
         display: inline-block; opacity: 0; color: transparent;
         background: linear-gradient(100deg, var(--ink) 20%, #3ecf8e 48%, #f2c14e 56%, var(--ink) 82%);
         background-size: 220% 100%; -webkit-background-clip: text; background-clip: text;
-        animation: nameRise 0.55s cubic-bezier(0.2,1.3,0.4,1) forwards, nameShine 2.7s ease-in-out infinite;
-        animation-delay: calc(0.35s + var(--i) * 55ms), 0.95s;
+        animation: nameRise 0.8s cubic-bezier(0.2,1.3,0.4,1) forwards, nameShine 2.7s ease-in-out infinite;
+        animation-delay: calc(0.6s + var(--i) * 80ms), 1.5s;
       }
-      .app-splash .splash-status { animation: splashFade 0.6s ease 0.7s both; }
+      .app-splash .splash-status { animation: splashFade 0.6s ease 1.15s both; }
       .splash-bar {
         width: 128px; height: 5px; border-radius: 999px; margin: 14px auto 0; overflow: hidden;
-        background: var(--surface-2); animation: splashFade 0.6s ease 0.8s both;
+        background: var(--surface-2); animation: splashFade 0.6s ease 1.3s both;
       }
       .splash-bar i {
         display: block; width: 42%; height: 100%; border-radius: 999px;
@@ -1673,8 +1673,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v22";
+      var APP_VERSION = "v23";
       var WHATS_NEW = {
+        "v23": [
+          "Layar Pembuka — animasi logo kini tampil sedikit lebih lama agar lebih sempat terlihat."
+        ],
         "v22": [
           "Layar Pembuka — logo Kaspeng kini tampil 3D dengan animasi kilau saat aplikasi dibuka."
         ],
@@ -1790,6 +1793,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var I18N = {
         "Memuat Aplikasi": "Loading App",
         "Memeriksa Sesi Masuk…": "Checking Your Session…",
+        "Layar Pembuka — animasi logo kini tampil sedikit lebih lama agar lebih sempat terlihat.": "Opening Screen — the logo animation now stays a little longer so it is easier to enjoy.",
         "Layar Pembuka — logo Kaspeng kini tampil 3D dengan animasi kilau saat aplikasi dibuka.": "Opening Screen — the Kaspeng logo now appears in 3D with a shine animation when the app opens.",
         "Nama Baru — aplikasi kini bernama Kaspeng.": "New Name — the app is now called Kaspeng.",
         "Kode verifikasi akan dikirim ke email.": "A verification code will be sent to your email.",
@@ -5147,7 +5151,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          untuk keputusan layar pertama; perpindahan berikutnya (masuk,
          keluar, daftar) langsung tanpa menunggu. Pemeriksaan sesi tetap
          berjalan di belakangnya, jadi di koneksi lambat tidak ada waktu
-         tambahan: bila muat halaman saja sudah lewat 1,6 detik, layar
+         tambahan: bila muat halaman saja sudah lewat 2,6 detik, layar
          pembuka langsung berakhir, dan bila sesi belum beres ia tetap
          tampil sebagai penanda memuat sampai keputusan tiba. */
       var splashStart = Date.now() - ((window.performance && performance.now) ? performance.now() : 0);
@@ -5155,7 +5159,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var splashPending = null;
       var splashTimer = null;
       var splashSkipped = false;
-      var SPLASH_MIN_MS = 1600;
+      var SPLASH_MIN_MS = 2600;
       try {
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) SPLASH_MIN_MS = 0;
       } catch (e) {}
