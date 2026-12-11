@@ -261,13 +261,121 @@
       }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
       .app-version { text-align: center; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; margin: 30px 0 2px; }
+
+      /* ---------- splash, logo & gerbang akun (layar pertama) ---------- */
+      [hidden] { display: none !important; }
+      .app-splash {
+        min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 10px; padding: 24px 16px; text-align: center;
+      }
+      .app-splash .splash-status { color: var(--muted); font-size: 0.86rem; font-weight: 600; margin: 6px 0 0; }
+      .auth-gate {
+        min-height: 100dvh; display: flex; align-items: flex-start; justify-content: center;
+        padding: 22px 14px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .auth-card {
+        width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 24px; padding: 26px 22px 20px; box-shadow: var(--shadow);
+      }
+      @media (min-width: 700px) { .auth-gate { align-items: center; } }
+      /* Logo aplikasi: dompet putih di atas hijau tua khas aplikasi,
+         dengan koin kuning bertuliskan Rp mencuat di sudutnya. */
+      .brand { text-align: center; margin-bottom: 20px; }
+      .brand-mark {
+        width: 78px; height: 78px; margin: 0 auto 12px; border-radius: 22px;
+        background: linear-gradient(145deg, #0e5a3a 0%, var(--green-deep) 55%, #072a1c 100%);
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 10px 22px rgba(11, 61, 42, 0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+      }
+      .brand-mark svg { width: 54px; height: 54px; display: block; }
+      .brand-name { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+      .brand-tag { color: var(--muted); font-size: 0.85rem; line-height: 1.55; margin: 6px auto 0; max-width: 320px; }
+      .gate-title { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
+      .gate-sub { color: var(--muted); font-size: 0.86rem; line-height: 1.55; margin: 0 0 16px; }
+      .btn-gate { width: 100%; margin-top: 4px; }
+      .gate-switch { text-align: center; font-size: 0.88rem; color: var(--muted); margin: 18px 0 0; }
+      .text-link {
+        background: none; border: none; padding: 4px 2px; color: var(--green); font-weight: 800; font-size: 0.88rem;
+        text-decoration: underline; text-underline-offset: 3px; min-height: 2.25rem;
+      }
+      .guest-link {
+        display: block; margin: 10px auto 0; background: none; border: none; padding: 8px 10px;
+        color: var(--muted); font-size: 0.8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+      }
+      .guest-link:active, .text-link:active { opacity: 0.65; }
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; }
       }
     </style>
   </head>
   <body>
-    <main class="wrap">
+    <!-- Layar pembuka singkat selagi sesi masuk diperiksa -->
+    <div class="app-splash" id="appSplash" role="status" aria-label="Memuat aplikasi">
+      <div class="brand" style="margin:0">
+        <div class="brand-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
+        <div class="brand-name">Pencatatan Keuangan</div>
+        <p class="splash-status">Memeriksa sesi masuk…</p>
+      </div>
+    </div>
+
+    <!-- Halaman pendaftaran / masuk: layar pertama bila belum masuk.
+         Home baru ditampilkan setelah daftar, masuk, atau memilih
+         melanjutkan tanpa akun. -->
+    <div class="auth-gate" id="authGate" hidden>
+      <div class="auth-card">
+        <div class="brand">
+          <div class="brand-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
+          <div class="brand-name">Pencatatan Keuangan</div>
+          <p class="brand-tag">Catat pemasukan &amp; pengeluaran, scan resi, dan pantau saldo — tersimpan aman di akunmu.</p>
+        </div>
+
+        <div class="auth-err" id="gateErr" hidden></div>
+
+        <section id="gateRegisterView" aria-labelledby="gateRegTitle">
+          <h1 class="gate-title" id="gateRegTitle">Daftar Akun Baru</h1>
+          <p class="gate-sub">Buat akun dulu supaya catatanmu tersimpan di awan dan bisa dibuka dari perangkat mana pun.</p>
+          <form id="gateRegForm" novalidate>
+            <div class="field">
+              <label for="gRgUser">Username</label>
+              <input id="gRgUser" type="text" autocomplete="username" maxlength="30" placeholder="cth. faris" />
+            </div>
+            <div class="field">
+              <label for="gRgEmail">Email</label>
+              <input id="gRgEmail" type="email" autocomplete="email" placeholder="nama@email.com" />
+            </div>
+            <div class="field">
+              <label for="gRgPass">Password</label>
+              <input id="gRgPass" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" />
+            </div>
+            <button class="btn-save btn-gate" type="submit" id="btnGateRegister">Daftar</button>
+          </form>
+          <p class="gate-switch">Sudah punya akun? <button class="text-link" type="button" id="linkToLogin">Masuk</button></p>
+          <button class="guest-link" type="button" id="btnGuest1">Lanjutkan tanpa akun</button>
+        </section>
+
+        <section id="gateLoginView" hidden aria-labelledby="gateLoginTitle">
+          <h1 class="gate-title" id="gateLoginTitle">Masuk ke Akunmu</h1>
+          <p class="gate-sub">Masuk dengan email dan password akunmu untuk melanjutkan ke catatan keuanganmu.</p>
+          <form id="gateLoginForm" novalidate>
+            <div class="field">
+              <label for="gLiEmail">Email</label>
+              <input id="gLiEmail" type="email" autocomplete="email" placeholder="nama@email.com" />
+            </div>
+            <div class="field">
+              <label for="gLiPass">Password</label>
+              <input id="gLiPass" type="password" autocomplete="current-password" placeholder="Password akunmu" />
+            </div>
+            <button class="btn-save btn-gate" type="submit" id="btnGateLogin">Masuk</button>
+          </form>
+          <p class="gate-switch">Belum punya akun? <button class="text-link" type="button" id="linkToRegister">Daftar</button></p>
+          <button class="guest-link" type="button" id="btnGuest2">Lanjutkan tanpa akun</button>
+        </section>
+
+        <p class="app-version">v5</p>
+      </div>
+    </div>
+
+    <main class="wrap" id="homeWrap" hidden>
       <div class="toolbar">
         <button class="tool-btn" id="btnExport" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
@@ -443,6 +551,10 @@
     <!-- Account (login / register) sheet -->
     <div class="overlay" id="authOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="brand" style="margin-bottom:14px">
+          <div class="brand-mark" style="width:60px;height:60px;border-radius:17px"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
+          <div class="brand-name" style="font-size:1.05rem">Pencatatan Keuangan</div>
+        </div>
         <h3 id="authTitle">Akun</h3>
         <p class="sub">Masuk dengan email untuk menyimpan catatan di awan. Catatanmu tersinkron dan bisa dibuka dari HP mana pun; foto resi tetap tersimpan di HP ini saja.</p>
         <div class="seg" role="group" aria-label="Masuk atau daftar">
@@ -1293,6 +1405,14 @@ var OCR_EMBED = {
       var syncBusy = false;
       var syncedForUser = null;
       var logoutArmed = false;
+      /* Gerbang akun: aplikasi membuka halaman pendaftaran dulu.
+         Home hanya tampil setelah masuk/daftar, atau setelah pengguna
+         memilih "Lanjutkan tanpa akun" (mode tamu, khusus sesi ini —
+         pilihan tamu disimpan di sessionStorage, jadi membuka aplikasi
+         di sesi baru tetap menampilkan halaman pendaftaran lagi). */
+      var guestMode = false;
+      var gateDecided = false;
+      try { guestMode = sessionStorage.getItem("pk-guest-v1") === "1"; } catch (e) { guestMode = false; }
       var pending = { upserts: [], deletes: [] };
       try {
         var praw = localStorage.getItem(LS_PENDING);
@@ -1336,6 +1456,10 @@ var OCR_EMBED = {
           $("accTitle").textContent = "Halo, " + displayName();
           $("accSub").textContent = "Catatan tersinkron ke akunmu.";
           btn.textContent = "Keluar";
+        } else if (guestMode) {
+          $("accTitle").textContent = "Mode tanpa akun";
+          $("accSub").textContent = "Catatan tersimpan di HP ini saja. Masuk atau daftar supaya tersinkron ke awan.";
+          btn.textContent = "Masuk / Daftar";
         } else {
           $("accTitle").textContent = "Belum masuk";
           $("accSub").textContent = "Masuk supaya catatan tersimpan di awan — aman walau ganti HP, dan bisa dibuka dari perangkat lain.";
@@ -1359,23 +1483,37 @@ var OCR_EMBED = {
           sb = window.supabase.createClient(SB_URL, SB_ANON);
           sb.auth.onAuthStateChange(function (event, session) {
             if (session && session.user) onSignedIn(session.user);
-            else if (event === "SIGNED_OUT") { sbUser = null; syncedForUser = null; updateAccountBar(); }
+            else if (event === "SIGNED_OUT") { sbUser = null; syncedForUser = null; updateAccountBar(); if (!guestMode) showGate("register"); }
           });
           return sb;
         });
       }
       function initCloud() {
+        /* Pengaman: bila pemeriksaan sesi menggantung (koneksi sangat
+           lambat), halaman pendaftaran tetap muncul — bukan layar kosong. */
+        setTimeout(function () {
+          if (!gateDecided && !sbUser) { if (guestMode) showHome(); else showGate("register"); }
+        }, 5000);
         ensureClient().then(function () {
           return sb.auth.getSession();
         }).then(function (res) {
           var session = res && res.data ? res.data.session : null;
           if (session && session.user) onSignedIn(session.user);
-          else updateAccountBar();
-        }).catch(function () { updateAccountBar(); });
+          else {
+            updateAccountBar();
+            if (guestMode) showHome(); else showGate("register");
+          }
+        }).catch(function () {
+          updateAccountBar();
+          if (guestMode) showHome(); else showGate("register");
+        });
       }
       function onSignedIn(user) {
         sbUser = user;
+        guestMode = false;
+        try { sessionStorage.removeItem("pk-guest-v1"); } catch (e) {}
         updateAccountBar();
+        showHome();
         if (syncedForUser === user.id) return;
         syncedForUser = user.id;
         syncNow();
@@ -1500,6 +1638,99 @@ var OCR_EMBED = {
         if (/failed to fetch|network/i.test(m)) return "Tidak bisa terhubung ke server akun. Periksa koneksi internetmu.";
         return m || "Terjadi kesalahan. Coba lagi sebentar.";
       }
+      /* ---------------- gerbang akun: pendaftaran sebagai layar pertama ---------------- */
+      function showHome() {
+        gateDecided = true;
+        var sp = $("appSplash"); if (sp) sp.hidden = true;
+        var gt = $("authGate"); if (gt) gt.hidden = true;
+        var hw = $("homeWrap"); if (hw) hw.hidden = false;
+      }
+      function showGate(which) {
+        gateDecided = true;
+        var sp = $("appSplash"); if (sp) sp.hidden = true;
+        var hw = $("homeWrap"); if (hw) hw.hidden = true;
+        var gt = $("authGate"); if (gt) gt.hidden = false;
+        setGateView(which || "register");
+        window.scrollTo(0, 0);
+      }
+      function gateError(msg) {
+        var el = $("gateErr");
+        if (!el) return;
+        if (!msg) { el.hidden = true; el.textContent = ""; return; }
+        el.hidden = false; el.textContent = msg;
+      }
+      function setGateView(which) {
+        $("gateRegisterView").hidden = which !== "register";
+        $("gateLoginView").hidden = which !== "login";
+        gateError(null);
+      }
+      function enterGuest() {
+        guestMode = true;
+        try { sessionStorage.setItem("pk-guest-v1", "1"); } catch (e) {}
+        updateAccountBar();
+        showHome();
+        toast("Melanjutkan tanpa akun — catatan tersimpan di HP ini saja.");
+      }
+      $("linkToLogin").addEventListener("click", function () { setGateView("login"); });
+      $("linkToRegister").addEventListener("click", function () { setGateView("register"); });
+      $("btnGuest1").addEventListener("click", enterGuest);
+      $("btnGuest2").addEventListener("click", enterGuest);
+
+      $("gateRegForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var username = $("gRgUser").value.trim();
+        var email = $("gRgEmail").value.trim();
+        var pass = $("gRgPass").value;
+        if (!username) { gateError("Isi username dulu, ya."); $("gRgUser").focus(); return; }
+        if (!email) { gateError("Isi email dulu, ya."); $("gRgEmail").focus(); return; }
+        if (!pass || pass.length < 6) { gateError("Password minimal 6 karakter."); $("gRgPass").focus(); return; }
+        var btn = $("btnGateRegister");
+        btn.disabled = true; btn.textContent = "Memproses…";
+        gateError(null);
+        ensureClient().then(function () {
+          return sb.auth.signUp({
+            email: email, password: pass,
+            options: { data: { username: username } }
+          });
+        }).then(function (res) {
+          btn.disabled = false; btn.textContent = "Daftar";
+          if (res.error) { gateError(friendlyAuthError(res.error)); return; }
+          if (res.data && res.data.session) {
+            showHome();
+            toast("Akun dibuat. Halo, " + username + "!");
+          } else {
+            setGateView("login");
+            gateError("Akunmu sudah dibuat. Silakan masuk dengan email dan password yang baru kamu daftarkan.");
+            var le = $("gLiEmail"); if (le) le.value = email;
+            toast("Akun dibuat — silakan masuk.");
+          }
+        }).catch(function (err) {
+          btn.disabled = false; btn.textContent = "Daftar";
+          gateError(friendlyAuthError(err));
+        });
+      });
+
+      $("gateLoginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var email = $("gLiEmail").value.trim();
+        var pass = $("gLiPass").value;
+        if (!email || !pass) { gateError("Isi email dan password dulu, ya."); return; }
+        var btn = $("btnGateLogin");
+        btn.disabled = true; btn.textContent = "Memproses…";
+        gateError(null);
+        ensureClient().then(function () {
+          return sb.auth.signInWithPassword({ email: email, password: pass });
+        }).then(function (res) {
+          btn.disabled = false; btn.textContent = "Masuk";
+          if (res.error) { gateError(friendlyAuthError(res.error)); return; }
+          showHome();
+          toast("Selamat datang kembali, " + displayName() + "!");
+        }).catch(function (err) {
+          btn.disabled = false; btn.textContent = "Masuk";
+          gateError(friendlyAuthError(err));
+        });
+      });
+
       function setAuthTab(which) {
         $("tabLogin").className = which === "login" ? "on-tab" : "";
         $("tabRegister").className = which === "register" ? "on-tab" : "";
@@ -1522,19 +1753,16 @@ var OCR_EMBED = {
             return;
           }
           var name = displayName();
-          sb.auth.signOut().catch(function () {});
+          if (sb) sb.auth.signOut().catch(function () {});
           sbUser = null; syncedForUser = null;
+          guestMode = false;
+          try { sessionStorage.removeItem("pk-guest-v1"); } catch (e) {}
           updateAccountBar();
+          showGate("register");
           toast("Sampai jumpa, " + name + ". Catatan di HP ini tetap tersimpan.");
           return;
         }
-        toast("Menyiapkan layar akun…");
-        ensureClient().then(function () {
-          setAuthTab("login");
-          openOverlay("authOverlay");
-        }).catch(function () {
-          toast("Koneksi internet diperlukan untuk masuk. Catatan tetap bisa dipakai offline.");
-        });
+        showGate("login");
       });
 
       $("loginForm").addEventListener("submit", function (e) {
@@ -1551,6 +1779,7 @@ var OCR_EMBED = {
           btn.disabled = false; btn.textContent = "Masuk";
           if (res.error) { authError(friendlyAuthError(res.error)); return; }
           closeOverlay("authOverlay");
+          showHome();
           toast("Selamat datang kembali, " + displayName() + "!");
         }).catch(function (err) {
           btn.disabled = false; btn.textContent = "Masuk";
@@ -1579,6 +1808,7 @@ var OCR_EMBED = {
           if (res.error) { authError(friendlyAuthError(res.error)); return; }
           closeOverlay("authOverlay");
           if (res.data && res.data.session) {
+            showHome();
             toast("Akun dibuat. Halo, " + username + "!");
           } else {
             toast("Akun dibuat. Cek email untuk konfirmasi, lalu masuk.");
@@ -1590,6 +1820,7 @@ var OCR_EMBED = {
       });
 
       render();
+      if (guestMode) showHome();
       initCloud();
       /* Prepare the embedded OCR engine in the background now, while
          the user is just looking at the app — by scan time it is ready. */
