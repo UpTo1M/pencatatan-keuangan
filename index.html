@@ -412,13 +412,26 @@
       .chart-svg text { font-family: inherit; }
       .donut-wrap { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
       .donut-wrap svg { width: 132px; height: 132px; flex: none; }
-      .donut-legend { flex: 1; min-width: 0; display: grid; gap: 7px; }
+      .donut-legend { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
       .legend-row { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; }
       .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-      .legend-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+      .legend-name { flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
       .legend-val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .legend-pct { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
-      @media (max-width: 400px) { .donut-wrap { flex-direction: column; } .donut-legend { width: 100%; } }
+      .legend-val.in { color: var(--green); } .legend-val.out { color: var(--red); }
+      .legend-tag { flex: none; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+      .legend-tag.in { background: var(--green-soft); color: var(--green); }
+      .legend-tag.out { background: var(--red-soft); color: var(--red); }
+      .donut-totals { flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; margin: 4px 0 2px; }
+      .donut-totals b { font-variant-numeric: tabular-nums; }
+      .donut-totals .tot-in { color: var(--green); } .donut-totals .tot-out { color: var(--red); }
+      @media (max-width: 400px) {
+        .donut-wrap { flex-direction: column; align-items: stretch; }
+        .donut-wrap svg { align-self: center; }
+        .donut-legend { width: 100%; min-width: 0; }
+        .legend-row { gap: 6px; font-size: 0.8rem; }
+        .legend-pct { min-width: 34px; }
+      }
       /* ---------- catatan berulang ---------- */
       .rec-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
       .rec-row + .rec-row { border-top: 1px solid var(--line); }
@@ -1487,8 +1500,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v18";
+      var APP_VERSION = "v19";
       var WHATS_NEW = {
+        "v19": [
+          "Statistik — diagram Per Kategori kini menggabungkan pemasukan (hijau) dan pengeluaran dalam satu donat."
+        ],
         "v18": [
           "Target Tabungan — tetap catatan kemajuan saja, Nabung tidak mengubah saldo."
         ],
@@ -1737,7 +1753,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "untuk mencatat sendiri.": "to add one yourself.",
         "Arus Kas 6 Bulan Terakhir": "Cash Flow, Last 6 Months",
         "Pengeluaran 6 Bulan Terakhir": "Expenses, Last 6 Months",
-        "Pengeluaran Per Kategori": "Spending By Category",
+        "Pemasukan & Pengeluaran Per Kategori": "Income & Expenses By Category",
+        "Total Masuk": "Total Income",
         "Total Keluar": "Total Expenses",
         "Grafik Batang Pengeluaran 6 Bulan Terakhir": "Bar Chart Of Expenses For The Last 6 Months",
         "Grafik Arus Kas Masuk Dan Keluar 6 Bulan Terakhir": "Cash Flow Chart Of Income And Expenses For The Last 6 Months",
@@ -1892,14 +1909,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         [/^Jumlah melebihi sisa (Rp [\d.,•]+)\. Ketik maksimal sisa, atau ketuk Lunas\.$/, "That is more than the remaining $1. Type at most the remaining amount, or tap Settle."],
         [/^Versi (\d+)$/, "Version $1"],
         [/^Lihat Riwayat (.+)$/, "View History For $1"],
-        [/^Diagram Lingkaran Pengeluaran Per Kategori (.+)$/, "Spending By Category Pie Chart For $1"],
+        [/^Diagram Lingkaran Pemasukan Dan Pengeluaran Per Kategori (.+)$/, "Income And Expenses By Category Pie Chart For $1"],
         [/^Hallo (.+), Selamat Datang Kembali$/, "Hello $1, Welcome Back"],
         [/^Hallo (.+), Selamat Datang$/, "Hello $1, Welcome"],
         [/^(\d+) Catatan$/, "$1 Records"],
         [/^· (\d+) Catatan$/, "· $1 Records"],
         [/^Lihat (.+)$/, "View $1"],
         [/^Tidak Ada Catatan Di (.+)$/, "No Records In $1"],
-        [/^Belum ada pengeluaran di (.+) untuk diagram kategori\.$/, "No expenses in $1 for the category chart."],
+        [/^Belum ada pemasukan atau pengeluaran di (.+) untuk diagram kategori\.$/, "No income or expenses in $1 for the category chart."],
         [/^Belum ada pengeluaran di (.+)\. Ketuk$/, "No expenses in $1. Tap"],
         [/^Belum ada pengeluaran di (.+)\.$/, "No expenses in $1."],
         [/^Tidak ada catatan yang cocok dengan pencarianmu di (.+)\. Coba kata lain atau ganti bulan\.$/, "No records match your search in $1. Try another word or change the month."],
@@ -1940,7 +1957,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function translateCore(core, el) {
         if (el && el.closest) {
           if (core === "Keluar" && el.closest("#btnAccount2")) return "Log Out";
-          if (core === "Masuk" && el.closest(".chip, .mr-io, .legend-inline")) return "Income";
+          if (core === "Masuk" && el.closest(".chip, .mr-io, .legend-inline, .legend-tag")) return "Income";
+          if (core === "Keluar" && el.closest(".legend-tag")) return "Expense";
         }
         if (core in I18N) return I18N[core];
         if (core in CAT_EN) return CAT_EN[core];
@@ -2312,7 +2330,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
 
       /* ---------------- grafik (SVG buatan sendiri) ---------------- */
-      var CHART_COLORS = ["#0c7a4c", "#3ecf8e", "#f2c14e", "#e07a3f", "#bf3b21", "#4a7fb5", "#7a5fb0", "#8a9a8e"];
+      /* Warna diagram kategori: kategori pemasukan selalu hijau
+         (beda corak tiap kategori), kategori pengeluaran warna lain
+         selain hijau supaya tidak tertukar dengan pemasukan. */
+      var IN_COLORS = ["#0c7a4c", "#3ecf8e", "#7cb342", "#2e7d5b", "#66bb6a", "#14532d", "#4caf7d", "#9ccc65"];
+      var OUT_COLORS = ["#bf3b21", "#e07a3f", "#f2c14e", "#4a7fb5", "#7a5fb0", "#c24b78", "#8a6d4b", "#5b7a99", "#d64550", "#b08968", "#6c757d"];
       function renderCharts() {
         var card = $("chartCard");
         if (!card) return;
@@ -2371,42 +2393,74 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           cfSvg + '</div>' +
           '<div class="card chart-card"><div class="chart-title">Pengeluaran 6 Bulan Terakhir</div>' +
           '<p class="chart-sub">Total ' + fmtRp(total6) + ' · batang merah tua = ' + monthFmt.format(viewMonth) + '</p>' + barSvg + '</div>';
-        /* Diagram lingkaran per kategori untuk bulan yang ditampilkan. */
-        var byCat = {}, mOut = 0;
+        /* Diagram donat per kategori untuk bulan yang ditampilkan:
+           pemasukan dan pengeluaran disatukan dalam satu donat.
+           Kategori pemasukan selalu hijau (beda corak tiap kategori),
+           kategori pengeluaran warna lain selain hijau. Kunci data
+           memakai jenis + nama, jadi kategori bernama sama di kedua
+           jenis (mis. Piutang/Utang) tetap terpisah. Persen tiap
+           kategori dihitung dari gabungan masuk + keluar, sama
+           dengan besar potongan donatnya. */
+        var byCat = {}, mIn = 0, mOut = 0;
         txs.forEach(function (t) {
-          if (t.type === "out" && sameMonth(t.date, viewMonth)) {
-            byCat[t.category] = (byCat[t.category] || 0) + t.amount; mOut += t.amount;
-          }
+          if (!sameMonth(t.date, viewMonth)) return;
+          var key = t.type + "|" + t.category;
+          if (!byCat[key]) byCat[key] = { name: t.category, type: t.type, val: 0 };
+          byCat[key].val += t.amount;
+          if (t.type === "in") mIn += t.amount; else mOut += t.amount;
         });
-        var rows = Object.keys(byCat).map(function (k) { return { name: k, val: byCat[k] }; })
-          .sort(function (a, b) { return b.val - a.val; });
-        if (rows.length && mOut > 0) {
+        /* Legenda (dan potongan donat) urut dari yang terbesar;
+           nominal sama, pemasukan didahulukan. */
+        var rows = Object.keys(byCat).map(function (k) { return byCat[k]; })
+          .sort(function (a, b) {
+            if (b.val !== a.val) return b.val - a.val;
+            return a.type === b.type ? 0 : (a.type === "in" ? -1 : 1);
+          });
+        var inIdx = 0, outIdx = 0;
+        rows.forEach(function (row) {
+          row.color = row.type === "in"
+            ? IN_COLORS[inIdx++ % IN_COLORS.length]
+            : OUT_COLORS[outIdx++ % OUT_COLORS.length];
+        });
+        var mTotal = mIn + mOut;
+        if (rows.length && mTotal > 0) {
           var r = 52, circ = 2 * Math.PI * r, acc = 0;
-          var segs = rows.map(function (row, idx) {
-            var frac = row.val / mOut;
-            var seg = '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="' + CHART_COLORS[idx % CHART_COLORS.length] +
+          var segs = rows.map(function (row) {
+            var frac = row.val / mTotal;
+            var seg = '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="' + row.color +
               '" stroke-width="21" stroke-dasharray="' + Math.max(0, frac * circ - 2) + ' ' + circ +
               '" stroke-dashoffset="' + (-acc * circ) + '" transform="rotate(-90 66 66)"></circle>';
             acc += frac;
             return seg;
           }).join("");
-          var legend = rows.map(function (row, idx) {
-            return '<div class="legend-row"><span class="legend-dot" style="background:' + CHART_COLORS[idx % CHART_COLORS.length] + '"></span>' +
+          var legend = rows.map(function (row) {
+            var pct = row.val / mTotal * 100;
+            return '<div class="legend-row"><span class="legend-dot" style="background:' + row.color + '"></span>' +
               '<span class="legend-name">' + esc(row.name) + '</span>' +
-              '<span class="legend-val">' + fmtRp(row.val) + '</span>' +
-              '<span class="legend-pct">' + Math.round(row.val / mOut * 100) + '%</span></div>';
+              '<span class="legend-tag ' + row.type + '">' + (row.type === "in" ? "Masuk" : "Keluar") + '</span>' +
+              '<span class="legend-val ' + row.type + '">' + (row.type === "in" ? "+ " : "\u2212 ") + fmtRp(row.val) + '</span>' +
+              '<span class="legend-pct">' + (pct > 0 && pct < 1 ? "&lt;1%" : Math.round(pct) + "%") + '</span></div>';
           }).join("");
-          html += '<div class="card chart-card"><div class="chart-title">Pengeluaran Per Kategori</div>' +
+          html += '<div class="card chart-card"><div class="chart-title">Pemasukan &amp; Pengeluaran Per Kategori</div>' +
             '<p class="chart-sub">' + monthFmt.format(viewMonth) + '</p>' +
-            '<div class="donut-wrap"><svg viewBox="0 0 132 132" role="img" aria-label="Diagram Lingkaran Pengeluaran Per Kategori ' +
+            '<div class="legend-inline donut-totals">' +
+            '<span><span class="dot in"></span>Masuk <b class="tot-in">' + fmtRp(mIn) + '</b></span>' +
+            '<span><span class="dot out"></span>Keluar <b class="tot-out">' + fmtRp(mOut) + '</b></span></div>' +
+            '<div class="donut-wrap"><svg viewBox="0 0 132 132" role="img" aria-label="Diagram Lingkaran Pemasukan Dan Pengeluaran Per Kategori ' +
             esc(monthFmt.format(viewMonth)) + '">' + segs +
-            '<text x="66" y="63" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">' + fmtCompact(mOut) + '</text>' +
-            '<text x="66" y="79" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">Total Keluar</text></svg>' +
+            '<text x="66" y="50" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--green)">' +
+            (mIn > 0 ? "+ " : "") + fmtCompact(mIn) + '</text>' +
+            '<text x="66" y="62" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--muted)">Total Masuk</text>' +
+            '<text x="66" y="80" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--red)">' +
+            (mOut > 0 ? "\u2212 " : "") + fmtCompact(mOut) + '</text>' +
+            '<text x="66" y="92" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--muted)">Total Keluar</text></svg>' +
             '<div class="donut-legend">' + legend + '</div></div></div>';
         } else {
-          html += '<div class="card chart-card"><div class="chart-title">Pengeluaran Per Kategori</div>' +
-            '<div class="empty-note">Belum ada pengeluaran di ' + monthFmt.format(viewMonth) + ' untuk diagram kategori.</div></div>';
+          html += '<div class="card chart-card"><div class="chart-title">Pemasukan &amp; Pengeluaran Per Kategori</div>' +
+            '<p class="chart-sub">' + monthFmt.format(viewMonth) + '</p>' +
+            '<div class="empty-note">Belum ada pemasukan atau pengeluaran di ' + monthFmt.format(viewMonth) + ' untuk diagram kategori.</div></div>';
         }
+
         card.innerHTML = html;
       }
 
