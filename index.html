@@ -1491,6 +1491,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     <script>
       "use strict";
       var LS_KEY = "pencatatan-keuangan-install-v1";
+      var LS_RECURRING = "pencatatan-keuangan-install-recurring-v1";
+      var LS_CATS = "pencatatan-keuangan-install-cats-v1";
+      var LS_HIDE = "pencatatan-keuangan-install-hide-balance-v1";
+      var LS_GOALS = "pencatatan-keuangan-install-goals-v1";
+      var LS_DEBTS = "pencatatan-keuangan-install-debts-v1";
+      var LS_BILL_STATE = "pencatatan-keuangan-install-bill-state-v1";
+      var LS_PENDING = "pencatatan-keuangan-install-pending-v1";
+      var LS_OWNER = "pencatatan-keuangan-install-owner-v1";
 
       /* ---------------- versi aplikasi ----------------
          Penomoran sederhana: v9, v10, v11, dan seterusnya.
@@ -1500,8 +1508,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v19";
+      var APP_VERSION = "v20";
       var WHATS_NEW = {
+        "v20": [
+          "Keamanan — data tanpa akun dan data akun kini terpisah di perangkat ini, jadi setelah keluar catatan akun tidak tampil di mode tanpa akun.",
+          "Unduh CSV — isi catatan yang diawali simbol formula kini diamankan saat dibuka di Excel."
+        ],
         "v19": [
           "Statistik — diagram Per Kategori kini menggabungkan pemasukan (hijau) dan pengeluaran dalam satu donat."
         ],
@@ -1572,6 +1584,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
       function uid() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+      /* Foto (profil & resi) hanya boleh berupa data-URL gambar base64
+         yang ketat — format yang dihasilkan canvas aplikasi ini.
+         Nilai lain (mis. dari penyimpanan/metadata yang diubah) tidak
+         pernah dirender sebagai src gambar. */
+      function safeImgSrc(v) {
+        return (typeof v === "string" &&
+          /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)) ? v : null;
+      }
       /* ---------------- bahasa (Indonesia / English) & tema ----------------
          Seluruh teks antarmuka ditulis dalam Bahasa Indonesia di HTML/JS.
          Bila pengguna memilih English di Profil, penerjemah di bawah
@@ -2077,12 +2097,74 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
 
 
-      /* ---------------- state ---------------- */
+      /* ---------------- state & kepemilikan data lokal ----------------
+         Data lokal dipisah per pemilik: mode tanpa akun memakai kunci
+         berakhiran "@guest", tiap akun memakai "@<user_id>", dan
+         penanda pemilik aktif disimpan di LS_OWNER. Setelah keluar,
+         data akun tidak tampil di mode tanpa akun maupun di akun lain.
+         Data lama (sebelum pemisahan ini, kunci tanpa akhiran)
+         dipindahkan sekali saat aplikasi dibuka: ke akun bila sesi
+         masuk masih tersimpan di perangkat ini, selain itu ke mode
+         tanpa akun supaya catatan tamu yang sudah ada tidak hilang.
+         Saat tamu masuk/daftar, data tamunya dipindahkan ke akun itu
+         (lalu diunggah ke awan oleh sinkronisasi seperti sebelumnya)
+         dan kunci tamu dikosongkan, jadi data tamu tidak ikut terbawa
+         ke akun lain dan data akun tidak pernah termigrasi sebagai
+         data tamu. */
+      var currentOwner = "guest";
+      var OWNER_BASES = [LS_KEY, LS_RECURRING, LS_CATS, LS_GOALS, LS_DEBTS, LS_BILL_STATE, LS_HIDE, LS_PENDING];
+      function ownerKey(base, owner) { return base + "@" + (owner || currentOwner); }
+      function markOwner() {
+        try { localStorage.setItem(LS_OWNER, currentOwner); } catch (e) {}
+      }
+      function storedSessionUserId() {
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (!k || k.indexOf("sb-") !== 0 || k.indexOf("-auth-token") === -1) continue;
+            var raw = localStorage.getItem(k);
+            if (!raw) continue;
+            var parsed = JSON.parse(raw);
+            var sess = Array.isArray(parsed) ? parsed[0] : parsed;
+            if (sess && sess.user && sess.user.id) return String(sess.user.id);
+            var token = sess && (sess.access_token ||
+              (sess.currentSession && sess.currentSession.access_token));
+            if (token) {
+              try {
+                var payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+                if (payload && payload.sub) return String(payload.sub);
+              } catch (e2) {}
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+      function migrateLegacyStorage() {
+        try {
+          var hasLegacy = OWNER_BASES.some(function (b) { return localStorage.getItem(b) != null; });
+          if (!hasLegacy) return;
+          var owner = storedSessionUserId() || "guest";
+          OWNER_BASES.forEach(function (b) {
+            var v = localStorage.getItem(b);
+            if (v == null) return;
+            if (localStorage.getItem(ownerKey(b, owner)) == null) {
+              localStorage.setItem(ownerKey(b, owner), v);
+            }
+            localStorage.removeItem(b);
+          });
+        } catch (e) {}
+      }
+
       var txs = [];
-      try {
-        var raw = localStorage.getItem(LS_KEY);
-        if (raw) { var parsed = JSON.parse(raw); if (Array.isArray(parsed)) txs = parsed; }
-      } catch (e) { txs = []; }
+      var recurring = [];
+      var customCats = { "in": [], out: [] };
+      var hideBalance = false;
+      var goals = [];
+      var debts = [];
+      var billState = {};
+      /* Antrean unggahan yang belum berhasil (offline/gagal), per
+         pemilik sama seperti data lainnya. */
+      var pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [] };
       var filter = "all";
       var searchQuery = "";
       var viewMonth = new Date(); viewMonth.setDate(1);
@@ -2091,33 +2173,44 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var formReceipt = null;
       var deleteArmed = false;
 
+      function readOwnerJson(base, owner) {
+        try {
+          var raw = localStorage.getItem(ownerKey(base, owner));
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+      function loadOwnerState(owner) {
+        var p = readOwnerJson(LS_KEY, owner);
+        txs = Array.isArray(p) ? p : [];
+        p = readOwnerJson(LS_RECURRING, owner);
+        recurring = Array.isArray(p) ? p : [];
+        p = readOwnerJson(LS_CATS, owner);
+        customCats = (p && Array.isArray(p["in"]) && Array.isArray(p.out)) ? p : { "in": [], out: [] };
+        try { hideBalance = localStorage.getItem(ownerKey(LS_HIDE, owner)) === "1"; }
+        catch (e) { hideBalance = false; }
+        p = readOwnerJson(LS_GOALS, owner);
+        goals = Array.isArray(p) ? p : [];
+        p = readOwnerJson(LS_DEBTS, owner);
+        debts = Array.isArray(p) ? p : [];
+        p = readOwnerJson(LS_BILL_STATE, owner);
+        billState = (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
+        pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [] };
+        p = readOwnerJson(LS_PENDING, owner);
+        if (p && Array.isArray(p.upserts) && Array.isArray(p.deletes)) {
+          pending.upserts = p.upserts; pending.deletes = p.deletes;
+          if (Array.isArray(p.goalUpserts)) pending.goalUpserts = p.goalUpserts;
+          if (Array.isArray(p.goalDeletes)) pending.goalDeletes = p.goalDeletes;
+          if (Array.isArray(p.debtUpserts)) pending.debtUpserts = p.debtUpserts;
+          if (Array.isArray(p.debtDeletes)) pending.debtDeletes = p.debtDeletes;
+        }
+      }
       function persist() {
-        try { localStorage.setItem(LS_KEY, JSON.stringify(txs)); }
+        try { localStorage.setItem(ownerKey(LS_KEY), JSON.stringify(txs)); }
         catch (e) { toast("Penyimpanan penuh — catatan baru mungkin tidak tersimpan."); }
       }
-
-      /* Catatan berulang: daftar aturan bulanan yang dibuatkan otomatis.
-         Tersimpan lokal (mode tamu tetap bekerja) dan tersinkron ke
-         tabel recurring saat masuk akun. */
-      var LS_RECURRING = "pencatatan-keuangan-install-recurring-v1";
-      var recurring = [];
-      try {
-        var rraw = localStorage.getItem(LS_RECURRING);
-        if (rraw) { var rp2 = JSON.parse(rraw); if (Array.isArray(rp2)) recurring = rp2; }
-      } catch (e) { recurring = []; }
       function persistRecurring() {
-        try { localStorage.setItem(LS_RECURRING, JSON.stringify(recurring)); } catch (e) {}
+        try { localStorage.setItem(ownerKey(LS_RECURRING), JSON.stringify(recurring)); } catch (e) {}
       }
-      /* Kategori buatan pengguna, tersimpan lokal di HP ini. */
-      var LS_CATS = "pencatatan-keuangan-install-cats-v1";
-      var customCats = { "in": [], out: [] };
-      try {
-        var craw = localStorage.getItem(LS_CATS);
-        if (craw) {
-          var cp = JSON.parse(craw);
-          if (cp && Array.isArray(cp["in"]) && Array.isArray(cp.out)) customCats = cp;
-        }
-      } catch (e) { customCats = { "in": [], out: [] }; }
       function catsFor(type) {
         var base = type === "in" ? CATS_IN : CATS_OUT;
         var extra = (customCats[type] || []).filter(function (c) { return base.indexOf(c) === -1; });
@@ -2126,48 +2219,95 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return main.concat(extra, ["Lainnya"]);
       }
       function persistCats() {
-        try { localStorage.setItem(LS_CATS, JSON.stringify(customCats)); } catch (e) {}
+        try { localStorage.setItem(ownerKey(LS_CATS), JSON.stringify(customCats)); } catch (e) {}
       }
-      /* Sembunyikan saldo (ikon mata di Beranda) dan status pengingat
-         tagihan (sudah dibayar untuk jatuh tempo mana, ditunda sampai
-         kapan) tersimpan lokal di HP ini, sama seperti kategori
-         buatan. Target tabungan dan utang/piutang juga dicache lokal
-         (offline/mode tamu tetap bekerja), dan tersinkron ke tabel
-         goals & debts saat masuk akun — lihat bagian awan di bawah. */
-      var LS_HIDE = "pencatatan-keuangan-install-hide-balance-v1";
-      var hideBalance = false;
-      try { hideBalance = localStorage.getItem(LS_HIDE) === "1"; } catch (e) {}
       function money(n) { return hideBalance ? "Rp ••••••" : fmtRp(n); }
-      var LS_GOALS = "pencatatan-keuangan-install-goals-v1";
-      var goals = [];
-      try {
-        var graw = localStorage.getItem(LS_GOALS);
-        if (graw) { var gp = JSON.parse(graw); if (Array.isArray(gp)) goals = gp; }
-      } catch (e) { goals = []; }
       function persistGoals() {
-        try { localStorage.setItem(LS_GOALS, JSON.stringify(goals)); } catch (e) {}
+        try { localStorage.setItem(ownerKey(LS_GOALS), JSON.stringify(goals)); } catch (e) {}
       }
-      var LS_DEBTS = "pencatatan-keuangan-install-debts-v1";
-      var debts = [];
-      try {
-        var draw = localStorage.getItem(LS_DEBTS);
-        if (draw) { var dp = JSON.parse(draw); if (Array.isArray(dp)) debts = dp; }
-      } catch (e) { debts = []; }
       function persistDebts() {
-        try { localStorage.setItem(LS_DEBTS, JSON.stringify(debts)); } catch (e) {}
+        try { localStorage.setItem(ownerKey(LS_DEBTS), JSON.stringify(debts)); } catch (e) {}
       }
-      var LS_BILL_STATE = "pencatatan-keuangan-install-bill-state-v1";
-      var billState = {};
-      try {
-        var braw = localStorage.getItem(LS_BILL_STATE);
-        if (braw) {
-          var bp = JSON.parse(braw);
-          if (bp && typeof bp === "object" && !Array.isArray(bp)) billState = bp;
-        }
-      } catch (e) { billState = {}; }
       function persistBillState() {
-        try { localStorage.setItem(LS_BILL_STATE, JSON.stringify(billState)); } catch (e) {}
+        try { localStorage.setItem(ownerKey(LS_BILL_STATE), JSON.stringify(billState)); } catch (e) {}
       }
+      function persistAll() {
+        persist(); persistRecurring(); persistCats();
+        persistGoals(); persistDebts(); persistBillState(); savePending();
+        try { localStorage.setItem(ownerKey(LS_HIDE), hideBalance ? "1" : "0"); } catch (e) {}
+      }
+      function clearGuestStore() {
+        try {
+          OWNER_BASES.forEach(function (b) { localStorage.removeItem(ownerKey(b, "guest")); });
+        } catch (e) {}
+      }
+      function mergeById(target, extra) {
+        var ids = {};
+        target.forEach(function (x) { if (x && x.id != null) ids[x.id] = true; });
+        extra.forEach(function (x) {
+          if (x && (x.id == null || !ids[x.id])) target.push(x);
+        });
+      }
+      /* Masuk akun: muat data akun itu. Bila sebelumnya mode tanpa
+         akun, data tamu dipindahkan (digabung, yang sudah ada di akun
+         menang) lalu kunci tamu dikosongkan — migrasi ke awan sesudah
+         ini hanya berisi data yang benar-benar dibuat sebagai tamu
+         atau data akun itu sendiri. */
+      function switchToAccount(userId) {
+        if (!userId || currentOwner === userId) return;
+        var guest = null;
+        if (currentOwner === "guest") {
+          guest = {
+            txs: txs, recurring: recurring, customCats: customCats,
+            hideBalance: hideBalance, goals: goals, debts: debts,
+            billState: billState, pending: pending
+          };
+        }
+        var accountHideSet = false;
+        try { accountHideSet = localStorage.getItem(ownerKey(LS_HIDE, userId)) != null; } catch (e) {}
+        currentOwner = userId;
+        markOwner();
+        loadOwnerState(userId);
+        if (guest) {
+          mergeById(txs, guest.txs);
+          mergeById(recurring, guest.recurring);
+          mergeById(goals, guest.goals);
+          mergeById(debts, guest.debts);
+          ["in", "out"].forEach(function (type) {
+            (guest.customCats[type] || []).forEach(function (c) {
+              if (customCats[type].indexOf(c) === -1) customCats[type].push(c);
+            });
+          });
+          Object.keys(guest.billState).forEach(function (k) {
+            if (!(k in billState)) billState[k] = guest.billState[k];
+          });
+          Object.keys(pending).forEach(function (k) {
+            (guest.pending[k] || []).forEach(function (id) {
+              if (pending[k].indexOf(id) === -1) pending[k].push(id);
+            });
+          });
+          if (!accountHideSet) hideBalance = guest.hideBalance;
+          clearGuestStore();
+          persistAll();
+        }
+        runRecurring();
+        updateEyeBtn();
+        render();
+      }
+      /* Keluar / mode tanpa akun: hanya data tamu yang dimuat, data
+         akun tetap tersimpan di kuncinya sendiri dan tidak tampil. */
+      function switchToGuest() {
+        if (currentOwner === "guest") return;
+        currentOwner = "guest";
+        markOwner();
+        loadOwnerState("guest");
+        updateEyeBtn();
+        render();
+      }
+      migrateLegacyStorage();
+      markOwner();
+      loadOwnerState("guest");
+
       function fmtCompact(n) {
         n = Math.abs(Math.round(n));
         function trim(x) {
@@ -2291,13 +2431,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
       /* ---------------- beranda: terbesar & terakhir ---------------- */
       function txRowHtml(t, showDate) {
-        return '<button class="tx" type="button" data-id="' + t.id + '">' +
+        return '<button class="tx" type="button" data-id="' + esc(t.id) + '">' +
           '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
           '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
           '<span class="tx-meta" style="display:block">' + esc(t.category) +
           (showDate ? " · " + esc(shortFmt.format(new Date(t.date + "T00:00:00"))) : "") + '</span></span>' +
           '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
-          (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto Resi" data-photo="' + t.id + '" />' : '') +
+          (safeImgSrc(t.receipt) ? '<img class="tx-thumb" src="' + esc(safeImgSrc(t.receipt)) + '" alt="Foto Resi" data-photo="' + esc(t.id) + '" />' : '') +
           '</button>';
       }
       function bindTxRows(container) {
@@ -2542,13 +2682,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           html += '<div class="day-head"><span class="d">' + esc(label) + '</span><span class="net">' +
             (net >= 0 ? "+ " : "− ") + fmtRp(net) + '</span></div><div class="tx-list">';
           group.forEach(function (t) {
-            html += '<button class="tx" type="button" data-id="' + t.id + '">' +
+            html += '<button class="tx" type="button" data-id="' + esc(t.id) + '">' +
               '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
               '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
               '<span class="tx-meta" style="display:block">' + esc(t.category) +
               (stripDebtMarker(t.detail) ? " · " + esc(stripDebtMarker(t.detail).split("\n")[0]) : "") + '</span></span>' +
               '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
-              (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto Resi" data-photo="' + t.id + '" />' : '') +
+              (safeImgSrc(t.receipt) ? '<img class="tx-thumb" src="' + esc(safeImgSrc(t.receipt)) + '" alt="Foto Resi" data-photo="' + esc(t.id) + '" />' : '') +
               '</button>';
           });
           html += '</div>';
@@ -2639,7 +2779,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           $("fDate").value = t.date;
           $("fNote").value = t.note || "";
           $("fDetail").value = stripDebtMarker(t.detail);
-          if (t.receipt) { formReceipt = t.receipt; $("receiptImg").src = t.receipt; $("receiptPreview").hidden = false; }
+          if (safeImgSrc(t.receipt)) { formReceipt = safeImgSrc(t.receipt); $("receiptImg").src = formReceipt; $("receiptPreview").hidden = false; }
           del.hidden = false;
         } else if (opts.draft) {
           var d = opts.draft;
@@ -2655,7 +2795,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           $("fDate").value = d.date || todayIso();
           $("fNote").value = d.note || "";
           $("fDetail").value = d.detail || "";
-          if (d.receipt) { formReceipt = d.receipt; $("receiptImg").src = d.receipt; $("receiptPreview").hidden = false; }
+          if (safeImgSrc(d.receipt)) { formReceipt = safeImgSrc(d.receipt); $("receiptImg").src = formReceipt; $("receiptPreview").hidden = false; }
           if (d.rawText) { $("rawText").textContent = d.rawText; $("rawBox").hidden = false; }
         } else {
           editingId = null;
@@ -2747,7 +2887,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
       /* ---------------- photo viewer ---------------- */
       function openPhoto(tx) {
-        $("photoImg").src = tx.receipt;
+        var src = safeImgSrc(tx.receipt);
+        if (!src) return;
+        $("photoImg").src = src;
         $("photoTitle").textContent = (tx.note || tx.category) + " — " + signedRp(tx);
         $("photoSub").textContent = shortFmt.format(new Date(tx.date + "T00:00:00")) + " · " + tx.category;
         openOverlay("photoOverlay");
@@ -2773,12 +2915,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var sorted = recurring.slice().sort(function (a, b) { return a.day - b.day; });
         card.innerHTML = sorted.map(function (r) {
           return '<div class="rec-row' + (r.active ? "" : " off") + '">' +
-            '<button class="rec-main" type="button" data-rec="' + r.id + '" aria-label="Ubah ' + esc(r.note || r.category) + '">' +
+            '<button class="rec-main" type="button" data-rec="' + esc(r.id) + '" aria-label="Ubah ' + esc(r.note || r.category) + '">' +
             '<span class="rec-note" style="display:block">' + esc(r.note || r.category) + '</span>' +
             '<span class="rec-meta" style="display:block">' + esc(r.category) + ' · Tiap Tanggal ' + r.day +
             (r.active ? "" : " · Nonaktif") + recBillMeta(r) + '</span></button>' +
             '<span class="rec-amt ' + r.type + '">' + (r.type === "in" ? "+ " : "− ") + fmtRp(r.amount) + '</span>' +
-            '<button class="toggle-btn' + (r.active ? " on" : "") + '" type="button" data-rec-toggle="' + r.id +
+            '<button class="toggle-btn' + (r.active ? " on" : "") + '" type="button" data-rec-toggle="' + esc(r.id) +
             '" aria-pressed="' + (r.active ? "true" : "false") + '">' + (r.active ? "Aktif" : "Nonaktif") + '</button></div>';
         }).join("");
         card.querySelectorAll("[data-rec]").forEach(function (btn) {
@@ -2945,7 +3087,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       $("btnEye").addEventListener("click", function () {
         hideBalance = !hideBalance;
-        try { localStorage.setItem(LS_HIDE, hideBalance ? "1" : "0"); } catch (e) {}
+        try { localStorage.setItem(ownerKey(LS_HIDE), hideBalance ? "1" : "0"); } catch (e) {}
         updateEyeBtn();
         render();
       });
@@ -3025,8 +3167,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             (o.lateDays > 0 ? '<span class="late-badge">Terlambat ' + o.lateDays + ' Hari</span>' : "") +
             '</div><p class="bill-text">' + esc(text) + '</p>' +
             '<div class="bill-actions">' +
-            '<button class="btn-paid" type="button" data-bill-paid="' + r.id + '">Sudah Bayar</button>' +
-            '<button class="btn-snooze" type="button" data-bill-snooze="' + r.id + '">Ingatkan Besok</button>' +
+            '<button class="btn-paid" type="button" data-bill-paid="' + esc(r.id) + '">Sudah Bayar</button>' +
+            '<button class="btn-snooze" type="button" data-bill-snooze="' + esc(r.id) + '">Ingatkan Besok</button>' +
             '</div></div>';
         }).join("");
         box.querySelectorAll("[data-bill-paid]").forEach(function (btn) {
@@ -3094,7 +3236,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
           var done = target > 0 && saved >= target;
           return '<div class="goal-row">' +
-            '<button class="goal-main" type="button" data-goal="' + g.id + '" aria-label="Ubah ' + esc(g.name) + '">' +
+            '<button class="goal-main" type="button" data-goal="' + esc(g.id) + '" aria-label="Ubah ' + esc(g.name) + '">' +
             '<span class="goal-top"><span class="goal-name">' + esc(g.name) + '</span>' +
             '<span class="goal-pct">' + pct + '%</span></span>' +
             '<span class="goal-meta" style="display:block">' + money(saved) + ' Dari ' + money(target) + '</span>' +
@@ -3104,7 +3246,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             (done
               ? '<span class="goal-left done">Target Tercapai</span>'
               : '<span class="goal-left">Kurang ' + money(target - saved) + '</span>') +
-            '<button class="small-btn" type="button" data-goal-save="' + g.id + '">Nabung</button>' +
+            '<button class="small-btn" type="button" data-goal-save="' + esc(g.id) + '">Nabung</button>' +
             '</div></div>';
         }).join("");
         card.querySelectorAll("[data-goal]").forEach(function (btn) {
@@ -3351,7 +3493,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (d.dueDate) meta.push("Jatuh Tempo " + shortFmt.format(new Date(d.dueDate + "T00:00:00")));
             if (d.note) meta.push(d.note);
             return '<div class="debt-row' + (lunas ? " lunas" : "") + '">' +
-              '<button class="debt-main" type="button" data-debt="' + d.id + '" aria-label="Ubah ' + esc(d.name) + '">' +
+              '<button class="debt-main" type="button" data-debt="' + esc(d.id) + '" aria-label="Ubah ' + esc(d.name) + '">' +
               '<span class="debt-top"><span class="debt-name">' + esc(d.name) + '</span>' +
               '<span class="debt-amt ' + d.kind + '">' + money(rem) + '</span></span>' +
               '<span class="debt-meta" style="display:block">' +
@@ -3365,7 +3507,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               '</button>' +
               (lunas ? "" :
                 '<div class="debt-foot"><span class="goal-left">Sisa ' + money(rem) + '</span>' +
-                '<button class="small-btn" type="button" data-debt-pay="' + d.id + '">Catat Bayar</button></div>') +
+                '<button class="small-btn" type="button" data-debt-pay="' + esc(d.id) + '">Catat Bayar</button></div>') +
               '</div>';
           }).join("");
         card.querySelectorAll("[data-debt]").forEach(function (btn) {
@@ -3646,7 +3788,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* ---------------- CSV export ---------------- */
       $("btnExport").addEventListener("click", function () {
         if (!txs.length) { toast("Belum ada catatan untuk diunduh."); return; }
-        function q(s) { return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; }
+        function q(s) {
+          var v = String(s == null ? "" : s);
+          /* Netralkan formula spreadsheet: nilai yang diawali =, +,
+             -, @, tab, atau CR diberi apostrof di depan supaya Excel
+             dan Sheets membacanya sebagai teks, bukan rumus. */
+          if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+          return '"' + v.replace(/"/g, '""') + '"';
+        }
         var lines = [appLang === "en" ? "Date,Type,Category,Description,Details,Amount (Rp)" : "Tanggal,Jenis,Kategori,Keterangan,Rincian,Jumlah (Rp)"];
         txs.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (t) {
           lines.push([t.date, appLang === "en" ? (t.type === "in" ? "Income" : "Expense") : (t.type === "in" ? "Masuk" : "Keluar"), q(appLang === "en" ? catEn(t.category) : t.category), q(t.note), q(stripDebtMarker(t.detail)), t.amount].join(","));
@@ -4109,7 +4258,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berkala dengan jeda yang membesar. */
       var SB_URL = "https://ofcghudkvoxjgqgobaui.supabase.co";
       var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mY2dodWRrdm94amdxZ29iYXVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjQ5MzcsImV4cCI6MjExMjU0MDkzN30.b0RTgfvYTLFtCnKqV5oA_ctTVaD7X9Ut_9S1p8unD4s";
-      var LS_PENDING = "pencatatan-keuangan-install-pending-v1";
       var sb = null;
       var sbUser = null;
       var syncBusy = false;
@@ -4148,10 +4296,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function avatarKey() { return sbUser ? sbUser.id : "guest"; }
       function loadProfilePhoto() {
         var meta = (sbUser && sbUser.user_metadata) || {};
-        if (typeof meta.avatar_url === "string" && meta.avatar_url.indexOf("data:image/") === 0) {
-          profilePhoto = meta.avatar_url;
+        if (safeImgSrc(meta.avatar_url)) {
+          profilePhoto = safeImgSrc(meta.avatar_url);
         } else {
-          profilePhoto = avatarStore()[avatarKey()] || null;
+          profilePhoto = safeImgSrc(avatarStore()[avatarKey()]);
         }
         return profilePhoto;
       }
@@ -4173,7 +4321,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       function renderAvatar(el, initial) {
         if (!el) return;
-        if (profilePhoto) el.innerHTML = '<img src="' + profilePhoto + '" alt="" />';
+        if (safeImgSrc(profilePhoto)) el.innerHTML = '<img src="' + esc(safeImgSrc(profilePhoto)) + '" alt="" />';
         else el.textContent = initial;
       }
       /* Tautan reset password dari email membuka aplikasi dengan
@@ -4182,26 +4330,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var recoveryMode = /type=recovery/.test(window.location.hash || "") ||
         /type=recovery/.test(window.location.search || "");
       try { guestMode = sessionStorage.getItem("pk-guest-v1") === "1"; } catch (e) { guestMode = false; }
-      /* Antrean unggahan yang belum berhasil (offline/gagal): catatan,
-         target tabungan, dan utang/piutang. Tersimpan di perangkat
-         supaya dicoba lagi pada sinkronisasi berikutnya. */
-      var pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [] };
-      try {
-        var praw = localStorage.getItem(LS_PENDING);
-        if (praw) {
-          var pp = JSON.parse(praw);
-          if (pp && Array.isArray(pp.upserts) && Array.isArray(pp.deletes)) {
-            pending.upserts = pp.upserts; pending.deletes = pp.deletes;
-            if (Array.isArray(pp.goalUpserts)) pending.goalUpserts = pp.goalUpserts;
-            if (Array.isArray(pp.goalDeletes)) pending.goalDeletes = pp.goalDeletes;
-            if (Array.isArray(pp.debtUpserts)) pending.debtUpserts = pp.debtUpserts;
-            if (Array.isArray(pp.debtDeletes)) pending.debtDeletes = pp.debtDeletes;
-          }
-        }
-      } catch (e) { pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [] }; }
-
+      /* Antrean unggahan (pending) dideklarasikan dan dimuat per
+         pemilik di bagian state di atas. */
       function savePending() {
-        try { localStorage.setItem(LS_PENDING, JSON.stringify(pending)); } catch (e) {}
+        try { localStorage.setItem(ownerKey(LS_PENDING), JSON.stringify(pending)); } catch (e) {}
       }
       function queueUpsert(id) {
         if (pending.upserts.indexOf(id) === -1) pending.upserts.push(id);
@@ -4310,7 +4442,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               return;
             }
             if (session && session.user) onSignedIn(session.user);
-            else if (event === "SIGNED_OUT") { sbUser = null; syncedForUser = null; justRegistered = false; updateAccountBar(); if (!guestMode) showGate("register"); }
+            else if (event === "SIGNED_OUT") { sbUser = null; syncedForUser = null; justRegistered = false; switchToGuest(); updateAccountBar(); if (!guestMode) showGate("register"); }
           });
           return sb;
         });
@@ -4346,6 +4478,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (recoveryMode) { updateAccountBar(); showGate("reset"); return; }
         guestMode = false;
         try { sessionStorage.removeItem("pk-guest-v1"); } catch (e) {}
+        switchToAccount(user.id);
         updateAccountBar();
         showHome();
         if (syncedForUser === user.id) return;
@@ -4876,6 +5009,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       function enterGuest() {
         guestMode = true;
+        switchToGuest();
         runRecurring(); render();
         try { sessionStorage.setItem("pk-guest-v1", "1"); } catch (e) {}
         updateAccountBar();
@@ -4939,6 +5073,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             sbUser = res.data.user;
             guestMode = false;
             try { sessionStorage.removeItem("pk-guest-v1"); } catch (err) {}
+            switchToAccount(sbUser.id);
             updateAccountBar();
             showHome();
             justRegistered = false;
@@ -4988,6 +5123,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             gateError(friendlyAuthError(res.error)); return;
           }
           justRegistered = false;
+          if (res.data && res.data.user) { sbUser = res.data.user; switchToAccount(sbUser.id); }
           updateAccountBar();
           showHome();
         }).catch(function (err) {
@@ -5022,6 +5158,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           sbUser = null; syncedForUser = null; justRegistered = false;
           guestMode = false;
           try { sessionStorage.removeItem("pk-guest-v1"); } catch (e) {}
+          switchToGuest();
           updateAccountBar();
           showGate("register");
           toast("Sudah keluar.");
@@ -5054,6 +5191,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             authError(friendlyAuthError(res.error)); return;
           }
           justRegistered = false;
+          if (res.data && res.data.user) { sbUser = res.data.user; switchToAccount(sbUser.id); }
           updateAccountBar();
           closeOverlay("authOverlay");
           showHome();
@@ -5335,6 +5473,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             return;
           }
           if (session) {
+            if (session.user) { sbUser = session.user; switchToAccount(session.user.id); }
             if (ctx === "sheet") closeOverlay("authOverlay");
             updateAccountBar();
             showHome();
@@ -5426,6 +5565,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             sbUser = user;
             guestMode = false;
             try { sessionStorage.removeItem("pk-guest-v1"); } catch (err) {}
+            switchToAccount(user.id);
             updateAccountBar();
             showHome();
             if (syncedForUser !== user.id) { syncedForUser = user.id; syncNow(); }
