@@ -571,6 +571,77 @@
         font-weight: 800; font-size: 0.95rem; min-height: 3rem;
       }
       .btn-dup-login:active { transform: scale(0.98); }
+
+      /* ---------- sembunyikan saldo, pengingat tagihan, target, utang/piutang ---------- */
+      .summary-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .eye-btn {
+        width: 2.4rem; height: 2.4rem; flex: none; border-radius: 50%; padding: 0;
+        border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #e6f2ea;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .eye-btn svg { width: 20px; height: 20px; display: block; }
+      .eye-btn:active { transform: scale(0.94); }
+      body.saldo-hidden #page-beranda .tx-amt { filter: blur(5px); }
+      .bill-card {
+        background: var(--surface); border: 1px solid var(--amber); border-radius: 18px;
+        padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+      }
+      .bill-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+      .bill-ic {
+        width: 36px; height: 36px; border-radius: 11px; flex: none;
+        background: var(--amber-soft); color: var(--amber);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .bill-ic svg { width: 19px; height: 19px; }
+      .bill-title { font-weight: 800; font-size: 0.92rem; flex: 1; min-width: 0; }
+      .late-badge {
+        flex: none; background: var(--red-soft); color: var(--red); border-radius: 999px;
+        padding: 3px 10px; font-size: 0.74rem; font-weight: 800; white-space: nowrap;
+      }
+      .bill-text { font-size: 0.92rem; line-height: 1.55; margin: 0 0 12px; }
+      .bill-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn-paid {
+        flex: 1 1 140px; background: var(--green); color: #fff; border: none; border-radius: 12px;
+        padding: 11px 14px; font-weight: 800; font-size: 0.92rem; min-height: 2.9rem;
+      }
+      .btn-snooze {
+        flex: 1 1 140px; background: var(--surface-2); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 11px 14px; font-weight: 800; font-size: 0.92rem; min-height: 2.9rem;
+      }
+      .btn-paid:active, .btn-snooze:active { transform: scale(0.98); }
+      .goal-row, .debt-row { padding: 12px 0; }
+      .goal-row + .goal-row, .debt-row + .debt-row { border-top: 1px solid var(--line); }
+      .goal-main, .debt-main {
+        display: block; width: 100%; text-align: left; background: none; border: none;
+        color: var(--ink); padding: 2px 0; min-height: 2.6rem;
+      }
+      .goal-top, .debt-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .goal-name, .debt-name { font-weight: 700; font-size: 0.95rem; min-width: 0; overflow-wrap: anywhere; }
+      .goal-pct { font-weight: 800; font-size: 0.88rem; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .goal-meta, .debt-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+      .goal-bar, .debt-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
+      .goal-bar i, .debt-bar i { display: block; height: 100%; background: var(--green); border-radius: 4px; }
+      .goal-foot, .debt-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+      .goal-left { font-size: 0.82rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .goal-left.done { color: var(--green); }
+      .small-btn {
+        flex: none; border: 1.5px solid var(--green); background: var(--green-soft); color: var(--green);
+        border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; font-weight: 800; min-height: 2.25rem;
+      }
+      .small-btn:active { transform: scale(0.97); }
+      .debt-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+      .debt-sum-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+      .debt-sum-box .io-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+      .debt-sum-box .io-val { font-size: 1.02rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .kind-badge { border-radius: 999px; padding: 2px 9px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+      .kind-badge.piutang { background: var(--green-soft); color: var(--green); }
+      .kind-badge.utang { background: var(--red-soft); color: var(--red); }
+      .kind-badge.lunas { background: var(--surface-2); color: var(--muted); }
+      .debt-amt { font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .debt-amt.piutang { color: var(--green); } .debt-amt.utang { color: var(--red); }
+      .debt-row.lunas .debt-name, .debt-row.lunas .debt-amt { opacity: 0.5; }
+      .debt-late { color: var(--red); font-weight: 800; }
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; }
       }
@@ -687,7 +758,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">v7</p>
+        <p class="app-version">v8</p>
       </div>
     </div>
 
@@ -704,8 +775,13 @@
         <button class="theme-btn" type="button" data-theme-btn aria-label="Mode terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg></button>
       </div>
 
+      <div id="billReminders"></div>
+
       <section class="summary" aria-label="Ringkasan keuangan">
-        <div class="label">Saldo</div>
+        <div class="summary-head">
+          <div class="label">Saldo</div>
+          <button class="eye-btn" type="button" id="btnEye" aria-label="Sembunyikan saldo" aria-pressed="false"></button>
+        </div>
         <div class="saldo" id="saldoVal">Rp 0</div>
         <div class="saldo-sub" id="saldoSub">Belum ada catatan</div>
         <div class="io-head">Total keseluruhan <span>semua bulan</span></div>
@@ -758,6 +834,16 @@
         </button>
       </div>
 
+        <div class="sec-head">
+          <h2 class="sec">Target tabungan</h2>
+          <button class="mini-btn" id="btnGoalAdd" type="button">+ Tambah</button>
+        </div>
+        <div class="card" id="goalCard"></div>
+        <div class="sec-head">
+          <h2 class="sec">Utang &amp; piutang</h2>
+          <button class="mini-btn" id="btnDebtAdd" type="button">+ Tambah</button>
+        </div>
+        <div class="card" id="debtCard"></div>
         <div class="sec-head">
           <h2 class="sec">Pengeluaran terbesar</h2>
         </div>
@@ -855,7 +941,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">v7</p>
+        <p class="app-version">v8</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi utama">
@@ -1036,7 +1122,7 @@
     <div class="overlay" id="recOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="recTitle">
         <h3 id="recTitle">Catatan berulang</h3>
-        <p class="sub">Catatan ini dibuat otomatis tiap bulan pada tanggal yang dipilih, saat aplikasi dibuka.</p>
+        <p class="sub">Pengeluaran berulang diingatkan saat jatuh tempo; pemasukan berulang dibuat otomatis tiap bulan.</p>
         <div class="seg" role="group" aria-label="Jenis catatan berulang">
           <button type="button" id="rSegOut">Pengeluaran</button>
           <button type="button" id="rSegIn">Pemasukan</button>
@@ -1067,6 +1153,109 @@
             <button class="btn-save" type="submit" id="btnRecSave">Simpan</button>
           </div>
           <button class="btn-del" type="button" id="btnRecDelete" hidden>Hapus catatan berulang ini</button>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- Target tabungan -->
+    <div class="overlay" id="goalOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+        <h3 id="goalTitle">Target tabungan baru</h3>
+        <p class="sub">Hanya catatan kemajuan, tidak mengubah saldo.</p>
+        <form id="goalForm">
+          <div class="field">
+            <label for="gName">Nama target</label>
+            <input id="gName" type="text" placeholder="cth. Liburan, Motor baru" maxlength="60" />
+          </div>
+          <div class="field">
+            <label for="gTarget">Jumlah target</label>
+            <div class="rp"><span>Rp</span><input id="gTarget" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="field">
+            <label for="gSaved">Sudah terkumpul</label>
+            <div class="rp"><span>Rp</span><input id="gSaved" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-cancel" type="button" id="btnGoalCancel">Batal</button>
+            <button class="btn-save" type="submit" id="btnGoalSave">Simpan</button>
+          </div>
+          <button class="btn-del" type="button" id="btnGoalDelete" hidden>Hapus target ini</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tambah tabungan -->
+    <div class="overlay" id="goalSaveOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="goalSaveTitle">
+        <h3 id="goalSaveTitle">Tambah tabungan</h3>
+        <p class="sub goal-name" id="goalSaveName"></p>
+        <form id="goalSaveForm">
+          <div class="field">
+            <label for="gsAmount">Jumlah tabungan</label>
+            <div class="rp"><span>Rp</span><input id="gsAmount" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-cancel" type="button" id="btnGoalSaveCancel">Batal</button>
+            <button class="btn-save" type="submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Utang & piutang -->
+    <div class="overlay" id="debtOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="debtTitle">
+        <h3 id="debtTitle">Utang / piutang baru</h3>
+        <p class="sub">Piutang: orang lain berutang kepadamu. Utang: kamu berutang ke orang lain. Hanya catatan, tidak mengubah saldo.</p>
+        <div class="seg" role="group" aria-label="Jenis utang piutang">
+          <button type="button" id="dSegPiutang">Piutang</button>
+          <button type="button" id="dSegUtang">Utang</button>
+        </div>
+        <form id="debtForm">
+          <div class="field">
+            <label for="dName">Nama orang</label>
+            <input id="dName" type="text" placeholder="cth. Budi" maxlength="60" />
+          </div>
+          <div class="field">
+            <label for="dAmount">Jumlah</label>
+            <div class="rp"><span>Rp</span><input id="dAmount" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="field">
+            <label for="dPaid">Sudah dibayar</label>
+            <div class="rp"><span>Rp</span><input id="dPaid" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="field">
+            <label for="dDue">Jatuh tempo (boleh kosong)</label>
+            <input id="dDue" type="date" />
+          </div>
+          <div class="field">
+            <label for="dNote">Keterangan (boleh kosong)</label>
+            <input id="dNote" type="text" placeholder="cth. Pinjam untuk modal" maxlength="80" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-cancel" type="button" id="btnDebtCancel">Batal</button>
+            <button class="btn-save" type="submit" id="btnDebtSave">Simpan</button>
+          </div>
+          <button class="btn-del" type="button" id="btnDebtDelete" hidden>Hapus catatan ini</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Catat pembayaran utang/piutang -->
+    <div class="overlay" id="debtPayOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="debtPayTitle">
+        <h3 id="debtPayTitle">Catat pembayaran</h3>
+        <p class="sub debt-name" id="debtPayName"></p>
+        <form id="debtPayForm">
+          <div class="field">
+            <label for="dpAmount">Jumlah pembayaran</label>
+            <div class="rp"><span>Rp</span><input id="dpAmount" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-cancel" type="button" id="btnDebtPayCancel">Batal</button>
+            <button class="btn-save" type="submit">Simpan</button>
+          </div>
         </form>
       </div>
     </div>
@@ -1264,7 +1453,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Masuk untuk menyinkronkan catatan. Foto resi tersimpan di perangkat ini.": "Log in to sync your records. Receipt photos stay on this device.",
         "Masuk atau daftar": "Log in or sign up",
         "Nanti Saja": "Maybe Later",
-        "Catatan ini dibuat otomatis tiap bulan pada tanggal yang dipilih, saat aplikasi dibuka.": "This record is created automatically every month on the chosen day, when the app is opened.",
+        "Pengeluaran berulang diingatkan saat jatuh tempo; pemasukan berulang dibuat otomatis tiap bulan.": "Recurring expenses remind you when due; recurring income is created automatically every month.",
         "Jenis catatan berulang": "Recurring record type",
         "cth. Gaji, Listrik, Langganan internet": "e.g. Salary, Electricity, Internet subscription",
         "Tanggal tiap bulan (1–31)": "Day of month (1–31)",
@@ -1355,7 +1544,61 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Menyimpan…": "Saving…",
         "Memproses…": "Processing…",
         "Kata sandi baru tersimpan.": "New password saved.",
-        "Kata sandi baru tersimpan. Silakan masuk.": "New password saved. Please log in."
+        "Kata sandi baru tersimpan. Silakan masuk.": "New password saved. Please log in.",
+        "Sembunyikan saldo": "Hide balance",
+        "Tampilkan saldo": "Show balance",
+        "Pengingat tagihan": "Bill reminder",
+        "Sudah bayar": "Paid",
+        "Ingatkan besok": "Remind me tomorrow",
+        "Pembayaran tercatat.": "Payment recorded.",
+        "Baik, diingatkan besok.": "Okay, I'll remind you tomorrow.",
+        "Target tabungan": "Savings goals",
+        "Utang & piutang": "Debts & receivables",
+        "Belum ada target tabungan. Ketuk": "No savings goals yet. Tap",
+        "untuk membuat target, misalnya Rp 1.000.000.": "to create a goal, e.g. Rp 1,000,000.",
+        "Belum ada utang atau piutang. Ketuk": "No debts or receivables yet. Tap",
+        "untuk mencatat siapa berutang kepadamu atau sebaliknya.": "to record who owes you or the other way around.",
+        "Nabung": "Save",
+        "Target tercapai": "Goal reached",
+        "Piutang": "Receivable",
+        "Utang": "Debt",
+        "Lunas": "Settled",
+        "Catat bayar": "Record payment",
+        "Total piutang": "Total receivable",
+        "Total utang": "Total debt",
+        "Target tabungan baru": "New savings goal",
+        "Ubah target tabungan": "Edit savings goal",
+        "Hanya catatan kemajuan, tidak mengubah saldo.": "Progress tracking only; it doesn't change your balance.",
+        "Nama target": "Goal name",
+        "cth. Liburan, Motor baru": "e.g. Vacation, New motorbike",
+        "Jumlah target": "Target amount",
+        "Sudah terkumpul": "Already saved",
+        "Hapus target ini": "Delete this goal",
+        "Tambah tabungan": "Add savings",
+        "Jumlah tabungan": "Savings amount",
+        "Utang / piutang baru": "New debt / receivable",
+        "Ubah utang / piutang": "Edit debt / receivable",
+        "Piutang: orang lain berutang kepadamu. Utang: kamu berutang ke orang lain. Hanya catatan, tidak mengubah saldo.": "Receivable: someone owes you. Debt: you owe someone. Tracking only; it doesn't change your balance.",
+        "Jenis utang piutang": "Debt or receivable type",
+        "Nama orang": "Person's name",
+        "cth. Budi": "e.g. Budi",
+        "Sudah dibayar": "Already paid",
+        "Jatuh tempo (boleh kosong)": "Due date (optional)",
+        "Keterangan (boleh kosong)": "Description (optional)",
+        "cth. Pinjam untuk modal": "e.g. Borrowed for capital",
+        "Catat pembayaran": "Record payment",
+        "Jumlah pembayaran": "Payment amount",
+        "Target tabungan tersimpan.": "Savings goal saved.",
+        "Target tabungan diperbarui.": "Savings goal updated.",
+        "Target tabungan dihapus.": "Savings goal deleted.",
+        "Tabungan ditambahkan.": "Savings added.",
+        "Utang/piutang tersimpan.": "Debt/receivable saved.",
+        "Utang/piutang diperbarui.": "Debt/receivable updated.",
+        "Utang/piutang dihapus.": "Debt/receivable deleted.",
+        "Isi nama targetnya dulu, ya.": "Enter the goal name first.",
+        "Isi nama orangnya dulu, ya.": "Enter the person's name first.",
+        "Jumlah target harus lebih dari 0.": "The target amount must be more than 0.",
+        "Pembayaran tagihan": "Bill payment"
       };
       var I18N_PATTERNS = [
         [/^Lihat riwayat (.+)$/, "View history for $1"],
@@ -1385,9 +1628,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         [/^Kode verifikasi telah dikirim ke (.+)\.$/, "A verification code has been sent to $1."],
         [/^Kode baru telah dikirim ke (.+)\.$/, "A new code has been sent to $1."],
         [/^Kirim ulang kode \((\d+) dtk\)$/, "Resend code ($1s)"],
-        [/^(.+?) · tiap tanggal (\d+)( · nonaktif)?$/, function (m) {
+        [/^Halo, tagihan (.+) sebesar (Rp [\d.,]+|Rp •+) jatuh tempo hari ini\. Jangan lupa dibayar ya\.$/, "Hi, your $1 bill of $2 is due today. Don't forget to pay it."],
+        [/^Halo, tagihan (.+) sebesar (Rp [\d.,]+|Rp •+) jatuh tempo (\d+) hari lalu\. Jangan lupa dibayar ya\.$/, function (m) {
+          return "Hi, your " + m[1] + " bill of " + m[2] + " was due " + m[3] + (m[3] === "1" ? " day" : " days") + " ago. Don't forget to pay it.";
+        }],
+        [/^Terlambat (\d+) hari$/, function (m) { return m[1] + (m[1] === "1" ? " day late" : " days late"); }],
+        [/^Kurang (Rp [\d.,]+|Rp •+)$/, "$1 to go"],
+        [/^(Rp [\d.,]+|Rp •+) dari (Rp [\d.,]+|Rp •+)$/, "$1 of $2"],
+        [/^Sisa (Rp [\d.,]+|Rp •+)$/, "$1 left"],
+        [/^Jatuh tempo (.+)$/, "Due $1"],
+        [/^(.+?) · tiap tanggal (\d+)( · nonaktif)?( · belum dibayar)?( · berikutnya (.+))?$/, function (m) {
           if (!(m[1] in CAT_EN)) return null;
-          return CAT_EN[m[1]] + " · on day " + m[2] + " every month" + (m[3] ? " · inactive" : "");
+          return CAT_EN[m[1]] + " · on day " + m[2] + " every month" + (m[3] ? " · inactive" : "") +
+            (m[4] ? " · unpaid" : "") + (m[6] ? " · next " + m[6] : "");
         }],
         [/^(.+?) · (.+)$/, function (m) {
           if (!(m[1] in CAT_EN)) return null;
@@ -1423,7 +1676,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!core) return text;
         /* Keterangan buatan pengguna tidak diterjemahkan, kecuali bila
            isinya persis nama kategori bawaan (isian otomatis). */
-        if (el && el.closest && el.closest(".tx-note, .rec-note") && !(core in CAT_EN)) return text;
+        if (el && el.closest && el.closest(".tx-note, .rec-note, .goal-name, .debt-name") && !(core in CAT_EN)) return text;
         return lead + translateCore(core, el) + trail;
       }
       var i18nOrig = new WeakMap();
@@ -1567,6 +1820,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function persistCats() {
         try { localStorage.setItem(LS_CATS, JSON.stringify(customCats)); } catch (e) {}
       }
+      /* Sembunyikan saldo (ikon mata di Beranda) dan status pengingat
+         tagihan (sudah dibayar untuk jatuh tempo mana, ditunda sampai
+         kapan) tersimpan lokal di HP ini, sama seperti kategori
+         buatan. Target tabungan dan utang/piutang juga dicache lokal
+         (offline/mode tamu tetap bekerja), dan tersinkron ke tabel
+         goals & debts saat masuk akun — lihat bagian awan di bawah. */
+      var LS_HIDE = "pencatatan-keuangan-install-hide-balance-v1";
+      var hideBalance = false;
+      try { hideBalance = localStorage.getItem(LS_HIDE) === "1"; } catch (e) {}
+      function money(n) { return hideBalance ? "Rp ••••••" : fmtRp(n); }
+      var LS_GOALS = "pencatatan-keuangan-install-goals-v1";
+      var goals = [];
+      try {
+        var graw = localStorage.getItem(LS_GOALS);
+        if (graw) { var gp = JSON.parse(graw); if (Array.isArray(gp)) goals = gp; }
+      } catch (e) { goals = []; }
+      function persistGoals() {
+        try { localStorage.setItem(LS_GOALS, JSON.stringify(goals)); } catch (e) {}
+      }
+      var LS_DEBTS = "pencatatan-keuangan-install-debts-v1";
+      var debts = [];
+      try {
+        var draw = localStorage.getItem(LS_DEBTS);
+        if (draw) { var dp = JSON.parse(draw); if (Array.isArray(dp)) debts = dp; }
+      } catch (e) { debts = []; }
+      function persistDebts() {
+        try { localStorage.setItem(LS_DEBTS, JSON.stringify(debts)); } catch (e) {}
+      }
+      var LS_BILL_STATE = "pencatatan-keuangan-install-bill-state-v1";
+      var billState = {};
+      try {
+        var braw = localStorage.getItem(LS_BILL_STATE);
+        if (braw) {
+          var bp = JSON.parse(braw);
+          if (bp && typeof bp === "object" && !Array.isArray(bp)) billState = bp;
+        }
+      } catch (e) { billState = {}; }
+      function persistBillState() {
+        try { localStorage.setItem(LS_BILL_STATE, JSON.stringify(billState)); } catch (e) {}
+      }
       function fmtCompact(n) {
         n = Math.abs(Math.round(n));
         function trim(x) {
@@ -1603,17 +1896,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           else { totalOut += t.amount; if (sameMonth(t.date, viewMonth)) mOut += t.amount; }
         });
         var saldo = totalIn - totalOut;
-        $("saldoVal").textContent = (saldo < 0 ? "− " : "") + fmtRp(saldo);
+        $("saldoVal").textContent = hideBalance ? money(saldo) : (saldo < 0 ? "− " : "") + fmtRp(saldo);
         $("saldoSub").textContent = txs.length ? txs.length + " catatan" : "Belum ada catatan";
-        $("allInVal").textContent = fmtRp(totalIn);
-        $("allOutVal").textContent = fmtRp(totalOut);
-        $("inVal").textContent = fmtRp(mIn);
-        $("outVal").textContent = fmtRp(mOut);
+        $("allInVal").textContent = money(totalIn);
+        $("allOutVal").textContent = money(totalOut);
+        $("inVal").textContent = money(mIn);
+        $("outVal").textContent = money(mOut);
         $("inSub").textContent = monthFmt.format(viewMonth);
         $("outSub").textContent = monthFmt.format(viewMonth);
         $("monthName").textContent = monthFmt.format(viewMonth);
         var mn2 = $("monthName2"); if (mn2) mn2.textContent = monthFmt.format(viewMonth);
         $("monthTotalTitle").textContent = "Total " + monthFmt.format(viewMonth);
+        renderBills();
+        renderGoals();
+        renderDebts();
         renderHomeExtras();
         renderCharts();
         renderRecurring();
@@ -2122,7 +2418,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             '<button class="rec-main" type="button" data-rec="' + r.id + '" aria-label="Ubah ' + esc(r.note || r.category) + '">' +
             '<span class="rec-note" style="display:block">' + esc(r.note || r.category) + '</span>' +
             '<span class="rec-meta" style="display:block">' + esc(r.category) + ' · tiap tanggal ' + r.day +
-            (r.active ? "" : " · nonaktif") + '</span></button>' +
+            (r.active ? "" : " · nonaktif") + recBillMeta(r) + '</span></button>' +
             '<span class="rec-amt ' + r.type + '">' + (r.type === "in" ? "+ " : "− ") + fmtRp(r.amount) + '</span>' +
             '<button class="toggle-btn' + (r.active ? " on" : "") + '" type="button" data-rec-toggle="' + r.id +
             '" aria-pressed="' + (r.active ? "true" : "false") + '">' + (r.active ? "Aktif" : "Nonaktif") + '</button></div>';
@@ -2197,12 +2493,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var saved = null;
         if (recEditingId) {
           saved = findRec(recEditingId);
-          if (saved) { for (var k in data) saved[k] = data[k]; }
+          if (saved) {
+            var wasIn = saved.type === "in";
+            for (var k in data) saved[k] = data[k];
+            /* Beralih dari pemasukan ke pengeluaran: mulai pengingat
+               dari jatuh tempo berikutnya, bukan yang sudah lewat. */
+            if (wasIn && saved.type === "out") initBillState(saved);
+          }
           toast("Catatan berulang diperbarui.");
         } else {
           data.id = newUuid(); data.lastCreated = null;
           recurring.push(data);
           saved = data;
+          if (saved.type === "out") initBillState(saved);
           toast("Catatan berulang tersimpan.");
         }
         persistRecurring();
@@ -2221,6 +2524,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
         var id = recEditingId;
         recurring = recurring.filter(function (r) { return r.id !== id; });
+        if (billState[id]) { delete billState[id]; persistBillState(); }
         persistRecurring();
         renderRecurring();
         cloudDeleteRecurring(id);
@@ -2228,7 +2532,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         toast("Catatan berulang dihapus.");
       });
 
-      /* Buat catatan bulan ini yang sudah jatuh tempo dan belum dibuat.
+      /* Buat catatan pemasukan bulan ini yang sudah jatuh tempo dan
+         belum dibuat. Pengeluaran berulang (tagihan) TIDAK dibuat
+         otomatis: pengguna diingatkan saat jatuh tempo dan
+         pengeluarannya tercatat setelah mengetuk "Sudah bayar"
+         (lihat renderBills), supaya tidak tercatat dua kali.
          Tanggal 29–31 di bulan pendek jatuh di hari terakhir bulan itu.
          Catatan yang sama persis (tanggal, jenis, jumlah, kategori,
          keterangan) tidak dibuat dua kali — penting saat data awan dan
@@ -2239,7 +2547,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
         var created = 0, changed = false;
         recurring.forEach(function (r) {
-          if (!r.active) return;
+          if (!r.active || r.type !== "in") return;
           var dueDay = Math.min(r.day, lastDay);
           if (now.getDate() < dueDay) return;
           var dueIso = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(dueDay);
@@ -2265,6 +2573,429 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (created) toast(created + " catatan berulang dibuat otomatis.");
         return created;
       }
+
+      /* ---------------- sembunyikan saldo (ikon mata) ---------------- */
+      var ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+      var ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-2.7 3.3M6 8.2A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></svg>';
+      function updateEyeBtn() {
+        var b = $("btnEye");
+        if (!b) return;
+        b.innerHTML = hideBalance ? ICON_EYE_OFF : ICON_EYE;
+        b.setAttribute("aria-pressed", hideBalance ? "true" : "false");
+        b.setAttribute("aria-label", hideBalance ? "Tampilkan saldo" : "Sembunyikan saldo");
+        document.body.classList.toggle("saldo-hidden", hideBalance);
+      }
+      $("btnEye").addEventListener("click", function () {
+        hideBalance = !hideBalance;
+        try { localStorage.setItem(LS_HIDE, hideBalance ? "1" : "0"); } catch (e) {}
+        updateEyeBtn();
+        render();
+      });
+
+      /* ---------------- pengingat tagihan ----------------
+         Dari catatan berulang pengeluaran yang aktif. Saat aplikasi
+         dibuka di hari jatuh tempo (atau sesudahnya, bila belum
+         dibayar) muncul pengingat di Beranda. "Sudah bayar" mencatat
+         pengeluarannya hari ini dan jatuh tempo berikutnya pindah ke
+         bulan depan; "Ingatkan besok" menunda pengingatnya sehari. */
+      function dueDateFor(r, year, monthIndex) {
+        var lastDay = new Date(year, monthIndex + 1, 0).getDate();
+        return new Date(year, monthIndex, Math.min(r.day, lastDay));
+      }
+      function todayStart() {
+        var n = new Date();
+        return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+      }
+      /* Tagihan baru: jatuh tempo yang sudah lewat sebelum tagihan
+         dibuat dianggap selesai, jadi pengingat pertama adalah jatuh
+         tempo berikutnya (atau hari ini bila dibuat tepat di hari
+         jatuh tempo). */
+      function initBillState(r) {
+        var today = todayStart();
+        var thisDue = dueDateFor(r, today.getFullYear(), today.getMonth());
+        var paid = today > thisDue ? thisDue : dueDateFor(r, today.getFullYear(), today.getMonth() - 1);
+        billState[r.id] = { paidDue: isoDate(paid) };
+        persistBillState();
+      }
+      /* Jatuh tempo terakhir yang sudah lewat dan belum dibayar,
+         atau null bila tidak ada tagihan yang menunggu. lastCreated
+         (dari pembuatan otomatis versi lama / pembayaran di
+         perangkat lain yang tersinkron) ikut dihitung sebagai lunas
+         untuk jatuh tempo itu. */
+      function outstandingDue(r) {
+        if (!r.active || r.type !== "out") return null;
+        var today = todayStart();
+        var thisDue = dueDateFor(r, today.getFullYear(), today.getMonth());
+        var due = today >= thisDue ? thisDue : dueDateFor(r, today.getFullYear(), today.getMonth() - 1);
+        var dueIso = isoDate(due);
+        var st = billState[r.id] || {};
+        var paidDue = [st.paidDue, r.lastCreated].filter(Boolean).sort().pop() || null;
+        if (paidDue && paidDue >= dueIso) return null;
+        return {
+          due: due, dueIso: dueIso,
+          lateDays: Math.round((today - due) / 86400000),
+          snoozed: !!(st.snoozedUntil && todayIso() < st.snoozedUntil)
+        };
+      }
+      function nextDueDate(r) {
+        var today = todayStart();
+        var thisDue = dueDateFor(r, today.getFullYear(), today.getMonth());
+        return today < thisDue ? thisDue : dueDateFor(r, today.getFullYear(), today.getMonth() + 1);
+      }
+      function recBillMeta(r) {
+        if (!r.active || r.type !== "out") return "";
+        if (outstandingDue(r)) return " · belum dibayar";
+        return " · berikutnya " + shortFmt.format(nextDueDate(r));
+      }
+      var ICON_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 22a2.2 2.2 0 0 0 4 0"/></svg>';
+      function renderBills() {
+        var box = $("billReminders");
+        if (!box) return;
+        var due = recurring.filter(function (r) {
+          var o = outstandingDue(r);
+          return o && !o.snoozed;
+        }).sort(function (a, b) { return outstandingDue(b).lateDays - outstandingDue(a).lateDays; });
+        box.innerHTML = due.map(function (r) {
+          var o = outstandingDue(r);
+          var name = r.note || r.category;
+          var text = o.lateDays > 0
+            ? "Halo, tagihan " + name + " sebesar " + money(r.amount) + " jatuh tempo " + o.lateDays + " hari lalu. Jangan lupa dibayar ya."
+            : "Halo, tagihan " + name + " sebesar " + money(r.amount) + " jatuh tempo hari ini. Jangan lupa dibayar ya.";
+          return '<div class="bill-card" role="alert">' +
+            '<div class="bill-top"><span class="bill-ic">' + ICON_BELL + '</span>' +
+            '<span class="bill-title">Pengingat tagihan</span>' +
+            (o.lateDays > 0 ? '<span class="late-badge">Terlambat ' + o.lateDays + ' hari</span>' : "") +
+            '</div><p class="bill-text">' + esc(text) + '</p>' +
+            '<div class="bill-actions">' +
+            '<button class="btn-paid" type="button" data-bill-paid="' + r.id + '">Sudah bayar</button>' +
+            '<button class="btn-snooze" type="button" data-bill-snooze="' + r.id + '">Ingatkan besok</button>' +
+            '</div></div>';
+        }).join("");
+        box.querySelectorAll("[data-bill-paid]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var r = findRec(btn.getAttribute("data-bill-paid"));
+            if (!r) return;
+            var o = outstandingDue(r);
+            var tx = {
+              id: newUuid(), type: "out", amount: r.amount, category: r.category,
+              date: todayIso(), note: r.note || r.category, detail: "Pembayaran tagihan",
+              receipt: null, createdAt: Date.now()
+            };
+            txs.push(tx);
+            billState[r.id] = { paidDue: o ? o.dueIso : todayIso() };
+            r.lastCreated = billState[r.id].paidDue;
+            persistBillState(); persistRecurring(); persist();
+            cloudSave(tx); cloudSaveRecurring(r);
+            render();
+            toast("Pembayaran tercatat.");
+          });
+        });
+        box.querySelectorAll("[data-bill-snooze]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var r = findRec(btn.getAttribute("data-bill-snooze"));
+            if (!r) return;
+            var st = billState[r.id] || {};
+            var tmr = todayStart(); tmr.setDate(tmr.getDate() + 1);
+            st.snoozedUntil = isoDate(tmr);
+            billState[r.id] = st;
+            persistBillState();
+            renderBills();
+            toast("Baik, diingatkan besok.");
+          });
+        });
+      }
+
+      /* ---------------- isian jumlah (target & utang) ---------------- */
+      function parseAmt(el) { return parseInt(String(el.value).replace(/[^\d]/g, ""), 10) || 0; }
+      document.querySelectorAll(".amt-input").forEach(function (el) {
+        el.addEventListener("input", function () {
+          var digits = this.value.replace(/[^\d]/g, "").slice(0, 13);
+          this.value = digits ? parseInt(digits, 10).toLocaleString(numLocale()) : "";
+        });
+      });
+      function amtText(n) { return n ? Number(n).toLocaleString(numLocale()) : ""; }
+
+      /* ---------------- target tabungan ---------------- */
+      var goalEditingId = null;
+      var goalDeleteArmed = false;
+      var goalSavingId = null;
+      function findGoal(id) {
+        for (var i = 0; i < goals.length; i++) if (goals[i].id === id) return goals[i];
+        return null;
+      }
+      function renderGoals() {
+        var card = $("goalCard");
+        if (!card) return;
+        if (!goals.length) {
+          card.innerHTML = '<div class="empty-note">Belum ada target tabungan. Ketuk <b>+ Tambah</b> untuk membuat target, misalnya Rp 1.000.000.</div>';
+          return;
+        }
+        card.innerHTML = goals.map(function (g) {
+          var target = Math.max(0, Number(g.target) || 0);
+          var saved = Math.max(0, Number(g.saved) || 0);
+          var pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
+          var done = target > 0 && saved >= target;
+          return '<div class="goal-row">' +
+            '<button class="goal-main" type="button" data-goal="' + g.id + '" aria-label="Ubah ' + esc(g.name) + '">' +
+            '<span class="goal-top"><span class="goal-name">' + esc(g.name) + '</span>' +
+            '<span class="goal-pct">' + pct + '%</span></span>' +
+            '<span class="goal-meta" style="display:block">' + money(saved) + ' dari ' + money(target) + '</span>' +
+            '<span class="goal-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" style="display:block"><i style="width:' + pct + '%"></i></span>' +
+            '</button>' +
+            '<div class="goal-foot">' +
+            (done
+              ? '<span class="goal-left done">Target tercapai</span>'
+              : '<span class="goal-left">Kurang ' + money(target - saved) + '</span>') +
+            '<button class="small-btn" type="button" data-goal-save="' + g.id + '">Nabung</button>' +
+            '</div></div>';
+        }).join("");
+        card.querySelectorAll("[data-goal]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var g = findGoal(btn.getAttribute("data-goal"));
+            if (g) openGoalForm(g);
+          });
+        });
+        card.querySelectorAll("[data-goal-save]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var g = findGoal(btn.getAttribute("data-goal-save"));
+            if (!g) return;
+            goalSavingId = g.id;
+            $("goalSaveName").textContent = g.name;
+            $("gsAmount").value = "";
+            openOverlay("goalSaveOverlay");
+            setTimeout(function () { $("gsAmount").focus(); }, 60);
+          });
+        });
+      }
+      function openGoalForm(g) {
+        goalDeleteArmed = false;
+        var del = $("btnGoalDelete");
+        del.hidden = !g; del.classList.remove("confirm"); del.textContent = "Hapus target ini";
+        goalEditingId = g ? g.id : null;
+        $("goalTitle").textContent = g ? "Ubah target tabungan" : "Target tabungan baru";
+        $("gName").value = g ? (g.name || "") : "";
+        $("gTarget").value = g ? amtText(g.target) : "";
+        $("gSaved").value = g ? amtText(g.saved) : "";
+        openOverlay("goalOverlay");
+        setTimeout(function () { $("gName").focus(); }, 60);
+      }
+      $("btnGoalAdd").addEventListener("click", function () { openGoalForm(null); });
+      $("btnGoalCancel").addEventListener("click", function () { closeOverlay("goalOverlay"); });
+      $("goalForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("gName").value.trim();
+        if (!name) { toast("Isi nama targetnya dulu, ya."); $("gName").focus(); return; }
+        var target = parseAmt($("gTarget"));
+        if (!target) { toast("Jumlah target harus lebih dari 0."); $("gTarget").focus(); return; }
+        var data = { name: name, target: target, saved: parseAmt($("gSaved")) };
+        var savedGoal = null;
+        if (goalEditingId) {
+          var g = findGoal(goalEditingId);
+          if (g) { for (var k in data) g[k] = data[k]; savedGoal = g; }
+          toast("Target tabungan diperbarui.");
+        } else {
+          data.id = uid(); data.createdAt = Date.now();
+          goals.push(data);
+          savedGoal = data;
+          toast("Target tabungan tersimpan.");
+        }
+        persistGoals();
+        closeOverlay("goalOverlay");
+        renderGoals();
+        cloudSaveGoal(savedGoal);
+      });
+      $("btnGoalDelete").addEventListener("click", function () {
+        if (!goalEditingId) return;
+        if (!goalDeleteArmed) {
+          goalDeleteArmed = true;
+          this.classList.add("confirm");
+          this.textContent = "Ketuk sekali lagi untuk menghapus";
+          return;
+        }
+        var deletedGoalId = goalEditingId;
+        goals = goals.filter(function (g) { return g.id !== deletedGoalId; });
+        persistGoals();
+        closeOverlay("goalOverlay");
+        renderGoals();
+        cloudDeleteGoal(deletedGoalId);
+        toast("Target tabungan dihapus.");
+      });
+      $("btnGoalSaveCancel").addEventListener("click", function () { closeOverlay("goalSaveOverlay"); });
+      $("goalSaveForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var amount = parseAmt($("gsAmount"));
+        if (!amount) { toast("Isi jumlahnya dulu, ya."); $("gsAmount").focus(); return; }
+        var g = findGoal(goalSavingId);
+        if (g) g.saved = (Number(g.saved) || 0) + amount;
+        persistGoals();
+        closeOverlay("goalSaveOverlay");
+        renderGoals();
+        cloudSaveGoal(g);
+        toast("Tabungan ditambahkan.");
+      });
+
+      /* ---------------- utang & piutang ---------------- */
+      var debtKind = "piutang";
+      var debtEditingId = null;
+      var debtDeleteArmed = false;
+      var debtPayingId = null;
+      function findDebt(id) {
+        for (var i = 0; i < debts.length; i++) if (debts[i].id === id) return debts[i];
+        return null;
+      }
+      function debtRemaining(d) {
+        return Math.max(0, (Number(d.amount) || 0) - (Number(d.paid) || 0));
+      }
+      function renderDebts() {
+        var card = $("debtCard");
+        if (!card) return;
+        if (!debts.length) {
+          card.innerHTML = '<div class="empty-note">Belum ada utang atau piutang. Ketuk <b>+ Tambah</b> untuk mencatat siapa berutang kepadamu atau sebaliknya.</div>';
+          return;
+        }
+        var totalPiutang = 0, totalUtang = 0;
+        debts.forEach(function (d) {
+          if (d.kind === "piutang") totalPiutang += debtRemaining(d);
+          else totalUtang += debtRemaining(d);
+        });
+        var sorted = debts.slice().sort(function (a, b) {
+          var la = debtRemaining(a) === 0, lb = debtRemaining(b) === 0;
+          if (la !== lb) return la ? 1 : -1;
+          var da = a.dueDate || "9999-12-31", db = b.dueDate || "9999-12-31";
+          if (da !== db) return da < db ? -1 : 1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        var today = todayIso();
+        card.innerHTML =
+          '<div class="debt-summary">' +
+          '<div class="debt-sum-box"><div class="io-label">Total piutang</div><div class="io-val">' + money(totalPiutang) + '</div></div>' +
+          '<div class="debt-sum-box"><div class="io-label">Total utang</div><div class="io-val">' + money(totalUtang) + '</div></div>' +
+          '</div>' +
+          sorted.map(function (d) {
+            var rem = debtRemaining(d);
+            var lunas = rem === 0;
+            var pct = d.amount > 0 ? Math.min(100, Math.round((Number(d.paid) || 0) / d.amount * 100)) : 100;
+            var lateDays = (!lunas && d.dueDate && d.dueDate < today)
+              ? Math.round((todayStart() - new Date(d.dueDate + "T00:00:00")) / 86400000) : 0;
+            var meta = [];
+            if (d.dueDate) meta.push("Jatuh tempo " + shortFmt.format(new Date(d.dueDate + "T00:00:00")));
+            if (d.note) meta.push(d.note);
+            return '<div class="debt-row' + (lunas ? " lunas" : "") + '">' +
+              '<button class="debt-main" type="button" data-debt="' + d.id + '" aria-label="Ubah ' + esc(d.name) + '">' +
+              '<span class="debt-top"><span class="debt-name">' + esc(d.name) + '</span>' +
+              '<span class="debt-amt ' + d.kind + '">' + money(rem) + '</span></span>' +
+              '<span class="debt-meta" style="display:block">' +
+              '<span class="kind-badge ' + (lunas ? "lunas" : d.kind) + '">' + (lunas ? "Lunas" : d.kind === "piutang" ? "Piutang" : "Utang") + '</span>' +
+              (meta.length ? " " + esc(meta.join(" · ")) : "") +
+              (lateDays > 0 ? ' <span class="debt-late">Terlambat ' + lateDays + ' hari</span>' : "") +
+              '</span>' +
+              (!lunas && Number(d.paid) > 0
+                ? '<span class="debt-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" style="display:block"><i style="width:' + pct + '%"></i></span>'
+                : "") +
+              '</button>' +
+              (lunas ? "" :
+                '<div class="debt-foot"><span class="goal-left">Sisa ' + money(rem) + '</span>' +
+                '<button class="small-btn" type="button" data-debt-pay="' + d.id + '">Catat bayar</button></div>') +
+              '</div>';
+          }).join("");
+        card.querySelectorAll("[data-debt]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var d = findDebt(btn.getAttribute("data-debt"));
+            if (d) openDebtForm(d);
+          });
+        });
+        card.querySelectorAll("[data-debt-pay]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var d = findDebt(btn.getAttribute("data-debt-pay"));
+            if (!d) return;
+            debtPayingId = d.id;
+            $("debtPayName").textContent = d.name;
+            $("dpAmount").value = amtText(debtRemaining(d));
+            openOverlay("debtPayOverlay");
+            setTimeout(function () { $("dpAmount").focus(); }, 60);
+          });
+        });
+      }
+      function setDebtKind(kind) {
+        debtKind = kind === "utang" ? "utang" : "piutang";
+        $("dSegPiutang").className = debtKind === "piutang" ? "on-in" : "";
+        $("dSegUtang").className = debtKind === "utang" ? "on-out" : "";
+      }
+      $("dSegPiutang").addEventListener("click", function () { setDebtKind("piutang"); });
+      $("dSegUtang").addEventListener("click", function () { setDebtKind("utang"); });
+      function openDebtForm(d) {
+        debtDeleteArmed = false;
+        var del = $("btnDebtDelete");
+        del.hidden = !d; del.classList.remove("confirm"); del.textContent = "Hapus catatan ini";
+        debtEditingId = d ? d.id : null;
+        $("debtTitle").textContent = d ? "Ubah utang / piutang" : "Utang / piutang baru";
+        setDebtKind(d ? d.kind : "piutang");
+        $("dName").value = d ? (d.name || "") : "";
+        $("dAmount").value = d ? amtText(d.amount) : "";
+        $("dPaid").value = d ? amtText(d.paid) : "";
+        $("dDue").value = d ? (d.dueDate || "") : "";
+        $("dNote").value = d ? (d.note || "") : "";
+        openOverlay("debtOverlay");
+        setTimeout(function () { $("dName").focus(); }, 60);
+      }
+      $("btnDebtAdd").addEventListener("click", function () { openDebtForm(null); });
+      $("btnDebtCancel").addEventListener("click", function () { closeOverlay("debtOverlay"); });
+      $("debtForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("dName").value.trim();
+        if (!name) { toast("Isi nama orangnya dulu, ya."); $("dName").focus(); return; }
+        var amount = parseAmt($("dAmount"));
+        if (!amount) { toast("Isi jumlahnya dulu, ya."); $("dAmount").focus(); return; }
+        var data = {
+          kind: debtKind, name: name, amount: amount,
+          paid: Math.min(amount, parseAmt($("dPaid"))),
+          dueDate: $("dDue").value || null, note: $("dNote").value.trim()
+        };
+        var savedDebt = null;
+        if (debtEditingId) {
+          var d = findDebt(debtEditingId);
+          if (d) { for (var k in data) d[k] = data[k]; savedDebt = d; }
+          toast("Utang/piutang diperbarui.");
+        } else {
+          data.id = uid(); data.createdAt = Date.now();
+          debts.push(data);
+          savedDebt = data;
+          toast("Utang/piutang tersimpan.");
+        }
+        persistDebts();
+        closeOverlay("debtOverlay");
+        renderDebts();
+        cloudSaveDebt(savedDebt);
+      });
+      $("btnDebtDelete").addEventListener("click", function () {
+        if (!debtEditingId) return;
+        if (!debtDeleteArmed) {
+          debtDeleteArmed = true;
+          this.classList.add("confirm");
+          this.textContent = "Ketuk sekali lagi untuk menghapus";
+          return;
+        }
+        var deletedDebtId = debtEditingId;
+        debts = debts.filter(function (d) { return d.id !== deletedDebtId; });
+        persistDebts();
+        closeOverlay("debtOverlay");
+        renderDebts();
+        cloudDeleteDebt(deletedDebtId);
+        toast("Utang/piutang dihapus.");
+      });
+      $("btnDebtPayCancel").addEventListener("click", function () { closeOverlay("debtPayOverlay"); });
+      $("debtPayForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var amount = parseAmt($("dpAmount"));
+        if (!amount) { toast("Isi jumlahnya dulu, ya."); $("dpAmount").focus(); return; }
+        var d = findDebt(debtPayingId);
+        if (d) d.paid = Math.min(Number(d.amount) || 0, (Number(d.paid) || 0) + amount);
+        persistDebts();
+        closeOverlay("debtPayOverlay");
+        renderDebts();
+        cloudSaveDebt(d);
+        toast("Pembayaran tercatat.");
+      });
 
       /* ---------------- navigasi bawah antar halaman ---------------- */
       var currentPage = "beranda";
@@ -2792,7 +3523,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
 
       /* ---------------- akun & sinkronisasi awan (Supabase) ----------------
-         Catatan tersimpan di tabel `transactions` milik akun yang masuk,
+         Catatan tersimpan di tabel `transactions`, target tabungan di
+         `goals`, dan utang/piutang di `debts`, semuanya milik akun
+         yang masuk,
          dilindungi Row Level Security (tiap akun hanya melihat datanya
          sendiri). Penyimpanan browser tetap menjadi cadangan offline:
          tanpa login aplikasi berjalan persis seperti sebelumnya, dan
@@ -2878,11 +3611,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var recoveryMode = /type=recovery/.test(window.location.hash || "") ||
         /type=recovery/.test(window.location.search || "");
       try { guestMode = sessionStorage.getItem("pk-guest-v1") === "1"; } catch (e) { guestMode = false; }
-      var pending = { upserts: [], deletes: [] };
+      /* Antrean unggahan yang belum berhasil (offline/gagal): catatan,
+         target tabungan, dan utang/piutang. Tersimpan di perangkat
+         supaya dicoba lagi pada sinkronisasi berikutnya. */
+      var pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [] };
       try {
         var praw = localStorage.getItem(LS_PENDING);
-        if (praw) { var pp = JSON.parse(praw); if (pp && Array.isArray(pp.upserts) && Array.isArray(pp.deletes)) pending = pp; }
-      } catch (e) { pending = { upserts: [], deletes: [] }; }
+        if (praw) {
+          var pp = JSON.parse(praw);
+          if (pp && Array.isArray(pp.upserts) && Array.isArray(pp.deletes)) {
+            pending.upserts = pp.upserts; pending.deletes = pp.deletes;
+            if (Array.isArray(pp.goalUpserts)) pending.goalUpserts = pp.goalUpserts;
+            if (Array.isArray(pp.goalDeletes)) pending.goalDeletes = pp.goalDeletes;
+            if (Array.isArray(pp.debtUpserts)) pending.debtUpserts = pp.debtUpserts;
+            if (Array.isArray(pp.debtDeletes)) pending.debtDeletes = pp.debtDeletes;
+          }
+        }
+      } catch (e) { pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [] }; }
 
       function savePending() {
         try { localStorage.setItem(LS_PENDING, JSON.stringify(pending)); } catch (e) {}
@@ -2896,6 +3641,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (pending.deletes.indexOf(id) === -1) pending.deletes.push(id);
         var ui = pending.upserts.indexOf(id); if (ui !== -1) pending.upserts.splice(ui, 1);
         savePending();
+      }
+      function queuePending(upKey, delKey, id) {
+        if (pending[upKey].indexOf(id) === -1) pending[upKey].push(id);
+        var di = pending[delKey].indexOf(id); if (di !== -1) pending[delKey].splice(di, 1);
+        savePending();
+      }
+      function queuePendingDelete(upKey, delKey, id) {
+        if (pending[delKey].indexOf(id) === -1) pending[delKey].push(id);
+        var ui = pending[upKey].indexOf(id); if (ui !== -1) pending[upKey].splice(ui, 1);
+        savePending();
+      }
+      function clearPending(upKey, delKey, id) {
+        pending[upKey] = pending[upKey].filter(function (x) { return x !== id; });
+        pending[delKey] = pending[delKey].filter(function (x) { return x !== id; });
+        savePending();
+      }
+      function queueGoalUpsert(id) { queuePending("goalUpserts", "goalDeletes", id); }
+      function queueGoalDelete(id) { queuePendingDelete("goalUpserts", "goalDeletes", id); }
+      function queueDebtUpsert(id) { queuePending("debtUpserts", "debtDeletes", id); }
+      function queueDebtDelete(id) { queuePendingDelete("debtUpserts", "debtDeletes", id); }
+      function pendingCount() {
+        return pending.upserts.length + pending.deletes.length +
+          pending.goalUpserts.length + pending.goalDeletes.length +
+          pending.debtUpserts.length + pending.debtDeletes.length;
       }
       function isUuid(s) {
         return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s || ""));
@@ -3053,6 +3822,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             });
           });
         });
+        pending.goalDeletes.slice().forEach(function (id) {
+          chain = chain.then(function () { return deleteGoalRow(id); });
+        });
+        pending.goalUpserts.slice().forEach(function (id) {
+          chain = chain.then(function () {
+            var g = findGoal(id);
+            if (!g) { clearPending("goalUpserts", "goalDeletes", id); return; }
+            return upsertGoalRow(g);
+          });
+        });
+        pending.debtDeletes.slice().forEach(function (id) {
+          chain = chain.then(function () { return deleteDebtRow(id); });
+        });
+        pending.debtUpserts.slice().forEach(function (id) {
+          chain = chain.then(function () {
+            var d = findDebt(id);
+            if (!d) { clearPending("debtUpserts", "debtDeletes", id); return; }
+            return upsertDebtRow(d);
+          });
+        });
         return chain;
       }
       /* Pindahkan catatan lokal ke awan saat awan masih kosong (login
@@ -3099,7 +3888,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           return fetchExtras();
         }).then(function () {
           syncBusy = false;
-          if (pending.upserts.length || pending.deletes.length) {
+          if (pendingCount() > 0) {
             syncOk = false;
             setSyncStatus("Sebagian catatan belum tersinkron.");
             scheduleSyncRetry();
@@ -3139,7 +3928,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         retryCloud();
       });
       document.addEventListener("visibilitychange", function () {
-        if (!document.hidden && (!syncOk || pending.upserts.length || pending.deletes.length)) retryCloud();
+        if (!document.hidden && (!syncOk || pendingCount() > 0)) retryCloud();
       });
 
       function cloudSave(tx) {
@@ -3182,6 +3971,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       function fetchExtras() {
         if (!sb || !sbUser) return Promise.resolve();
+        var extrasFailed = false;
+        function guard(p) { return p.catch(function () { extrasFailed = true; }); }
         return sb.from("recurring").select("*").then(function (res) {
           if (!res.error) {
             var rows = res.data || [];
@@ -3201,7 +3992,252 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }
           runRecurring();
           render();
-        }, function () {});
+        }, function () {}).then(function () {
+          return guard(fetchCloudGoals());
+        }).then(function () {
+          return guard(fetchCloudDebts());
+        }).then(function () {
+          /* Kegagalan target/utang dilaporkan ke syncNow supaya
+             statusnya jujur dan dicoba lagi otomatis. */
+          if (extrasFailed) throw new Error("extras-sync-failed");
+        });
+      }
+      /* Target tabungan & utang/piutang di awan (tabel goals & debts).
+         Polanya sama seperti catatan: cache lokal tetap dipakai
+         (offline/mode tamu), saat masuk akun data lokal yang belum
+         pernah terunggah dimigrasikan ke awan (termasuk bila awan
+         masih kosong), dan data lokal yang masih antre tersinkron
+         (pending) tidak tertimpa data awan. Mode tamu tidak mengunggah
+         apa pun. Tabel debts tidak punya kolom pembayaran sebagian &
+         jatuh tempo, jadi paid/dueDate tetap tersimpan lokal di HP
+         ini (seperti foto resi); yang tersinkron jumlah, arah
+         (piutang/utang), keterangan, dan status lunasnya. */
+      function goalToRow(g) {
+        return {
+          id: g.id, user_id: sbUser.id, name: g.name || "",
+          target_amount: Math.round(Number(g.target) || 0),
+          saved_amount: Math.round(Number(g.saved) || 0),
+          created_at: new Date(g.createdAt || Date.now()).toISOString()
+        };
+      }
+      function goalFromRow(r) {
+        return {
+          id: r.id, name: r.name || "",
+          target: Number(r.target_amount) || 0,
+          saved: Number(r.saved_amount) || 0,
+          createdAt: r.created_at ? Date.parse(r.created_at) : Date.now()
+        };
+      }
+      function upsertGoalRow(g) {
+        if (!sb || !sbUser || !g) return Promise.resolve(false);
+        var oldId = g.id;
+        if (!isUuid(g.id)) { g.id = newUuid(); persistGoals(); }
+        if (oldId !== g.id) {
+          pending.goalUpserts = pending.goalUpserts.filter(function (x) { return x !== oldId; });
+        }
+        return sb.from("goals").upsert(goalToRow(g)).then(function (res) {
+          if (res.error) { queueGoalUpsert(g.id); return false; }
+          clearPending("goalUpserts", "goalDeletes", g.id);
+          return true;
+        }).catch(function () { queueGoalUpsert(g.id); return false; });
+      }
+      function cloudSaveGoal(g) {
+        if (!sb || !sbUser || !g) return;
+        setSyncStatus("Menyinkronkan…");
+        var p = upsertGoalRow(g);
+        renderGoals();
+        p.then(function (ok) {
+          if (ok) {
+            syncOk = pendingCount() === 0;
+            if (syncOk) { syncRetryDelay = 15000; setSyncStatus("Tersinkron"); }
+            else { setSyncStatus("Sebagian catatan belum tersinkron."); scheduleSyncRetry(); }
+          } else {
+            syncOk = false;
+            setSyncStatus("Tersimpan di perangkat ini. Belum tersinkron.");
+            scheduleSyncRetry();
+          }
+        });
+      }
+      function deleteGoalRow(id) {
+        if (!sb || !sbUser) return Promise.resolve(false);
+        if (!isUuid(id)) { clearPending("goalUpserts", "goalDeletes", id); return Promise.resolve(true); }
+        return sb.from("goals").delete().eq("id", id).then(function (res) {
+          if (res.error) { queueGoalDelete(id); return false; }
+          clearPending("goalUpserts", "goalDeletes", id);
+          return true;
+        }).catch(function () { queueGoalDelete(id); return false; });
+      }
+      function cloudDeleteGoal(id) {
+        if (!sb || !sbUser || !id) return;
+        if (!isUuid(id)) { clearPending("goalUpserts", "goalDeletes", id); return; }
+        deleteGoalRow(id).then(function (ok) {
+          if (!ok) {
+            syncOk = false;
+            setSyncStatus("Tersimpan di perangkat ini. Belum tersinkron.");
+            scheduleSyncRetry();
+          } else if (pendingCount() === 0) {
+            syncOk = true; syncRetryDelay = 15000; setSyncStatus("Tersinkron");
+          }
+        });
+      }
+      /* Gabungkan data awan dengan cache lokal. Versi lokal yang masih
+         antre unggah menang atas baris awan; data lokal yang belum
+         pernah terunggah (id bukan UUID, misalnya dibuat saat mode
+         tamu) dipertahankan dan dikembalikan untuk diunggah — inilah
+         migrasi saat pertama masuk, termasuk bila awan masih kosong.
+         Data lokal ber-UUID yang tidak ada di awan dan tidak antre
+         berarti sudah dihapus di perangkat lain, jadi ikut hilang.
+         Baris awan yang antre dihapus tidak dimunculkan lagi. */
+      function applyCloudGoals(rows) {
+        var cloudIds = {}, localById = {};
+        goals.forEach(function (g) { localById[g.id] = g; });
+        var merged = rows.filter(function (r) {
+          return pending.goalDeletes.indexOf(r.id) === -1;
+        }).map(function (r) {
+          cloudIds[r.id] = true;
+          if (pending.goalUpserts.indexOf(r.id) !== -1 && localById[r.id]) return localById[r.id];
+          return goalFromRow(r);
+        });
+        var toUpload = [];
+        goals.forEach(function (g) {
+          if (cloudIds[g.id]) {
+            if (pending.goalUpserts.indexOf(g.id) !== -1) toUpload.push(g);
+            return;
+          }
+          if (pending.goalDeletes.indexOf(g.id) !== -1) return;
+          if (!isUuid(g.id) || pending.goalUpserts.indexOf(g.id) !== -1) {
+            merged.push(g); toUpload.push(g);
+          }
+        });
+        merged.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+        goals = merged;
+        persistGoals(); renderGoals();
+        return toUpload;
+      }
+      function fetchCloudGoals() {
+        return sb.from("goals").select("*").order("created_at", { ascending: true })
+          .then(function (res) {
+            if (res.error) throw res.error;
+            var toUpload = applyCloudGoals(res.data || []);
+            var chain = Promise.resolve();
+            toUpload.forEach(function (g) {
+              chain = chain.then(function () { return upsertGoalRow(g); });
+            });
+            return chain.then(function () { persistGoals(); render(); });
+          });
+      }
+      function debtToRow(d) {
+        return {
+          id: d.id, user_id: sbUser.id, person: d.name || "",
+          amount: Math.round(Number(d.amount) || 0),
+          direction: d.kind === "utang" ? "utang" : "piutang",
+          note: d.note || "", settled: debtRemaining(d) === 0,
+          created_at: new Date(d.createdAt || Date.now()).toISOString()
+        };
+      }
+      function debtFromRow(r, local) {
+        var amount = Number(r.amount) || 0;
+        return {
+          id: r.id,
+          kind: (r.direction === "utang" || r.direction === "payable" || r.direction === "out") ? "utang" : "piutang",
+          name: r.person || "", amount: amount,
+          /* Lunas dari awan menang; selain itu pembayaran sebagian
+             yang tersimpan lokal di HP ini dipertahankan. */
+          paid: r.settled === true ? amount : Math.min(amount, local ? (Number(local.paid) || 0) : 0),
+          dueDate: local ? (local.dueDate || null) : null,
+          note: r.note || "",
+          createdAt: r.created_at ? Date.parse(r.created_at) : Date.now()
+        };
+      }
+      function upsertDebtRow(d) {
+        if (!sb || !sbUser || !d) return Promise.resolve(false);
+        var oldId = d.id;
+        if (!isUuid(d.id)) { d.id = newUuid(); persistDebts(); }
+        if (oldId !== d.id) {
+          pending.debtUpserts = pending.debtUpserts.filter(function (x) { return x !== oldId; });
+        }
+        return sb.from("debts").upsert(debtToRow(d)).then(function (res) {
+          if (res.error) { queueDebtUpsert(d.id); return false; }
+          clearPending("debtUpserts", "debtDeletes", d.id);
+          return true;
+        }).catch(function () { queueDebtUpsert(d.id); return false; });
+      }
+      function cloudSaveDebt(d) {
+        if (!sb || !sbUser || !d) return;
+        setSyncStatus("Menyinkronkan…");
+        var p = upsertDebtRow(d);
+        renderDebts();
+        p.then(function (ok) {
+          if (ok) {
+            syncOk = pendingCount() === 0;
+            if (syncOk) { syncRetryDelay = 15000; setSyncStatus("Tersinkron"); }
+            else { setSyncStatus("Sebagian catatan belum tersinkron."); scheduleSyncRetry(); }
+          } else {
+            syncOk = false;
+            setSyncStatus("Tersimpan di perangkat ini. Belum tersinkron.");
+            scheduleSyncRetry();
+          }
+        });
+      }
+      function deleteDebtRow(id) {
+        if (!sb || !sbUser) return Promise.resolve(false);
+        if (!isUuid(id)) { clearPending("debtUpserts", "debtDeletes", id); return Promise.resolve(true); }
+        return sb.from("debts").delete().eq("id", id).then(function (res) {
+          if (res.error) { queueDebtDelete(id); return false; }
+          clearPending("debtUpserts", "debtDeletes", id);
+          return true;
+        }).catch(function () { queueDebtDelete(id); return false; });
+      }
+      function cloudDeleteDebt(id) {
+        if (!sb || !sbUser || !id) return;
+        if (!isUuid(id)) { clearPending("debtUpserts", "debtDeletes", id); return; }
+        deleteDebtRow(id).then(function (ok) {
+          if (!ok) {
+            syncOk = false;
+            setSyncStatus("Tersimpan di perangkat ini. Belum tersinkron.");
+            scheduleSyncRetry();
+          } else if (pendingCount() === 0) {
+            syncOk = true; syncRetryDelay = 15000; setSyncStatus("Tersinkron");
+          }
+        });
+      }
+      function applyCloudDebts(rows) {
+        var cloudIds = {}, localById = {};
+        debts.forEach(function (d) { localById[d.id] = d; });
+        var merged = rows.filter(function (r) {
+          return pending.debtDeletes.indexOf(r.id) === -1;
+        }).map(function (r) {
+          cloudIds[r.id] = true;
+          if (pending.debtUpserts.indexOf(r.id) !== -1 && localById[r.id]) return localById[r.id];
+          return debtFromRow(r, localById[r.id]);
+        });
+        var toUpload = [];
+        debts.forEach(function (d) {
+          if (cloudIds[d.id]) {
+            if (pending.debtUpserts.indexOf(d.id) !== -1) toUpload.push(d);
+            return;
+          }
+          if (pending.debtDeletes.indexOf(d.id) !== -1) return;
+          if (!isUuid(d.id) || pending.debtUpserts.indexOf(d.id) !== -1) {
+            merged.push(d); toUpload.push(d);
+          }
+        });
+        merged.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+        debts = merged;
+        persistDebts(); renderDebts();
+        return toUpload;
+      }
+      function fetchCloudDebts() {
+        return sb.from("debts").select("*").order("created_at", { ascending: true })
+          .then(function (res) {
+            if (res.error) throw res.error;
+            var toUpload = applyCloudDebts(res.data || []);
+            var chain = Promise.resolve();
+            toUpload.forEach(function (d) {
+              chain = chain.then(function () { return upsertDebtRow(d); });
+            });
+            return chain.then(function () { persistDebts(); render(); });
+          });
       }
       function cloudDelete(id) {
         if (!sb || !sbUser || !isUuid(id)) return;
@@ -3741,6 +4777,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       });
 
       setTheme(appTheme);
+      updateEyeBtn();
       applyLanguage(appLang);
       runRecurring();
       render();
