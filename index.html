@@ -15,7 +15,7 @@
     <title>Pencatatan Keuangan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <style>
       :root {
         --bg: #edf1ec;
@@ -33,6 +33,7 @@
         --amber: #a86e08;
         --amber-soft: #faf0d7;
         --shadow: 0 10px 30px rgba(11, 61, 42, 0.12);
+        --bg-grad: linear-gradient(180deg, #dcebe0 0%, #eef3ee 340px, #e9f0ea 100%);
         color-scheme: light;
       }
       @media (prefers-color-scheme: dark) {
@@ -50,6 +51,7 @@
           --amber: #e8b34b;
           --amber-soft: #38300f;
           --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+          --bg-grad: linear-gradient(180deg, #0e2117 0%, #0c1410 360px, #0a120e 100%);
           color-scheme: dark;
         }
       }
@@ -57,8 +59,9 @@
       html { -webkit-text-size-adjust: 100%; }
       body {
         margin: 0;
-        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg);
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 15px; line-height: 1.5;
+        background: var(--bg-grad); background-attachment: fixed; min-height: 100dvh;
         color: var(--ink);
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
@@ -84,7 +87,7 @@
         padding: 10px 10px 10px 14px; margin-bottom: 12px;
       }
       .acc-info { flex: 1; min-width: 0; }
-      .acc-title { font-weight: 800; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .acc-title { font-weight: 700; font-size: 0.97rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .acc-sub { font-size: 0.76rem; color: var(--muted); margin-top: 1px; line-height: 1.45; }
       .acc-btn { flex: none; }
       .acc-btn.armed { background: var(--red); border-color: var(--red); color: #fff; }
@@ -96,11 +99,11 @@
 
       /* ---------- summary card ---------- */
       .summary {
-        background: var(--green-deep); color: #f2f8f3; border-radius: 22px;
+        background: linear-gradient(160deg, #0e5236 0%, var(--green-deep) 55%, #072a1c 100%); color: #f2f8f3; border-radius: 22px;
         padding: 20px 20px 16px; box-shadow: var(--shadow);
       }
       .summary .label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #a9cbb6; }
-      .saldo { font-size: 2.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 4px 0 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .saldo { font-size: 2rem; font-weight: 800; letter-spacing: -0.01em; margin: 4px 0 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
       .saldo-sub { font-size: 0.8rem; color: #a9cbb6; margin-bottom: 16px; }
       .io-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .io-box { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 10px 12px; }
@@ -148,7 +151,7 @@
       .btn-scan:active, .btn-manual:active { transform: scale(0.98); }
 
       /* ---------- sections ---------- */
-      h2.sec { font-size: 0.95rem; font-weight: 800; margin: 22px 2px 10px; }
+      h2.sec { font-size: 1.06rem; font-weight: 700; letter-spacing: -0.01em; margin: 24px 2px 10px; }
       .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
       .cat-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 7px 0; }
       .cat-row + .cat-row { border-top: 1px dashed var(--line); }
@@ -204,7 +207,7 @@
       .tx-ic.out { background: var(--red-soft); color: var(--red); }
       .tx-ic svg { width: 19px; height: 19px; }
       .tx-main { flex: 1; min-width: 0; }
-      .tx-note { font-weight: 700; font-size: 0.93rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tx-note { font-weight: 600; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .tx-meta { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
       .tx-amt { font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .tx-amt.in { color: var(--green); }
@@ -321,7 +324,7 @@
         box-shadow: 0 10px 22px rgba(11, 61, 42, 0.28), inset 0 1px 0 rgba(255,255,255,0.18);
       }
       .brand-mark svg { width: 54px; height: 54px; display: block; }
-      .brand-name { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+      .brand-name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
       .brand-tag { color: var(--muted); font-size: 0.85rem; line-height: 1.55; margin: 6px auto 0; max-width: 320px; }
       .gate-title { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
       .gate-sub { color: var(--muted); font-size: 0.86rem; line-height: 1.55; margin: 0 0 16px; }
@@ -336,6 +339,139 @@
         color: var(--muted); font-size: 0.8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
       }
       .guest-link:active, .text-link:active { opacity: 0.65; }
+      /* ---------- kepala bagian + tombol kecil ---------- */
+      .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 24px 2px 10px; }
+      .sec-head h2.sec { margin: 0; }
+      .mini-btn {
+        flex: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--green);
+        border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; font-weight: 700; min-height: 2.25rem;
+      }
+      .mini-btn:active { transform: scale(0.97); }
+      /* ---------- anggaran ---------- */
+      .cat-budget { grid-column: 1 / -1; font-size: 0.78rem; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+      .cat-budget b { color: var(--ink); }
+      .cat-budget.warn { color: var(--amber); font-weight: 700; }
+      .cat-budget.over { color: var(--red); font-weight: 800; }
+      .cat-bar i.warn { background: var(--amber); opacity: 1; }
+      .cat-bar i.over { background: var(--red); opacity: 1; }
+      .cat-bar i.ok { background: var(--green); opacity: 0.85; }
+      .budget-total { font-size: 0.84rem; color: var(--muted); padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+      .budget-total b { color: var(--ink); }
+      .budget-field { display: grid; grid-template-columns: 1fr 150px; gap: 10px; align-items: center; margin-bottom: 10px; }
+      .budget-field label { font-size: 0.9rem; font-weight: 600; margin: 0; color: var(--ink); }
+      .budget-field .rp { position: relative; }
+      .budget-field .rp span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--muted); font-size: 0.85rem; }
+      .budget-field input {
+        width: 100%; font: inherit; color: var(--ink); background: var(--surface-2);
+        border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 10px 9px 36px;
+        font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .budget-field input:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: transparent; }
+      @media (max-width: 380px) { .budget-field { grid-template-columns: 1fr 128px; } }
+      /* ---------- grafik ---------- */
+      .chart-title { font-size: 0.9rem; font-weight: 700; margin: 2px 0 2px; }
+      .chart-sub { font-size: 0.78rem; color: var(--muted); margin: 0 0 8px; }
+      .chart-svg { width: 100%; height: auto; display: block; }
+      .chart-svg text { font-family: inherit; }
+      .donut-wrap { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+      .donut-wrap svg { width: 132px; height: 132px; flex: none; }
+      .donut-legend { flex: 1; min-width: 0; display: grid; gap: 7px; }
+      .legend-row { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; }
+      .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+      .legend-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+      .legend-val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .legend-pct { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+      @media (max-width: 400px) { .donut-wrap { flex-direction: column; } .donut-legend { width: 100%; } }
+      /* ---------- catatan berulang ---------- */
+      .rec-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
+      .rec-row + .rec-row { border-top: 1px solid var(--line); }
+      .rec-main { flex: 1; min-width: 0; text-align: left; background: none; border: none; color: var(--ink); padding: 2px 0; min-height: 2.6rem; }
+      .rec-note { font-weight: 600; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .rec-meta { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+      .rec-amt { font-weight: 800; font-size: 0.94rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .rec-amt.in { color: var(--green); } .rec-amt.out { color: var(--red); }
+      .rec-row.off .rec-note, .rec-row.off .rec-amt { opacity: 0.45; }
+      .toggle-btn {
+        flex: none; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--muted);
+        border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; min-height: 2.25rem;
+      }
+      .toggle-btn.on { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+      /* ---------- unduh CSV di bawah ---------- */
+      .csv-box { margin-top: 28px; text-align: center; }
+      .btn-csv {
+        display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line);
+        background: var(--surface); color: var(--ink); border-radius: 999px; padding: 10px 22px;
+        font-size: 0.9rem; font-weight: 700; min-height: 2.75rem;
+      }
+      .btn-csv svg { width: 17px; height: 17px; }
+      .btn-csv:active { transform: scale(0.97); }
+      .csv-note { color: var(--muted); font-size: 0.78rem; margin: 8px 0 0; }
+      /* ---------- lupa password ---------- */
+      .gate-ok {
+        background: var(--green-soft); color: var(--green); border-radius: 12px;
+        padding: 10px 12px; font-size: 0.83rem; font-weight: 600; line-height: 1.5; margin-bottom: 14px;
+      }
+      .forgot-row { text-align: right; margin: -4px 0 12px; }
+      /* ---------- multi-halaman + navigasi bawah ---------- */
+      .wrap { padding-bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .page-title { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; margin: 6px 2px 4px; }
+      .page-sub { color: var(--muted); font-size: 0.85rem; margin: 0 2px 14px; line-height: 1.55; }
+      .bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+        background: var(--surface); border-top: 1px solid var(--line);
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        padding: 6px 4px calc(6px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        box-shadow: 0 -6px 24px rgba(11, 61, 42, 0.08);
+      }
+      .nav-btn {
+        background: none; border: none; color: var(--muted); border-radius: 12px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 6px 2px 4px; font-size: 0.7rem; font-weight: 700; min-height: 3.1rem;
+      }
+      .nav-btn svg { width: 22px; height: 22px; }
+      .nav-btn.on { color: var(--green); background: var(--green-soft); }
+      .nav-btn:active { transform: scale(0.96); }
+      .search-box { position: relative; margin: 4px 0 10px; }
+      .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+      .search-box input {
+        width: 100%; font: inherit; font-size: 0.95rem; color: var(--ink);
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px;
+        padding: 11px 14px 11px 40px; min-height: 2.9rem;
+      }
+      .search-box input:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: transparent; }
+      .month-nav-plain {
+        display: flex; align-items: center; justify-content: space-between;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 8px 10px; margin-bottom: 12px;
+      }
+      .month-nav-plain .mname { font-weight: 700; font-size: 0.95rem; }
+      .mnav-btn.plain { border-color: var(--line); background: var(--surface-2); color: var(--ink); }
+      .cat-manage-group { margin-bottom: 16px; }
+      .cat-manage-group:last-child { margin-bottom: 2px; }
+      .cat-manage-title { font-size: 0.85rem; font-weight: 800; margin: 0 0 8px; }
+      .cat-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+      .cat-chip {
+        display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 999px; padding: 5px 6px 5px 12px;
+        font-size: 0.83rem; font-weight: 600;
+      }
+      .cat-chip button {
+        border: none; background: var(--red-soft); color: var(--red); width: 22px; height: 22px;
+        border-radius: 50%; font-size: 0.8rem; font-weight: 800; line-height: 1; min-height: 22px; padding: 0;
+      }
+      .cat-chip.base { padding-right: 12px; color: var(--muted); }
+      .cat-add { display: flex; gap: 8px; }
+      .cat-add input {
+        flex: 1; min-width: 0; font: inherit; font-size: 0.92rem; color: var(--ink);
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 12px;
+      }
+      .cat-add input:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: transparent; }
+      .cat-add button {
+        flex: none; background: var(--green); color: #fff; border: none; border-radius: 12px;
+        padding: 9px 16px; font-weight: 800; font-size: 0.9rem; min-height: 2.75rem;
+      }
+      .legend-inline { display: flex; gap: 16px; font-size: 0.8rem; color: var(--muted); font-weight: 600; margin: 2px 0 6px; }
+      .legend-inline .dot { display: inline-block; vertical-align: 1px; margin-right: 5px; }
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; }
       }
@@ -345,7 +481,7 @@
     <!-- Layar pembuka singkat selagi sesi masuk diperiksa -->
     <div class="app-splash" id="appSplash" role="status" aria-label="Memuat aplikasi">
       <div class="brand" style="margin:0">
-        <div class="brand-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
+        <div class="brand-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
         <div class="brand-name">Pencatatan Keuangan</div>
         <p class="splash-status">Memeriksa sesi masuk…</p>
       </div>
@@ -357,12 +493,13 @@
     <div class="auth-gate" id="authGate" hidden>
       <div class="auth-card">
         <div class="brand">
-          <div class="brand-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
+          <div class="brand-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
           <div class="brand-name">Pencatatan Keuangan</div>
           <p class="brand-tag">Catat pemasukan &amp; pengeluaran, scan resi, dan pantau saldo — tersimpan aman di akunmu.</p>
         </div>
 
         <div class="auth-err" id="gateErr" hidden></div>
+        <div class="gate-ok" id="gateOk" hidden></div>
 
         <section id="gateRegisterView" aria-labelledby="gateRegTitle">
           <h1 class="gate-title" id="gateRegTitle">Daftar Akun Baru</h1>
@@ -398,10 +535,40 @@
               <label for="gLiPass">Password</label>
               <input id="gLiPass" type="password" autocomplete="current-password" placeholder="Password akunmu" />
             </div>
+            <div class="forgot-row"><button class="text-link" type="button" id="linkForgot">Lupa password?</button></div>
             <button class="btn-save btn-gate" type="submit" id="btnGateLogin">Masuk</button>
           </form>
           <p class="gate-switch">Belum punya akun? <button class="text-link" type="button" id="linkToRegister">Daftar</button></p>
           <button class="guest-link" type="button" id="btnGuest2">Lanjutkan tanpa akun</button>
+        </section>
+
+        <section id="gateForgotView" hidden aria-labelledby="gateForgotTitle">
+          <h1 class="gate-title" id="gateForgotTitle">Lupa Password</h1>
+          <p class="gate-sub">Masukkan email akunmu. Kami kirim tautan untuk membuat password baru ke email itu.</p>
+          <form id="gateForgotForm" novalidate>
+            <div class="field">
+              <label for="gFgEmail">Email</label>
+              <input id="gFgEmail" type="email" autocomplete="email" placeholder="nama@email.com" />
+            </div>
+            <button class="btn-save btn-gate" type="submit" id="btnGateForgot">Kirim Tautan Reset</button>
+          </form>
+          <p class="gate-switch">Ingat passwordmu? <button class="text-link" type="button" id="linkBackLogin">Masuk</button></p>
+        </section>
+
+        <section id="gateResetView" hidden aria-labelledby="gateResetTitle">
+          <h1 class="gate-title" id="gateResetTitle">Buat Password Baru</h1>
+          <p class="gate-sub">Tautan resetmu terverifikasi. Buat password baru untuk akunmu.</p>
+          <form id="gateResetForm" novalidate>
+            <div class="field">
+              <label for="gRsPass">Password baru</label>
+              <input id="gRsPass" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" />
+            </div>
+            <div class="field">
+              <label for="gRsPass2">Ulangi password baru</label>
+              <input id="gRsPass2" type="password" autocomplete="new-password" placeholder="Ketik ulang password baru" />
+            </div>
+            <button class="btn-save btn-gate" type="submit" id="btnGateReset">Simpan Password Baru</button>
+          </form>
         </section>
 
         <p class="app-version">v5</p>
@@ -409,17 +576,8 @@
     </div>
 
     <main class="wrap" id="homeWrap" hidden>
-      <div class="toolbar">
-        <button class="tool-btn" id="btnExport" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
-          Unduh CSV
-        </button>
-        <button class="tool-btn" id="btnInstall" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
-          Install Aplikasi
-        </button>
-      </div>
-
+      <!-- ===== Beranda ===== -->
+      <section class="page" id="page-beranda">
       <div class="account-bar" id="accountBar">
         <div class="acc-info">
           <div class="acc-title" id="accTitle">Belum masuk</div>
@@ -482,20 +640,112 @@
         </button>
       </div>
 
-      <h2 class="sec">Pengeluaran per Kategori</h2>
-      <div class="card" id="catCard"></div>
+        <div class="sec-head">
+          <h2 class="sec">Pengeluaran Terbesar Bulan Ini</h2>
+        </div>
+        <div id="topOutCard"></div>
+        <div class="sec-head">
+          <h2 class="sec">Transaksi Terakhir</h2>
+          <button class="mini-btn" id="btnSeeAll" type="button">Lihat Semua</button>
+        </div>
+        <div id="recentCard"></div>
+      </section>
 
-      <h2 class="sec">Total per Bulan</h2>
-      <div class="card monthly-card" id="monthlyCard"></div>
+      <!-- ===== Riwayat ===== -->
+      <section class="page" id="page-riwayat" hidden>
+        <h2 class="page-title" id="historySec">Riwayat Catatan</h2>
+        <p class="page-sub">Semua catatan bulan yang ditampilkan. Ketuk catatan untuk mengubahnya.</p>
+        <div class="month-nav-plain">
+          <button class="mnav-btn plain" id="monthPrev2" type="button" aria-label="Bulan sebelumnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
+          </button>
+          <span class="mname" id="monthName2">—</span>
+          <button class="mnav-btn plain" id="monthNext2" type="button" aria-label="Bulan berikutnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
+          </button>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+          <input id="searchInput" type="search" placeholder="Cari keterangan atau kategori…" aria-label="Cari catatan" autocomplete="off" />
+        </div>
+        <div class="chips" role="group" aria-label="Filter catatan">
+          <button class="chip on" type="button" data-filter="all">Semua</button>
+          <button class="chip" type="button" data-filter="in">Masuk</button>
+          <button class="chip" type="button" data-filter="out">Keluar</button>
+        </div>
+        <div id="listArea"></div>
+      </section>
 
-      <h2 class="sec" id="historySec">Riwayat Catatan</h2>
-      <div class="chips" role="group" aria-label="Filter catatan">
-        <button class="chip on" type="button" data-filter="all">Semua</button>
-        <button class="chip" type="button" data-filter="in">Masuk</button>
-        <button class="chip" type="button" data-filter="out">Keluar</button>
-      </div>
-      <div id="listArea"></div>
-      <p class="app-version">v5</p>
+      <!-- ===== Statistik ===== -->
+      <section class="page" id="page-statistik" hidden>
+        <h2 class="page-title">Statistik</h2>
+        <p class="page-sub">Arus kas, tren pengeluaran, dan rincian per kategori.</p>
+        <div class="card" id="chartCard"></div>
+        <h2 class="sec">Total per Bulan</h2>
+        <div class="card monthly-card" id="monthlyCard"></div>
+      </section>
+
+      <!-- ===== Anggaran ===== -->
+      <section class="page" id="page-anggaran" hidden>
+        <h2 class="page-title">Anggaran</h2>
+        <p class="page-sub">Batas pengeluaran tiap kategori per bulan, dengan peringatan saat pemakaian mencapai 80% dan saat melebihi anggaran.</p>
+        <div class="sec-head" style="margin-top:0">
+          <h2 class="sec">Pengeluaran per Kategori</h2>
+          <button class="mini-btn" id="btnBudgets" type="button">Atur Anggaran</button>
+        </div>
+        <div class="card" id="catCard"></div>
+      </section>
+
+      <!-- ===== Lainnya ===== -->
+      <section class="page" id="page-lainnya" hidden>
+        <h2 class="page-title">Lainnya</h2>
+        <p class="page-sub">Akun, catatan berulang, kategori, dan ekspor data.</p>
+        <div class="account-bar">
+          <div class="acc-info">
+            <div class="acc-title" id="accTitle2">Belum masuk</div>
+            <div class="acc-sub" id="accSub2">Masuk supaya catatan tersimpan di awan.</div>
+          </div>
+          <button class="tool-btn acc-btn" id="btnAccount2" type="button">Masuk / Daftar</button>
+        </div>
+        <div class="sec-head">
+          <h2 class="sec">Catatan Berulang</h2>
+          <button class="mini-btn" id="btnRecAdd" type="button">+ Tambah</button>
+        </div>
+        <div class="card" id="recCard"></div>
+        <h2 class="sec">Kelola Kategori</h2>
+        <div class="card" id="catManageCard"></div>
+        <div class="csv-box">
+          <button class="btn-csv" id="btnExport" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+            Unduh CSV
+          </button>
+          <p class="csv-note">Unduh semua catatan sebagai file CSV untuk dibuka di Excel / Google Sheets.</p>
+        </div>
+        <p class="app-version">v5</p>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Navigasi utama">
+        <button class="nav-btn on" type="button" data-page="beranda">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg>
+          Beranda
+        </button>
+        <button class="nav-btn" type="button" data-page="riwayat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6h11"/><path d="M8.5 12h11"/><path d="M8.5 18h11"/><path d="M4.5 6h.01"/><path d="M4.5 12h.01"/><path d="M4.5 18h.01"/></svg>
+          Riwayat
+        </button>
+        <button class="nav-btn" type="button" data-page="statistik">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16.5"/><path d="M7.5 20.5v-6"/><path d="M12.5 20.5V8"/><path d="M17.5 20.5v-9.5"/></svg>
+          Statistik
+        </button>
+        <button class="nav-btn" type="button" data-page="anggaran">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+          Anggaran
+        </button>
+        <button class="nav-btn" type="button" data-page="lainnya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+          Lainnya
+        </button>
+      </nav>
     </main>
 
     <!-- Form sheet -->
@@ -578,34 +828,11 @@
       </div>
     </div>
 
-    <!-- Install help sheet -->
-    <div class="overlay" id="installOverlay">
-      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-        <h3 id="installTitle">Install di HP</h3>
-        <p class="sub">Pasang aplikasi ini supaya muncul ikonnya di layar utama dan bisa dibuka seperti aplikasi biasa.</p>
-        <p style="font-weight:800;margin:14px 0 4px">Android (Chrome)</p>
-        <ol class="steps">
-          <li>Buka halaman ini di Chrome.</li>
-          <li>Ketuk menu <b>⋮</b> di kanan atas Chrome, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke Layar Utama</b>.</li>
-          <li>Ketuk <b>Install</b> / <b>Tambah</b> untuk memasangnya.</li>
-        </ol>
-        <p style="font-weight:800;margin:16px 0 4px">iPhone (Safari)</p>
-        <ol class="steps">
-          <li>Buka halaman ini di Safari.</li>
-          <li>Ketuk tombol <b>Bagikan</b> (ikon kotak dengan panah ke atas).</li>
-          <li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li>
-        </ol>
-        <div class="sheet-actions">
-          <button class="btn-save" type="button" id="btnInstallClose">Mengerti</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Account (login / register) sheet -->
     <div class="overlay" id="authOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
         <div class="brand" style="margin-bottom:14px">
-          <div class="brand-mark" style="width:60px;height:60px;border-radius:17px"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
+          <div class="brand-mark" style="width:60px;height:60px;border-radius:17px"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
           <div class="brand-name" style="font-size:1.05rem">Pencatatan Keuangan</div>
         </div>
         <h3 id="authTitle">Akun</h3>
@@ -624,6 +851,7 @@
             <label for="liPass">Password</label>
             <input id="liPass" type="password" autocomplete="current-password" placeholder="Password akunmu" />
           </div>
+          <div class="forgot-row"><button class="text-link" type="button" id="linkForgot2">Lupa password?</button></div>
           <div class="sheet-actions">
             <button class="btn-cancel" type="button" id="btnAuthCancel1">Nanti Saja</button>
             <button class="btn-save" type="submit" id="btnLogin">Masuk</button>
@@ -646,6 +874,60 @@
             <button class="btn-cancel" type="button" id="btnAuthCancel2">Nanti Saja</button>
             <button class="btn-save" type="submit" id="btnRegister">Daftar Akun</button>
           </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Anggaran per kategori -->
+    <div class="overlay" id="budgetOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="budgetTitle">
+        <h3 id="budgetTitle">Anggaran Bulanan</h3>
+        <p class="sub">Tetapkan batas pengeluaran tiap kategori per bulan. Kosongkan bila tidak ingin dibatasi. Aplikasi memberi peringatan saat pemakaian mencapai 80% dan saat melebihi anggaran.</p>
+        <form id="budgetForm">
+          <div id="budgetFields"></div>
+          <div class="sheet-actions">
+            <button class="btn-cancel" type="button" id="btnBudgetCancel">Batal</button>
+            <button class="btn-save" type="submit">Simpan Anggaran</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Catatan berulang -->
+    <div class="overlay" id="recOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+        <h3 id="recTitle">Catatan Berulang</h3>
+        <p class="sub">Catatan ini dibuat otomatis tiap bulan pada tanggal yang dipilih, saat aplikasi dibuka.</p>
+        <div class="seg" role="group" aria-label="Jenis catatan berulang">
+          <button type="button" id="rSegOut">Pengeluaran</button>
+          <button type="button" id="rSegIn">Pemasukan</button>
+        </div>
+        <form id="recForm">
+          <div class="field">
+            <label for="rAmount">Jumlah</label>
+            <div class="rp"><span>Rp</span><input id="rAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="field">
+            <label for="rCategory">Kategori</label>
+            <select id="rCategory"></select>
+          </div>
+          <div class="field">
+            <label for="rNote">Keterangan</label>
+            <input id="rNote" type="text" placeholder="cth. Gaji, Listrik, Langganan internet" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="rDay">Tanggal tiap bulan (1–31)</label>
+            <input id="rDay" type="number" inputmode="numeric" min="1" max="31" placeholder="cth. 1" />
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <button class="toggle-btn on" type="button" id="rActive" aria-pressed="true">Aktif</button>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-cancel" type="button" id="btnRecCancel">Batal</button>
+            <button class="btn-save" type="submit" id="btnRecSave">Simpan</button>
+          </div>
+          <button class="btn-del" type="button" id="btnRecDelete" hidden>Hapus catatan berulang ini</button>
         </form>
       </div>
     </div>
@@ -716,6 +998,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (raw) { var parsed = JSON.parse(raw); if (Array.isArray(parsed)) txs = parsed; }
       } catch (e) { txs = []; }
       var filter = "all";
+      var searchQuery = "";
       var viewMonth = new Date(); viewMonth.setDate(1);
       var formType = "out";
       var editingId = null;
@@ -725,6 +1008,57 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function persist() {
         try { localStorage.setItem(LS_KEY, JSON.stringify(txs)); }
         catch (e) { toast("Penyimpanan penuh — catatan baru mungkin tidak tersimpan."); }
+      }
+
+      /* Anggaran bulanan per kategori pengeluaran: { kategori: jumlah }.
+         Catatan berulang: daftar aturan bulanan yang dibuatkan otomatis.
+         Keduanya tersimpan lokal (mode tamu tetap bekerja) dan
+         tersinkron ke tabel budgets / recurring saat masuk akun. */
+      var LS_BUDGETS = "pencatatan-keuangan-install-budgets-v1";
+      var LS_RECURRING = "pencatatan-keuangan-install-recurring-v1";
+      var budgets = {};
+      var recurring = [];
+      try {
+        var braw = localStorage.getItem(LS_BUDGETS);
+        if (braw) { var bp = JSON.parse(braw); if (bp && typeof bp === "object" && !Array.isArray(bp)) budgets = bp; }
+      } catch (e) { budgets = {}; }
+      try {
+        var rraw = localStorage.getItem(LS_RECURRING);
+        if (rraw) { var rp2 = JSON.parse(rraw); if (Array.isArray(rp2)) recurring = rp2; }
+      } catch (e) { recurring = []; }
+      function persistBudgets() {
+        try { localStorage.setItem(LS_BUDGETS, JSON.stringify(budgets)); } catch (e) {}
+      }
+      function persistRecurring() {
+        try { localStorage.setItem(LS_RECURRING, JSON.stringify(recurring)); } catch (e) {}
+      }
+      /* Kategori buatan pengguna, tersimpan lokal di HP ini. */
+      var LS_CATS = "pencatatan-keuangan-install-cats-v1";
+      var customCats = { "in": [], out: [] };
+      try {
+        var craw = localStorage.getItem(LS_CATS);
+        if (craw) {
+          var cp = JSON.parse(craw);
+          if (cp && Array.isArray(cp["in"]) && Array.isArray(cp.out)) customCats = cp;
+        }
+      } catch (e) { customCats = { "in": [], out: [] }; }
+      function catsFor(type) {
+        var base = type === "in" ? CATS_IN : CATS_OUT;
+        var extra = (customCats[type] || []).filter(function (c) { return base.indexOf(c) === -1; });
+        /* "Lainnya" selalu terakhir. */
+        var main = base.filter(function (c) { return c !== "Lainnya"; });
+        return main.concat(extra, ["Lainnya"]);
+      }
+      function persistCats() {
+        try { localStorage.setItem(LS_CATS, JSON.stringify(customCats)); } catch (e) {}
+      }
+      function fmtCompact(n) {
+        n = Math.abs(Math.round(n));
+        function trim(x) { return String(Math.round(x * 10) / 10).replace(".", ",").replace(/,0$/, ""); }
+        if (n >= 1e9) return trim(n / 1e9) + " M";
+        if (n >= 1e6) return trim(n / 1e6) + " jt";
+        if (n >= 1e3) return trim(n / 1e3) + " rb";
+        return String(n);
       }
 
       /* ---------------- rendering ---------------- */
@@ -753,8 +1087,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         $("inSub").textContent = monthFmt.format(viewMonth);
         $("outSub").textContent = monthFmt.format(viewMonth);
         $("monthName").textContent = monthFmt.format(viewMonth);
+        var mn2 = $("monthName2"); if (mn2) mn2.textContent = monthFmt.format(viewMonth);
         $("monthTotalTitle").textContent = "Total " + monthFmt.format(viewMonth);
+        renderHomeExtras();
+        renderCharts();
         renderCats(mOut);
+        renderRecurring();
+        renderCatManage();
         renderMonthly();
         renderList();
       }
@@ -813,11 +1152,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               c.classList.toggle("on", c.getAttribute("data-filter") === "all");
             });
             render();
-            var target = $("historySec");
-            if (target && target.scrollIntoView) {
-              var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-              target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-            }
+            showPage("riwayat");
           });
         });
       }
@@ -827,18 +1162,189 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         txs.forEach(function (t) {
           if (t.type === "out" && sameMonth(t.date, viewMonth)) byCat[t.category] = (byCat[t.category] || 0) + t.amount;
         });
+        /* Kategori beranggaran tetap tampil walau bulan ini belum ada
+           pengeluaran, supaya sisa anggarannya terlihat. */
+        Object.keys(budgets).forEach(function (c) { if (!(c in byCat)) byCat[c] = 0; });
         var rows = Object.keys(byCat).map(function (k) { return { name: k, val: byCat[k] }; })
           .sort(function (a, b) { return b.val - a.val; });
         if (!rows.length) {
-          $("catCard").innerHTML = '<div class="empty-note">Belum ada pengeluaran di ' + monthFmt.format(viewMonth) + '.</div>';
+          $("catCard").innerHTML = '<div class="empty-note">Belum ada pengeluaran di ' + monthFmt.format(viewMonth) +
+            '. Ketuk <b>Atur Anggaran</b> untuk menetapkan batas tiap kategori.</div>';
           return;
         }
-        $("catCard").innerHTML = rows.map(function (r) {
-          var pct = mOut > 0 ? Math.max(3, Math.round(r.val / mOut * 100)) : 0;
+        var totalBudget = 0, spentBudgeted = 0;
+        Object.keys(budgets).forEach(function (c) { totalBudget += budgets[c]; spentBudgeted += byCat[c] || 0; });
+        var head = "";
+        if (totalBudget > 0) {
+          var tpct = Math.round(spentBudgeted / totalBudget * 100);
+          head = '<div class="budget-total">Anggaran ' + monthFmt.format(viewMonth) + ': terpakai <b>' +
+            fmtRp(spentBudgeted) + '</b> dari <b>' + fmtRp(totalBudget) + '</b> (' + tpct + '%)' +
+            (spentBudgeted > totalBudget ? ' — <b style="color:var(--red)">melebihi anggaran!</b>' :
+             tpct >= 80 ? ' — <b style="color:var(--amber)">hampir habis.</b>' : "") + '</div>';
+        }
+        $("catCard").innerHTML = head + rows.map(function (r) {
+          var budget = budgets[r.name] || 0;
+          var barPct, barCls = "", note = "";
+          if (budget > 0) {
+            var used = r.val / budget * 100;
+            barPct = Math.min(100, Math.max(r.val > 0 ? 3 : 0, Math.round(used)));
+            if (used > 100) {
+              barCls = "over";
+              note = '<span class="cat-budget over">Melebihi anggaran ' + fmtRp(budget) + ' — lebih ' +
+                fmtRp(r.val - budget) + ' (' + Math.round(used) + '% terpakai).</span>';
+            } else if (used >= 80) {
+              barCls = "warn";
+              note = '<span class="cat-budget warn">Hampir habis: ' + Math.round(used) + '% dari anggaran ' +
+                fmtRp(budget) + ' — sisa ' + fmtRp(budget - r.val) + '.</span>';
+            } else {
+              barCls = "ok";
+              note = '<span class="cat-budget">' + Math.round(used) + '% dari anggaran <b>' + fmtRp(budget) +
+                '</b> — sisa ' + fmtRp(budget - r.val) + '.</span>';
+            }
+          } else {
+            barPct = mOut > 0 ? Math.max(3, Math.round(r.val / mOut * 100)) : 0;
+            if (mOut > 0 && r.val > 0) {
+              note = '<span class="cat-budget">' + Math.round(r.val / mOut * 100) + '% dari total pengeluaran bulan ini.</span>';
+            }
+          }
           return '<div class="cat-row"><span class="cat-name">' + esc(r.name) + '</span>' +
             '<span class="cat-val">' + fmtRp(r.val) + '</span>' +
-            '<span class="cat-bar"><i style="width:' + pct + '%"></i></span></div>';
+            '<span class="cat-bar"><i class="' + barCls + '" style="width:' + barPct + '%"></i></span>' + note + '</div>';
         }).join("");
+      }
+
+      /* ---------------- beranda: terbesar & terakhir ---------------- */
+      function txRowHtml(t, showDate) {
+        return '<button class="tx" type="button" data-id="' + t.id + '">' +
+          '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
+          '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
+          '<span class="tx-meta" style="display:block">' + esc(t.category) +
+          (showDate ? " · " + esc(shortFmt.format(new Date(t.date + "T00:00:00"))) : "") + '</span></span>' +
+          '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
+          (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto resi" data-photo="' + t.id + '" />' : '') +
+          '</button>';
+      }
+      function bindTxRows(container) {
+        container.querySelectorAll(".tx").forEach(function (btn) {
+          btn.addEventListener("click", function (ev) {
+            var tx = findTx(btn.getAttribute("data-id"));
+            if (!tx) return;
+            if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-photo")) { openPhoto(tx); return; }
+            openForm({ tx: tx });
+          });
+        });
+      }
+      function renderHomeExtras() {
+        var top = $("topOutCard"), recent = $("recentCard");
+        if (!top || !recent) return;
+        var outs = txs.filter(function (t) { return t.type === "out" && sameMonth(t.date, viewMonth); })
+          .sort(function (a, b) { return b.amount - a.amount; }).slice(0, 3);
+        top.innerHTML = outs.length
+          ? '<div class="tx-list">' + outs.map(function (t) { return txRowHtml(t, true); }).join("") + '</div>'
+          : '<div class="card"><div class="empty-note">Belum ada pengeluaran di ' + monthFmt.format(viewMonth) + '.</div></div>';
+        var last = txs.slice().sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        }).slice(0, 5);
+        recent.innerHTML = last.length
+          ? '<div class="tx-list">' + last.map(function (t) { return txRowHtml(t, true); }).join("") + '</div>'
+          : '<div class="card big-empty"><div class="t">Belum ada catatan</div>' +
+            '<div class="s">Ketuk <b>Scan Resi</b> untuk membaca struk belanja, atau <b>Catat Manual</b> untuk mencatat sendiri.</div></div>';
+        bindTxRows(top); bindTxRows(recent);
+      }
+
+      /* ---------------- grafik (SVG buatan sendiri) ---------------- */
+      var CHART_COLORS = ["#0c7a4c", "#3ecf8e", "#f2c14e", "#e07a3f", "#bf3b21", "#4a7fb5", "#7a5fb0", "#8a9a8e"];
+      function renderCharts() {
+        var card = $("chartCard");
+        if (!card) return;
+        /* Batang pengeluaran 6 bulan berakhir di bulan yang ditampilkan. */
+        var months = [];
+        for (var i = 5; i >= 0; i--) {
+          var d = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - i, 1);
+          months.push({ date: d, out: 0, inSum: 0 });
+        }
+        txs.forEach(function (t) {
+          months.forEach(function (m) {
+            if (!sameMonth(t.date, m.date)) return;
+            if (t.type === "out") m.out += t.amount; else m.inSum += t.amount;
+          });
+        });
+        var max = 0;
+        months.forEach(function (m) { if (m.out > max) max = m.out; });
+        var shortMonth = new Intl.DateTimeFormat("id-ID", { month: "short" });
+        var W = 340, base = 148, top = 26, bw = 34, gap = (W - 6 * bw) / 7;
+        var bars = months.map(function (m, idx) {
+          var h = max > 0 ? Math.max(m.out > 0 ? 4 : 0, Math.round(m.out / max * (base - top))) : 0;
+          var x = gap + idx * (bw + gap), y = base - h;
+          var isView = idx === 5;
+          return (m.out > 0
+            ? '<text x="' + (x + bw / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">' + fmtCompact(m.out) + '</text>'
+            : "") +
+            '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="5" fill="' +
+            (isView ? "#0c7a4c" : "#3ecf8e") + '" opacity="' + (isView ? "1" : "0.55") + '"></rect>' +
+            '<text x="' + (x + bw / 2) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="11" font-weight="' +
+            (isView ? "800" : "600") + '" fill="' + (isView ? "var(--ink)" : "var(--muted)") + '">' +
+            esc(shortMonth.format(m.date)) + '</text>';
+        }).join("");
+        var barSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik batang pengeluaran 6 bulan terakhir">' +
+          '<line x1="6" y1="' + base + '" x2="' + (W - 6) + '" y2="' + base + '" stroke="var(--line)" stroke-width="1.5"></line>' + bars + '</svg>';
+        var total6 = months.reduce(function (a, m) { return a + m.out; }, 0);
+        /* Arus kas: batang berpasangan masuk (hijau) vs keluar (merah). */
+        var cfMax = 0;
+        months.forEach(function (m) { cfMax = Math.max(cfMax, m.inSum, m.out); });
+        var cfGap = (W - 6 * 40) / 7;
+        var cfBars = months.map(function (m, idx) {
+          var x = cfGap + idx * (40 + cfGap);
+          var hIn = cfMax > 0 ? Math.max(m.inSum > 0 ? 4 : 0, Math.round(m.inSum / cfMax * (base - top))) : 0;
+          var hOut = cfMax > 0 ? Math.max(m.out > 0 ? 4 : 0, Math.round(m.out / cfMax * (base - top))) : 0;
+          return '<rect x="' + x + '" y="' + (base - hIn) + '" width="18" height="' + hIn + '" rx="4" fill="#0c7a4c"></rect>' +
+            '<rect x="' + (x + 20) + '" y="' + (base - hOut) + '" width="18" height="' + hOut + '" rx="4" fill="#bf3b21" opacity="0.85"></rect>' +
+            '<text x="' + (x + 19) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="11" font-weight="' +
+            (idx === 5 ? "800" : "600") + '" fill="' + (idx === 5 ? "var(--ink)" : "var(--muted)") + '">' +
+            esc(shortMonth.format(m.date)) + '</text>';
+        }).join("");
+        var cfSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik arus kas masuk dan keluar 6 bulan terakhir">' +
+          '<line x1="6" y1="' + base + '" x2="' + (W - 6) + '" y2="' + base + '" stroke="var(--line)" stroke-width="1.5"></line>' + cfBars + '</svg>';
+        var html = '<div class="chart-title">Arus Kas 6 Bulan Terakhir</div>' +
+          '<div class="legend-inline"><span><span class="dot in"></span>Masuk</span><span><span class="dot out"></span>Keluar</span></div>' +
+          cfSvg +
+          '<div class="chart-title" style="margin-top:16px">Pengeluaran 6 Bulan Terakhir</div>' +
+          '<p class="chart-sub">Total ' + fmtRp(total6) + ' · batang hijau tua = ' + monthFmt.format(viewMonth) + '</p>' + barSvg;
+        /* Diagram lingkaran per kategori untuk bulan yang ditampilkan. */
+        var byCat = {}, mOut = 0;
+        txs.forEach(function (t) {
+          if (t.type === "out" && sameMonth(t.date, viewMonth)) {
+            byCat[t.category] = (byCat[t.category] || 0) + t.amount; mOut += t.amount;
+          }
+        });
+        var rows = Object.keys(byCat).map(function (k) { return { name: k, val: byCat[k] }; })
+          .sort(function (a, b) { return b.val - a.val; });
+        if (rows.length && mOut > 0) {
+          var r = 52, circ = 2 * Math.PI * r, acc = 0;
+          var segs = rows.map(function (row, idx) {
+            var frac = row.val / mOut;
+            var seg = '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="' + CHART_COLORS[idx % CHART_COLORS.length] +
+              '" stroke-width="21" stroke-dasharray="' + Math.max(0, frac * circ - 2) + ' ' + circ +
+              '" stroke-dashoffset="' + (-acc * circ) + '" transform="rotate(-90 66 66)"></circle>';
+            acc += frac;
+            return seg;
+          }).join("");
+          var legend = rows.map(function (row, idx) {
+            return '<div class="legend-row"><span class="legend-dot" style="background:' + CHART_COLORS[idx % CHART_COLORS.length] + '"></span>' +
+              '<span class="legend-name">' + esc(row.name) + '</span>' +
+              '<span class="legend-val">' + fmtRp(row.val) + '</span>' +
+              '<span class="legend-pct">' + Math.round(row.val / mOut * 100) + '%</span></div>';
+          }).join("");
+          html += '<div class="donut-wrap"><svg viewBox="0 0 132 132" role="img" aria-label="Diagram lingkaran pengeluaran per kategori ' +
+            esc(monthFmt.format(viewMonth)) + '">' + segs +
+            '<text x="66" y="63" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">' + fmtCompact(mOut) + '</text>' +
+            '<text x="66" y="79" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">total keluar</text></svg>' +
+            '<div class="donut-legend">' + legend + '</div></div>';
+        } else {
+          html += '<div class="empty-note">Belum ada pengeluaran di ' + monthFmt.format(viewMonth) + ' untuk diagram kategori.</div>';
+        }
+        card.innerHTML = html;
       }
 
       function arrowSvg(type) {
@@ -849,7 +1355,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function renderList() {
         var area = $("listArea");
         var list = txs.filter(function (t) {
-          return sameMonth(t.date, viewMonth) && (filter === "all" || t.type === filter);
+          if (!sameMonth(t.date, viewMonth)) return false;
+          if (filter !== "all" && t.type !== filter) return false;
+          if (searchQuery) {
+            var hay = ((t.note || "") + " " + (t.category || "") + " " + (t.detail || "")).toLowerCase();
+            if (hay.indexOf(searchQuery) === -1) return false;
+          }
+          return true;
         }).sort(function (a, b) {
           if (a.date !== b.date) return a.date < b.date ? 1 : -1;
           return (b.createdAt || 0) - (a.createdAt || 0);
@@ -871,7 +1383,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           });
           var otherMonths = Object.keys(others).sort().reverse().map(function (k) { return others[k]; });
           var title, sub, jumps = "";
-          if (!txs.length) {
+          if (searchQuery) {
+            title = "Tidak ketemu";
+            sub = "Tidak ada catatan yang cocok dengan pencarianmu di " + monthLabel + ". Coba kata lain atau ganti bulan.";
+          } else if (!txs.length) {
             title = "Belum ada catatan";
             sub = "Ketuk <b>Scan Resi</b> untuk membaca struk belanja, atau <b>Catat Manual</b> untuk mencatat sendiri.";
           } else if (otherMonths.length) {
@@ -963,7 +1478,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
       /* ---------------- form ---------------- */
       function fillCategories(sel, type, selected) {
-        var cats = type === "in" ? CATS_IN : CATS_OUT;
+        var cats = catsFor(type);
         sel.innerHTML = cats.map(function (c) {
           return '<option value="' + esc(c) + '"' + (c === selected ? " selected" : "") + '>' + esc(c) + '</option>';
         }).join("");
@@ -1117,6 +1632,281 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       $("btnPhotoClose").addEventListener("click", function () { closeOverlay("photoOverlay"); });
 
+      /* ---------------- anggaran: formulir ---------------- */
+      function openBudgets() {
+        $("budgetFields").innerHTML = catsFor("out").map(function (c, idx) {
+          var v = budgets[c] ? budgets[c].toLocaleString("id-ID") : "";
+          return '<div class="field budget-field"><label for="bg-' + idx + '">' + esc(c) + '</label>' +
+            '<div class="rp"><span>Rp</span><input id="bg-' + idx + '" class="budget-input" data-cat="' + esc(c) +
+            '" type="text" inputmode="numeric" autocomplete="off" placeholder="Tanpa batas" value="' + v + '" /></div></div>';
+        }).join("");
+        document.querySelectorAll(".budget-input").forEach(function (inp) {
+          inp.addEventListener("input", function () {
+            var digits = this.value.replace(/[^\d]/g, "").slice(0, 13);
+            this.value = digits ? parseInt(digits, 10).toLocaleString("id-ID") : "";
+          });
+        });
+        openOverlay("budgetOverlay");
+      }
+      $("btnBudgets").addEventListener("click", openBudgets);
+      $("btnBudgetCancel").addEventListener("click", function () { closeOverlay("budgetOverlay"); });
+      $("budgetForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var next = {};
+        document.querySelectorAll(".budget-input").forEach(function (inp) {
+          var amt = parseInt(inp.value.replace(/[^\d]/g, ""), 10) || 0;
+          if (amt > 0) next[inp.getAttribute("data-cat")] = amt;
+        });
+        var removed = Object.keys(budgets).filter(function (c) { return !(c in next); });
+        budgets = next;
+        persistBudgets();
+        render();
+        closeOverlay("budgetOverlay");
+        toast("Anggaran tersimpan.");
+        cloudSaveBudgets(removed);
+      });
+
+      /* ---------------- catatan berulang ---------------- */
+      var recType = "out";
+      var recEditingId = null;
+      var recActiveVal = true;
+      var recDeleteArmed = false;
+      function findRec(id) {
+        for (var i = 0; i < recurring.length; i++) if (recurring[i].id === id) return recurring[i];
+        return null;
+      }
+      function renderRecurring() {
+        var card = $("recCard");
+        if (!card) return;
+        if (!recurring.length) {
+          card.innerHTML = '<div class="empty-note">Belum ada catatan berulang. Ketuk <b>+ Tambah</b> untuk gaji, tagihan, atau langganan yang rutin tiap bulan.</div>';
+          return;
+        }
+        var sorted = recurring.slice().sort(function (a, b) { return a.day - b.day; });
+        card.innerHTML = sorted.map(function (r) {
+          return '<div class="rec-row' + (r.active ? "" : " off") + '">' +
+            '<button class="rec-main" type="button" data-rec="' + r.id + '" aria-label="Ubah ' + esc(r.note || r.category) + '">' +
+            '<span class="rec-note" style="display:block">' + esc(r.note || r.category) + '</span>' +
+            '<span class="rec-meta" style="display:block">' + esc(r.category) + ' · tiap tanggal ' + r.day +
+            (r.active ? "" : " · nonaktif") + '</span></button>' +
+            '<span class="rec-amt ' + r.type + '">' + (r.type === "in" ? "+ " : "− ") + fmtRp(r.amount) + '</span>' +
+            '<button class="toggle-btn' + (r.active ? " on" : "") + '" type="button" data-rec-toggle="' + r.id +
+            '" aria-pressed="' + (r.active ? "true" : "false") + '">' + (r.active ? "Aktif" : "Nonaktif") + '</button></div>';
+        }).join("");
+        card.querySelectorAll("[data-rec]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var r = findRec(btn.getAttribute("data-rec"));
+            if (r) openRecForm(r);
+          });
+        });
+        card.querySelectorAll("[data-rec-toggle]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var r = findRec(btn.getAttribute("data-rec-toggle"));
+            if (!r) return;
+            r.active = !r.active;
+            persistRecurring();
+            renderRecurring();
+            cloudSaveRecurring(r);
+            if (r.active) { runRecurring(); render(); }
+            toast(r.active ? "Catatan berulang diaktifkan." : "Catatan berulang dinonaktifkan.");
+          });
+        });
+      }
+      function setRecType(type) {
+        recType = type;
+        $("rSegOut").className = type === "out" ? "on-out" : "";
+        $("rSegIn").className = type === "in" ? "on-in" : "";
+        fillCategories($("rCategory"), type, $("rCategory").value);
+      }
+      function setRecActive(v) {
+        recActiveVal = v;
+        var b = $("rActive");
+        b.className = "toggle-btn" + (v ? " on" : "");
+        b.textContent = v ? "Aktif" : "Nonaktif";
+        b.setAttribute("aria-pressed", v ? "true" : "false");
+      }
+      $("rSegOut").addEventListener("click", function () { setRecType("out"); });
+      $("rSegIn").addEventListener("click", function () { setRecType("in"); });
+      $("rActive").addEventListener("click", function () { setRecActive(!recActiveVal); });
+      $("rAmount").addEventListener("input", function () {
+        var digits = this.value.replace(/[^\d]/g, "").slice(0, 13);
+        this.value = digits ? parseInt(digits, 10).toLocaleString("id-ID") : "";
+      });
+      function openRecForm(r) {
+        recDeleteArmed = false;
+        var del = $("btnRecDelete");
+        del.hidden = !r; del.classList.remove("confirm"); del.textContent = "Hapus catatan berulang ini";
+        recEditingId = r ? r.id : null;
+        $("recTitle").textContent = r ? "Ubah Catatan Berulang" : "Catatan Berulang Baru";
+        setRecType(r ? r.type : "out");
+        $("rAmount").value = r && r.amount ? r.amount.toLocaleString("id-ID") : "";
+        fillCategories($("rCategory"), recType, r ? r.category : undefined);
+        $("rNote").value = r ? (r.note || "") : "";
+        $("rDay").value = r ? r.day : "";
+        setRecActive(r ? !!r.active : true);
+        openOverlay("recOverlay");
+        setTimeout(function () { $("rAmount").focus(); }, 60);
+      }
+      $("btnRecAdd").addEventListener("click", function () { openRecForm(null); });
+      $("btnRecCancel").addEventListener("click", function () { closeOverlay("recOverlay"); });
+      $("recForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var amount = parseInt($("rAmount").value.replace(/[^\d]/g, ""), 10) || 0;
+        if (!amount) { toast("Isi jumlahnya dulu, ya."); $("rAmount").focus(); return; }
+        var day = parseInt($("rDay").value, 10);
+        if (!day || day < 1 || day > 31) { toast("Tanggal harus 1 sampai 31."); $("rDay").focus(); return; }
+        var category = $("rCategory").value;
+        var data = {
+          type: recType, amount: amount, category: category,
+          note: $("rNote").value.trim() || category, day: day, active: recActiveVal
+        };
+        var saved = null;
+        if (recEditingId) {
+          saved = findRec(recEditingId);
+          if (saved) { for (var k in data) saved[k] = data[k]; }
+          toast("Catatan berulang diperbarui.");
+        } else {
+          data.id = newUuid(); data.lastCreated = null;
+          recurring.push(data);
+          saved = data;
+          toast("Catatan berulang tersimpan.");
+        }
+        persistRecurring();
+        closeOverlay("recOverlay");
+        if (saved) cloudSaveRecurring(saved);
+        runRecurring();
+        render();
+      });
+      $("btnRecDelete").addEventListener("click", function () {
+        if (!recEditingId) return;
+        if (!recDeleteArmed) {
+          recDeleteArmed = true;
+          this.classList.add("confirm");
+          this.textContent = "Ketuk sekali lagi untuk menghapus";
+          return;
+        }
+        var id = recEditingId;
+        recurring = recurring.filter(function (r) { return r.id !== id; });
+        persistRecurring();
+        renderRecurring();
+        cloudDeleteRecurring(id);
+        closeOverlay("recOverlay");
+        toast("Catatan berulang dihapus.");
+      });
+
+      /* Buat catatan bulan ini yang sudah jatuh tempo dan belum dibuat.
+         Tanggal 29–31 di bulan pendek jatuh di hari terakhir bulan itu.
+         Catatan yang sama persis (tanggal, jenis, jumlah, kategori,
+         keterangan) tidak dibuat dua kali — penting saat data awan dan
+         lokal bertemu. */
+      function runRecurring() {
+        if (!recurring.length) return 0;
+        var now = new Date();
+        var lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        var created = 0, changed = false;
+        recurring.forEach(function (r) {
+          if (!r.active) return;
+          var dueDay = Math.min(r.day, lastDay);
+          if (now.getDate() < dueDay) return;
+          var dueIso = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(dueDay);
+          if (r.lastCreated && r.lastCreated >= dueIso) return;
+          var exists = txs.some(function (t) {
+            return t.date === dueIso && t.type === r.type && t.amount === r.amount &&
+              t.category === r.category && (t.note || "") === (r.note || "");
+          });
+          r.lastCreated = dueIso;
+          changed = true;
+          if (exists) { cloudSaveRecurring(r); return; }
+          var tx = {
+            id: newUuid(), type: r.type, amount: r.amount, category: r.category,
+            date: dueIso, note: r.note || r.category, detail: "Catatan berulang",
+            receipt: null, createdAt: Date.now()
+          };
+          txs.push(tx);
+          created++;
+          if (sbUser) cloudSave(tx); else queueUpsert(tx.id);
+          cloudSaveRecurring(r);
+        });
+        if (changed) { persistRecurring(); persist(); }
+        if (created) toast(created + " catatan berulang dibuat otomatis.");
+        return created;
+      }
+
+      /* ---------------- navigasi bawah antar halaman ---------------- */
+      var currentPage = "beranda";
+      function showPage(name) {
+        currentPage = name;
+        ["beranda", "riwayat", "statistik", "anggaran", "lainnya"].forEach(function (pg) {
+          var el = $("page-" + pg);
+          if (el) el.hidden = pg !== name;
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (b) {
+          b.classList.toggle("on", b.getAttribute("data-page") === name);
+        });
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        b.addEventListener("click", function () { showPage(b.getAttribute("data-page")); });
+      });
+      $("btnSeeAll").addEventListener("click", function () { showPage("riwayat"); });
+      $("monthPrev2").addEventListener("click", function () {
+        viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1); render();
+      });
+      $("monthNext2").addEventListener("click", function () {
+        viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1); render();
+      });
+      $("searchInput").addEventListener("input", function () {
+        searchQuery = this.value.trim().toLowerCase();
+        renderList();
+      });
+
+      /* ---------------- kelola kategori ---------------- */
+      function renderCatManage() {
+        var card = $("catManageCard");
+        if (!card) return;
+        function group(type, title) {
+          var base = type === "in" ? CATS_IN : CATS_OUT;
+          var chips = base.map(function (c) {
+            return '<span class="cat-chip base">' + esc(c) + '</span>';
+          }).join("") + (customCats[type] || []).map(function (c) {
+            return '<span class="cat-chip">' + esc(c) +
+              '<button type="button" data-del-cat="' + esc(c) + '" data-cat-type="' + type +
+              '" aria-label="Hapus kategori ' + esc(c) + '">×</button></span>';
+          }).join("");
+          return '<div class="cat-manage-group"><p class="cat-manage-title">' + title + '</p>' +
+            '<div class="cat-chips">' + chips + '</div>' +
+            '<div class="cat-add"><input id="newCat-' + type + '" type="text" maxlength="30" placeholder="Nama kategori baru" aria-label="Nama kategori baru ' + title.toLowerCase() + '" />' +
+            '<button type="button" data-add-cat="' + type + '">Tambah</button></div></div>';
+        }
+        card.innerHTML = group("out", "Kategori Pengeluaran") + group("in", "Kategori Pemasukan") +
+          '<p class="csv-note" style="text-align:left">Kategori bawaan tidak bisa dihapus. Menghapus kategori buatanmu tidak menghapus catatan yang sudah memakai kategori itu.</p>';
+        card.querySelectorAll("[data-add-cat]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var type = btn.getAttribute("data-add-cat");
+            var inp = $("newCat-" + type);
+            var name = inp.value.trim();
+            if (!name) { toast("Isi nama kategorinya dulu, ya."); inp.focus(); return; }
+            if (catsFor(type).some(function (c) { return c.toLowerCase() === name.toLowerCase(); })) {
+              toast("Kategori itu sudah ada."); return;
+            }
+            customCats[type].push(name);
+            persistCats();
+            renderCatManage();
+            toast("Kategori “" + name + "” ditambahkan.");
+          });
+        });
+        card.querySelectorAll("[data-del-cat]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var type = btn.getAttribute("data-cat-type");
+            var name = btn.getAttribute("data-del-cat");
+            customCats[type] = customCats[type].filter(function (c) { return c !== name; });
+            persistCats();
+            renderCatManage();
+            toast("Kategori “" + name + "” dihapus.");
+          });
+        });
+      }
+
       /* ---------------- CSV export ---------------- */
       $("btnExport").addEventListener("click", function () {
         if (!txs.length) { toast("Belum ada catatan untuk diunduh."); return; }
@@ -1133,20 +1923,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
         toast("File CSV diunduh.");
       });
-
-      /* ---------------- install ---------------- */
-      /* The Install button opens an in-page sheet with the steps for
-         Android and iPhone. The browser's native install dialog is not
-         triggered from script: it is unavailable inside embedded
-         webviews, and the sheet's menu-based steps work everywhere. */
-      window.addEventListener("appinstalled", function () {
-        toast("Aplikasi terpasang di layar utama.");
-      });
-      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
-        $("btnInstall").style.display = "none";
-      }
-      $("btnInstall").addEventListener("click", function () { openOverlay("installOverlay"); });
-      $("btnInstallClose").addEventListener("click", function () { closeOverlay("installOverlay"); });
 
       /* ---------------- receipt scanning (OCR) ---------------- */
       var scanCancelled = false;
@@ -1611,6 +2387,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          di sesi baru tetap menampilkan halaman pendaftaran lagi). */
       var guestMode = false;
       var gateDecided = false;
+      /* Tautan reset password dari email membuka aplikasi dengan
+         type=recovery di alamatnya; Supabase lalu memberi sesi
+         pemulihan dan formulir password baru yang harus tampil. */
+      var recoveryMode = /type=recovery/.test(window.location.hash || "") ||
+        /type=recovery/.test(window.location.search || "");
       try { guestMode = sessionStorage.getItem("pk-guest-v1") === "1"; } catch (e) { guestMode = false; }
       var pending = { upserts: [], deletes: [] };
       try {
@@ -1646,11 +2427,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var m = sbUser.user_metadata || {};
         return m.username || m.user_name || m.name || (sbUser.email ? sbUser.email.split("@")[0] : "Pengguna");
       }
-      function setSyncStatus(txt) { if (sbUser) $("accSub").textContent = txt; }
+      function setSyncStatus(txt) {
+        if (!sbUser) return;
+        $("accSub").textContent = txt;
+        var s2 = $("accSub2"); if (s2) s2.textContent = txt;
+      }
       function updateAccountBar() {
         logoutArmed = false;
         var btn = $("btnAccount");
         btn.classList.remove("armed");
+        var btn2 = $("btnAccount2");
+        if (btn2) btn2.classList.remove("armed");
         if (sbUser) {
           $("accTitle").textContent = "Halo, " + displayName();
           $("accSub").textContent = "Catatan tersinkron ke akunmu.";
@@ -1664,6 +2451,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           $("accSub").textContent = "Masuk supaya catatan tersimpan di awan — aman walau ganti HP, dan bisa dibuka dari perangkat lain.";
           btn.textContent = "Masuk / Daftar";
         }
+        var t2 = $("accTitle2"), s2b = $("accSub2");
+        if (t2) t2.textContent = $("accTitle").textContent;
+        if (s2b) s2b.textContent = $("accSub").textContent;
+        if (btn2) btn2.textContent = btn.textContent;
       }
 
       function loadSbSdk() {
@@ -1677,6 +2468,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return loadSbSdk().then(function () {
           sb = window.supabase.createClient(SB_URL, SB_ANON);
           sb.auth.onAuthStateChange(function (event, session) {
+            if (event === "PASSWORD_RECOVERY") {
+              recoveryMode = true;
+              if (session && session.user) { sbUser = session.user; updateAccountBar(); }
+              showGate("reset");
+              return;
+            }
             if (session && session.user) onSignedIn(session.user);
             else if (event === "SIGNED_OUT") { sbUser = null; syncedForUser = null; updateAccountBar(); if (!guestMode) showGate("register"); }
           });
@@ -1687,7 +2484,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         /* Pengaman: bila pemeriksaan sesi menggantung (koneksi sangat
            lambat), halaman pendaftaran tetap muncul — bukan layar kosong. */
         setTimeout(function () {
-          if (!gateDecided && !sbUser) { if (guestMode) showHome(); else showGate("register"); }
+          if (!gateDecided && !sbUser) {
+            if (recoveryMode) showGate("reset");
+            else if (guestMode) showHome(); else showGate("register");
+          }
         }, 5000);
         ensureClient().then(function () {
           return sb.auth.getSession();
@@ -1696,16 +2496,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           if (session && session.user) onSignedIn(session.user);
           else {
             updateAccountBar();
-            if (guestMode) showHome(); else showGate("register");
+            if (recoveryMode) showGate("reset");
+            else if (guestMode) showHome(); else showGate("register");
           }
         }).catch(function () {
           updateAccountBar();
-          if (guestMode) showHome(); else showGate("register");
+          if (recoveryMode) showGate("reset");
+          else if (guestMode) showHome(); else showGate("register");
           scheduleSyncRetry();
         });
       }
       function onSignedIn(user) {
         sbUser = user;
+        if (recoveryMode) { updateAccountBar(); showGate("reset"); return; }
         guestMode = false;
         try { sessionStorage.removeItem("pk-guest-v1"); } catch (e) {}
         updateAccountBar();
@@ -1800,6 +2603,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }
           applyCloud(rows);
         }).then(function () {
+          return fetchExtras();
+        }).then(function () {
           syncBusy = false;
           if (pending.upserts.length || pending.deletes.length) {
             syncOk = false;
@@ -1863,6 +2668,78 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           scheduleSyncRetry();
         });
       }
+      /* Anggaran & catatan berulang di awan (tabel budgets / recurring).
+         Saat masuk: bila awan sudah punya data, awan yang dipakai;
+         bila awan kosong, data lokal diunggah (login pertama). */
+      function cloudSaveBudgets(removedCats) {
+        if (!sb || !sbUser) return;
+        var rows = Object.keys(budgets).map(function (c) {
+          return { user_id: sbUser.id, category: c, amount: budgets[c] };
+        });
+        var chain = Promise.resolve();
+        if (rows.length) {
+          chain = chain.then(function () {
+            return sb.from("budgets").upsert(rows, { onConflict: "user_id,category" });
+          });
+        }
+        (removedCats || []).forEach(function (c) {
+          chain = chain.then(function () {
+            return sb.from("budgets").delete().eq("user_id", sbUser.id).eq("category", c);
+          });
+        });
+        chain.catch(function () {});
+      }
+      function recToRow(r) {
+        return {
+          id: r.id, user_id: sbUser.id, type: r.type, amount: r.amount,
+          category: r.category, note: r.note || "", day_of_month: r.day,
+          active: !!r.active, last_created: r.lastCreated || null
+        };
+      }
+      function cloudSaveRecurring(r) {
+        if (!sb || !sbUser || !r) return;
+        if (!isUuid(r.id)) { r.id = newUuid(); persistRecurring(); }
+        sb.from("recurring").upsert(recToRow(r)).then(function () {}, function () {});
+      }
+      function cloudDeleteRecurring(id) {
+        if (!sb || !sbUser || !isUuid(id)) return;
+        sb.from("recurring").delete().eq("id", id).then(function () {}, function () {});
+      }
+      function fetchExtras() {
+        if (!sb || !sbUser) return Promise.resolve();
+        var bq = sb.from("budgets").select("*").then(function (res) {
+          if (res.error) return;
+          var rows = res.data || [];
+          if (rows.length) {
+            budgets = {};
+            rows.forEach(function (r) { if (Number(r.amount) > 0) budgets[r.category] = Number(r.amount); });
+            persistBudgets();
+          } else if (Object.keys(budgets).length) {
+            cloudSaveBudgets([]);
+          }
+        }, function () {});
+        var rq = sb.from("recurring").select("*").then(function (res) {
+          if (res.error) return;
+          var rows = res.data || [];
+          if (rows.length) {
+            recurring = rows.map(function (r) {
+              return {
+                id: r.id, type: r.type, amount: Number(r.amount) || 0,
+                category: r.category || "Lainnya", note: r.note || "",
+                day: Math.min(31, Math.max(1, parseInt(r.day_of_month, 10) || 1)),
+                active: r.active !== false, lastCreated: r.last_created || null
+              };
+            });
+            persistRecurring();
+          } else if (recurring.length) {
+            recurring.forEach(function (r) { cloudSaveRecurring(r); });
+          }
+        }, function () {});
+        return Promise.all([bq, rq]).then(function () {
+          runRecurring();
+          render();
+        });
+      }
       function cloudDelete(id) {
         if (!sb || !sbUser || !isUuid(id)) return;
         sb.from("transactions").delete().eq("id", id).then(function (res) {
@@ -1883,6 +2760,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (/password should be at least/i.test(m)) return "Password terlalu pendek — minimal 6 karakter.";
         if (/invalid email|unable to validate email/i.test(m)) return "Format email sepertinya tidak valid.";
         if (/email not confirmed/i.test(m)) return "Email belum terkonfirmasi. Cek kotak masuk emailmu untuk link konfirmasi.";
+        if (/rate limit|too many/i.test(m)) return "Terlalu sering meminta tautan. Tunggu beberapa menit, lalu coba lagi.";
         if (/failed to fetch|network/i.test(m)) return "Tidak bisa terhubung ke server akun. Periksa koneksi internetmu.";
         return m || "Terjadi kesalahan. Coba lagi sebentar.";
       }
@@ -1907,13 +2785,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!msg) { el.hidden = true; el.textContent = ""; return; }
         el.hidden = false; el.textContent = msg;
       }
+      function gateOk(msg) {
+        var el = $("gateOk");
+        if (!el) return;
+        if (!msg) { el.hidden = true; el.textContent = ""; return; }
+        el.hidden = false; el.textContent = msg;
+      }
       function setGateView(which) {
         $("gateRegisterView").hidden = which !== "register";
         $("gateLoginView").hidden = which !== "login";
+        $("gateForgotView").hidden = which !== "forgot";
+        $("gateResetView").hidden = which !== "reset";
         gateError(null);
+        gateOk(null);
       }
       function enterGuest() {
         guestMode = true;
+        runRecurring(); render();
         try { sessionStorage.setItem("pk-guest-v1", "1"); } catch (e) {}
         updateAccountBar();
         showHome();
@@ -1921,6 +2809,74 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       $("linkToLogin").addEventListener("click", function () { setGateView("login"); });
       $("linkToRegister").addEventListener("click", function () { setGateView("register"); });
+      $("linkForgot").addEventListener("click", function () {
+        var em = $("gLiEmail").value.trim();
+        if (em) $("gFgEmail").value = em;
+        setGateView("forgot");
+      });
+      $("linkBackLogin").addEventListener("click", function () { setGateView("login"); });
+      $("linkForgot2").addEventListener("click", function () {
+        closeOverlay("authOverlay");
+        var em = $("liEmail").value.trim();
+        if (em) $("gFgEmail").value = em;
+        showGate("forgot");
+      });
+
+      /* Lupa password: Supabase mengirim email tautan reset; tautannya
+         membuka kembali aplikasi ini (Site URL) dalam mode pemulihan. */
+      $("gateForgotForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var email = $("gFgEmail").value.trim();
+        if (!email) { gateError("Isi email dulu, ya."); $("gFgEmail").focus(); return; }
+        var btn = $("btnGateForgot");
+        btn.disabled = true; btn.textContent = "Mengirim…";
+        gateError(null); gateOk(null);
+        ensureClient().then(function () {
+          return sb.auth.resetPasswordForEmail(email);
+        }).then(function (res) {
+          btn.disabled = false; btn.textContent = "Kirim Tautan Reset";
+          if (res.error) { gateError(friendlyAuthError(res.error)); return; }
+          gateOk("Tautan reset sudah dikirim ke " + email + ". Buka email itu dan ketuk tautannya untuk membuat password baru. Cek juga folder spam bila tidak ketemu.");
+        }).catch(function (err) {
+          btn.disabled = false; btn.textContent = "Kirim Tautan Reset";
+          gateError(friendlyAuthError(err));
+        });
+      });
+
+      /* Password baru dari tautan reset. */
+      $("gateResetForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pass = $("gRsPass").value;
+        var pass2 = $("gRsPass2").value;
+        if (!pass || pass.length < 6) { gateError("Password baru minimal 6 karakter."); $("gRsPass").focus(); return; }
+        if (pass !== pass2) { gateError("Password baru dan ulangannya tidak sama."); $("gRsPass2").focus(); return; }
+        var btn = $("btnGateReset");
+        btn.disabled = true; btn.textContent = "Menyimpan…";
+        gateError(null); gateOk(null);
+        ensureClient().then(function () {
+          return sb.auth.updateUser({ password: pass });
+        }).then(function (res) {
+          btn.disabled = false; btn.textContent = "Simpan Password Baru";
+          if (res.error) { gateError(friendlyAuthError(res.error)); return; }
+          recoveryMode = false;
+          try { history.replaceState(null, "", window.location.pathname); } catch (err) {}
+          if (res.data && res.data.user) {
+            sbUser = res.data.user;
+            guestMode = false;
+            try { sessionStorage.removeItem("pk-guest-v1"); } catch (err) {}
+            updateAccountBar();
+            showHome();
+            toast("Password baru tersimpan. Selamat datang kembali, " + displayName() + "!");
+            if (syncedForUser !== sbUser.id) { syncedForUser = sbUser.id; syncNow(); }
+          } else {
+            setGateView("login");
+            gateOk("Password baru tersimpan. Silakan masuk dengan password barumu.");
+          }
+        }).catch(function (err) {
+          btn.disabled = false; btn.textContent = "Simpan Password Baru";
+          gateError(friendlyAuthError(err));
+        });
+      });
       $("btnGuest1").addEventListener("click", enterGuest);
       $("btnGuest2").addEventListener("click", enterGuest);
 
@@ -1991,12 +2947,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       $("btnAuthCancel1").addEventListener("click", function () { closeOverlay("authOverlay"); });
       $("btnAuthCancel2").addEventListener("click", function () { closeOverlay("authOverlay"); });
 
-      $("btnAccount").addEventListener("click", function () {
+      function accountAction() {
         if (sbUser) {
           if (!logoutArmed) {
             logoutArmed = true;
-            this.classList.add("armed");
-            this.textContent = "Ketuk lagi untuk keluar";
+            ["btnAccount", "btnAccount2"].forEach(function (id) {
+              var b = $(id);
+              if (b) { b.classList.add("armed"); b.textContent = "Ketuk lagi untuk keluar"; }
+            });
             setTimeout(function () { if (sbUser) updateAccountBar(); }, 3000);
             return;
           }
@@ -2011,7 +2969,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           return;
         }
         showGate("login");
-      });
+      }
+      $("btnAccount").addEventListener("click", accountAction);
+      $("btnAccount2").addEventListener("click", accountAction);
 
       $("loginForm").addEventListener("submit", function (e) {
         e.preventDefault();
@@ -2067,8 +3027,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       });
 
+      runRecurring();
       render();
-      if (guestMode) showHome();
+      if (recoveryMode) showGate("reset");
+      else if (guestMode) showHome();
       initCloud();
       /* Prepare the embedded OCR engine in the background now, while
          the user is just looking at the app — by scan time it is ready. */
