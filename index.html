@@ -338,7 +338,7 @@
         min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 10px; padding: 24px 16px; text-align: center;
       }
-      .app-splash .splash-status { color: var(--muted); font-size: 0.86rem; font-weight: 600; margin: 6px 0 0; }
+      .app-splash .splash-tagline { color: var(--muted); font-size: 0.95rem; font-weight: 600; letter-spacing: 0.01em; margin: 6px 0 0; }
       .auth-gate {
         min-height: 100dvh; display: flex; align-items: flex-start; justify-content: center;
         padding: 22px 14px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -425,7 +425,7 @@
         animation: nameRise 0.8s cubic-bezier(0.2,1.3,0.4,1) forwards, nameShine 2.7s ease-in-out infinite;
         animation-delay: calc(0.6s + var(--i) * 80ms), 1.5s;
       }
-      .app-splash .splash-status { animation: splashFade 0.6s ease 1.15s both; }
+      .app-splash .splash-tagline { animation: splashFade 0.6s ease 1.15s both; }
       .splash-bar {
         width: 128px; height: 5px; border-radius: 999px; margin: 14px auto 0; overflow: hidden;
         background: var(--surface-2); animation: splashFade 0.6s ease 1.3s both;
@@ -1113,7 +1113,7 @@
     </style>
   </head>
   <body>
-    <!-- Layar pembuka 3D berkilau selagi sesi masuk diperiksa.
+    <!-- Layar pembuka 3D berkilau dengan tagline aplikasi.
          Ketuk untuk melewati; berakhir sendiri begitu sesi beres. -->
     <div class="app-splash" id="appSplash" role="status" aria-label="Memuat Aplikasi">
       <div class="splash-stage" aria-hidden="true">
@@ -1167,7 +1167,7 @@
         <div class="splash-shadow"></div>
       </div>
       <div class="splash-name" aria-label="Kaspeng"><span style="--i:0" aria-hidden="true">K</span><span style="--i:1" aria-hidden="true">a</span><span style="--i:2" aria-hidden="true">s</span><span style="--i:3" aria-hidden="true">p</span><span style="--i:4" aria-hidden="true">e</span><span style="--i:5" aria-hidden="true">n</span><span style="--i:6" aria-hidden="true">g</span></div>
-      <p class="splash-status">Memeriksa Sesi Masuk…</p>
+      <p class="splash-tagline">Pantau Uangmu, Capai Tujuanmu</p>
       <div class="splash-bar" aria-hidden="true"><i></i></div>
     </div>
 
@@ -1912,8 +1912,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v27";
+      var APP_VERSION = "v28";
       var WHATS_NEW = {
+        "v28": [
+          "Layar Pembuka — kini menampilkan tagline Pantau Uangmu, Capai Tujuanmu."
+        ],
         "v27": [
           "Kartu Saldo — latar kini bercahaya aurora yang bergerak perlahan.",
           "Transisi Halaman — berpindah menu kini bergeser halus."
@@ -2060,7 +2063,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Ketuk tombol": "Tap the",
         "di bawah untuk mencatat, atau": "button below to add a record, or",
         "untuk membaca struk belanja.": "to read a shopping receipt.",
-        "Memeriksa Sesi Masuk…": "Checking Your Session…",
+        "Pantau Uangmu, Capai Tujuanmu": "Track Your Money, Reach Your Goals",
+        "Layar Pembuka — kini menampilkan tagline Pantau Uangmu, Capai Tujuanmu.": "Opening Screen — now shows the tagline Track Your Money, Reach Your Goals.",
         "Layar Pembuka — animasi logo saat memuat sesi kini tampil sedikit lebih lama.": "Opening Screen — the logo animation while loading your session now stays a little longer.",
         "Layar Pembuka — animasi logo kini tampil sedikit lebih lama agar lebih sempat terlihat.": "Opening Screen — the logo animation now stays a little longer so it is easier to enjoy.",
         "Layar Pembuka — logo Kaspeng kini tampil 3D dengan animasi kilau saat aplikasi dibuka.": "Opening Screen — the Kaspeng logo now appears in 3D with a shine animation when the app opens.",
