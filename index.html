@@ -1852,8 +1852,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v25";
+      var APP_VERSION = "v26";
       var WHATS_NEW = {
+        "v26": [
+          "Verifikasi Email — ketuk Buka Kaspeng di email, kode terisi otomatis."
+        ],
         "v25": [
           "Tombol Tambah — tombol + besar di tengah bawah untuk catat pengeluaran, pemasukan, atau scan resi.",
           "Beranda Baru — satu kartu Total Saldo dengan ringkasan bulan ini.",
@@ -1980,6 +1983,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function catEn(name) { return CAT_EN[name] || name; }
       var I18N = {
         "Memuat Aplikasi": "Loading App",
+        "Verifikasi Email — ketuk Buka Kaspeng di email, kode terisi otomatis.": "Email Verification — tap Open Kaspeng in the email and the code fills in automatically.",
         "Tombol Tambah": "Add Button",
         "— tombol + besar di tengah bawah untuk catat pengeluaran, pemasukan, atau scan resi.": "— a big + button at the bottom center to add an expense, income, or scan a receipt.",
         "Beranda Baru": "New Home",
@@ -2025,6 +2029,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Email ini sudah terdaftar. Silakan masuk.": "This email is already registered. Please log in.",
         "Masukkan kode 6 digit dari email.": "Enter the 6-digit code from your email.",
         "Kode salah atau sudah kedaluwarsa.": "That code is wrong or has expired.",
+        "Kode dari email sudah terisi. Ketuk Verifikasi.": "The code from your email is filled in. Tap Verify.",
         "Email belum terverifikasi. Masukkan kode verifikasi atau kirim ulang kode.": "Your email isn't verified yet. Enter the verification code or resend the code.",
         "Memverifikasi…": "Verifying…",
         "Mengirim Ulang…": "Resending…",
@@ -4780,6 +4785,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var recoveryMode = /type=recovery/.test(window.location.hash || "") ||
         /type=recovery/.test(window.location.search || "");
       try { guestMode = sessionStorage.getItem("pk-guest-v1") === "1"; } catch (e) { guestMode = false; }
+      /* Tombol "Buka Kaspeng" di email verifikasi membuka aplikasi
+         dengan ?kode=123456&email=... — kode dan email dibaca sekali
+         di sini, lalu parameter langsung dibersihkan dari alamat
+         supaya kode tidak tertinggal di riwayat browser. Kode yang
+         bukan 6 digit angka, atau email yang tidak masuk akal,
+         diabaikan dan aplikasi tampil seperti biasa. */
+      var otpLink = (function () {
+        try {
+          var q = new URLSearchParams(window.location.search || "");
+          if (!q.has("kode") && !q.has("email")) return null;
+          var kode = (q.get("kode") || "").trim();
+          /* Spasi pada email berarti tanda + yang tidak ter-encode
+             di tautan; email asli tidak pernah mengandung spasi. */
+          var email = (q.get("email") || "").trim().replace(/\s+/g, "+");
+          try { history.replaceState(null, "", window.location.pathname + (window.location.hash || "")); } catch (e) {}
+          if (!/^\d{6}$/.test(kode)) return null;
+          if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+          return { kode: kode, email: email };
+        } catch (e) { return null; }
+      })();
       /* Antrean unggahan (pending) dideklarasikan dan dimuat per
          pemilik di bagian state di atas. */
       function savePending() {
@@ -4914,11 +4939,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           else {
             updateAccountBar();
             if (recoveryMode) showGate("reset");
+            else if (otpLink) { /* Layar kode dari tautan email tetap tampil. */ }
             else if (guestMode) showHome(); else showGate("register");
           }
         }).catch(function () {
           updateAccountBar();
           if (recoveryMode) showGate("reset");
+          else if (otpLink) { /* Layar kode dari tautan email tetap tampil. */ }
           else if (guestMode) showHome(); else showGate("register");
           scheduleSyncRetry();
         });
@@ -6013,20 +6040,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }, 1000);
         }
       }
-      function openOtpView(email, username, codeSent) {
+      function openOtpView(email, username, codeSent, prefillCode) {
         pendingOtpEmail = email;
         pendingOtpUsername = username || "";
         $("otpEmailText").textContent = email;
-        $("otpCode").value = "";
+        $("otpCode").value = prefillCode || "";
         showGate("otp");
-        if (codeSent) {
+        if (prefillCode) {
+          /* Dibuka dari tautan email: kode sudah terisi, pengguna
+             tinggal ketuk Verifikasi. Kirim ulang langsung tersedia
+             kalau kode ternyata sudah kedaluwarsa. */
+          gateOk("Kode dari email sudah terisi. Ketuk Verifikasi.");
+          startResendCooldown(0);
+        } else if (codeSent) {
           gateOk("Kode verifikasi telah dikirim ke " + email + ".");
           startResendCooldown(60);
         } else {
           gateError("Email belum terverifikasi. Masukkan kode verifikasi atau kirim ulang kode.");
           startResendCooldown(0);
         }
-        setTimeout(function () { $("otpCode").focus(); }, 80);
+        setTimeout(function () {
+          if (prefillCode) $("btnGateOtp").focus();
+          else $("otpCode").focus();
+        }, 80);
       }
       $("otpCode").addEventListener("input", function () {
         this.value = this.value.replace(/[^\d]/g, "").slice(0, 6);
@@ -6108,6 +6144,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       render();
       applyI18n(document.body);
       if (recoveryMode) showGate("reset");
+      else if (otpLink) openOtpView(otpLink.email, "", false, otpLink.kode);
       else if (guestMode) showHome();
       initCloud();
       /* Prepare the embedded OCR engine in the background now, while
