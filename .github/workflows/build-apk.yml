@@ -34,7 +34,7 @@ jobs:
           JSON
           cd native
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-mlkit/text-recognition @capacitor/filesystem@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-mlkit/text-recognition@7 @capacitor/filesystem@7
           npx cap add android
           sed -i 's/versionCode 1/versionCode 3/; s/versionName "1.0"/versionName "1.5"/' android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle
