@@ -433,7 +433,7 @@
       }
       .toggle-btn.on { background: var(--green-soft); border-color: var(--green); color: var(--green); }
       /* ---------- unduh CSV di bawah ---------- */
-      .csv-box { margin-top: 28px; text-align: center; }
+      .csv-box { margin-top: 16px; text-align: center; }
       .btn-csv {
         display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line);
         background: var(--surface); color: var(--ink); border-radius: 999px; padding: 10px 22px;
@@ -873,7 +873,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">Versi 13</p>
+        <p class="app-version">Versi 14</p>
       </div>
     </div>
 
@@ -1044,6 +1044,13 @@
           </div>
           <button class="tool-btn acc-btn" id="btnAccount2" type="button">Masuk / Daftar</button>
         </div>
+        <div class="sec-head">
+          <h2 class="sec">Catatan Berulang</h2>
+          <button class="mini-btn" id="btnRecAdd" type="button">+ Tambah</button>
+        </div>
+        <div class="card" id="recCard"></div>
+        <h2 class="sec">Kategori</h2>
+        <div class="card" id="catManageCard"></div>
         <button class="menu-row" type="button" id="btnFeedback" aria-haspopup="dialog">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg></span>
           <span class="menu-info">
@@ -1052,13 +1059,6 @@
           </span>
           <span class="menu-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
         </button>
-        <div class="sec-head">
-          <h2 class="sec">Catatan Berulang</h2>
-          <button class="mini-btn" id="btnRecAdd" type="button">+ Tambah</button>
-        </div>
-        <div class="card" id="recCard"></div>
-        <h2 class="sec">Kategori</h2>
-        <div class="card" id="catManageCard"></div>
         <div class="csv-box">
           <button class="btn-csv" id="btnExport" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
@@ -1066,7 +1066,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 13</p>
+        <p class="app-version">Versi 14</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1225,7 +1225,7 @@
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
             <h3 id="whatsNewTitle">Apa Yang Baru</h3>
-            <span class="wn-badge" id="whatsNewBadge">Versi 13</span>
+            <span class="wn-badge" id="whatsNewBadge">Versi 14</span>
           </div>
         </div>
         <p class="sub">Aplikasi ini baru saja diperbarui. Berikut perubahan terbarunya:</p>
@@ -1482,8 +1482,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          Profil dan di layar masuk mengikuti APP_VERSION otomatis, dan
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. */
-      var APP_VERSION = "v13";
+      var APP_VERSION = "v14";
       var WHATS_NEW = {
+        "v14": [
+          "Kirim Masukan — menu ini kini berada tepat di atas tombol Unduh CSV di Profil."
+        ],
         "v13": [
           "Tampilan Beranda — kartu sapaan kini menempel lebih rapi saat halaman digulir, tanpa celah yang memperlihatkan isi di belakangnya, dan gerakan gulirnya lebih halus."
         ],
