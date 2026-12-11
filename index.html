@@ -44,11 +44,15 @@
          aplikasi sampai pembaruan selesai dan berkas dimatikan.
          Cek yang gagal (berkas tidak ada, jaringan putus, isi bukan
          JSON) tidak pernah mengunci aplikasi — aplikasi berjalan
-         normal seperti biasa. Hasil cek disimpan sebagai janji
-         (promise) di window.__pkMaintenance dan dipakai skrip
-         utama di bawah; pengecekan dimulai sedini mungkin di sini
-         supaya jawabannya tiba sebelum layar pertama diputuskan. */
-      window.__pkMaintenance = (function () {
+         normal seperti biasa. Fungsi ceknya disimpan di
+         window.__pkCheckMaintenance supaya skrip utama bisa
+         mengecek ulang berkala selama aplikasi terbuka (pengguna
+         yang sedang di dalam aplikasi langsung terpental keluar
+         begitu pemeliharaan dinyalakan); hasil cek pertama
+         disimpan sebagai janji (promise) di window.__pkMaintenance
+         dan pengecekan dimulai sedini mungkin di sini supaya
+         jawabannya tiba sebelum layar pertama diputuskan. */
+      window.__pkCheckMaintenance = function () {
         try {
           if (!/^https?:$/.test(location.protocol) || !window.fetch) return Promise.resolve(null);
           var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -67,7 +71,8 @@
             return { message: typeof data.message === "string" ? data.message.trim() : "" };
           }).catch(function () { done(); return null; });
         } catch (e) { return Promise.resolve(null); }
-      })();
+      };
+      window.__pkMaintenance = window.__pkCheckMaintenance();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1389,7 +1394,7 @@
         <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
         <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
-        <p class="app-version">Versi 1.2</p>
+        <p class="app-version">Versi 1.3</p>
       </div>
     </div>
 
@@ -1494,7 +1499,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">Versi 1.2</p>
+        <p class="app-version">Versi 1.3</p>
       </div>
     </div>
 
@@ -1679,7 +1684,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 1.2</p>
+        <p class="app-version">Versi 1.3</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1870,7 +1875,7 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Pembaruan Versi 1.2</h3>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.3</h3>
             <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
@@ -2147,8 +2152,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.2";
+      var APP_VERSION = "1.3";
       var WHATS_NEW = {
+        "1.3": [
+          "Pemeliharaan — pengguna yang sedang di dalam aplikasi kini langsung keluar."
+        ],
         "1.2": [
           "Notifikasi Tagihan — aktivasi diperbaiki."
         ],
@@ -3489,7 +3497,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
 
       /* ---------------- overlays ---------------- */
-      function openOverlay(id) { $(id).classList.add("open"); }
+      function openOverlay(id) {
+        if (typeof maintenanceActive !== "undefined" && maintenanceActive) return;
+        $(id).classList.add("open");
+      }
       function closeOverlay(id) { $(id).classList.remove("open"); }
       document.querySelectorAll(".overlay").forEach(function (ov) {
         ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("open"); });
@@ -5937,15 +5948,40 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          sini. Bila aktif, layar pemeliharaan ditampilkan penuh dan
          aplikasi dikunci: layar pembuka diakhiri tanpa menjalankan
          keputusan layar pertama yang tertunda, Beranda dan halaman
-         masuk disembunyikan, dan showHome/showGate menolak membuka
-         apa pun selama pemeliharaan. Bila tidak aktif atau cek
-         gagal, tidak ada yang berubah. */
+         masuk disembunyikan, semua lembar/formulir yang terbuka
+         ditutup, dan showHome/showGate/openOverlay menolak membuka
+         apa pun selama pemeliharaan. Selama aplikasi terbuka,
+         berkas dicek ulang tiap 30 detik dan setiap aplikasi
+         kembali terlihat/fokus, jadi pengguna yang sedang di dalam
+         aplikasi langsung terpental keluar begitu pemeliharaan
+         dinyalakan — dan yang masuk kembali bertemu layar yang
+         sama dari cek pertama. Cek yang gagal (jaringan putus
+         sesaat, berkas tidak ada) selalu diabaikan: pengguna hanya
+         dikeluarkan bila berkas benar-benar menyatakan
+         active: true. Begitu pemeliharaan dimatikan, tombol
+         Coba Lagi memuat ulang halaman dan aplikasi berjalan
+         normal lagi. */
+      var maintenanceCheckInFlight = false;
+      var maintenanceTimer = null;
       function showMaintenance(info) {
+        if (maintenanceActive) return;
         maintenanceActive = true;
         gateDecided = true;
         splashSettled = true;
         splashPending = null;
         if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
+        if (maintenanceTimer) { clearInterval(maintenanceTimer); maintenanceTimer = null; }
+        scanCancelled = true;
+        scanUiActive = false;
+        document.querySelectorAll(".overlay.open").forEach(function (ov) {
+          ov.classList.remove("open");
+        });
+        var toastEl = $("toast");
+        if (toastEl) toastEl.classList.remove("show");
+        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+        if (document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur();
+        }
         var msg = $("maintenanceMsg");
         if (msg) {
           msg.textContent = (info && info.message) || "";
@@ -5957,10 +5993,33 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var ms = $("maintenanceScreen"); if (ms) ms.hidden = false;
         document.body.style.overflow = "hidden";
         window.scrollTo(0, 0);
+        var retryBtn = $("btnMaintenanceRetry");
+        if (retryBtn && retryBtn.focus) {
+          try { retryBtn.focus({ preventScroll: true }); } catch (e) { retryBtn.focus(); }
+        }
+      }
+      function checkMaintenanceNow() {
+        if (maintenanceActive || maintenanceCheckInFlight) return;
+        if (!window.__pkCheckMaintenance) return;
+        maintenanceCheckInFlight = true;
+        window.__pkCheckMaintenance().then(function (info) {
+          maintenanceCheckInFlight = false;
+          if (info) showMaintenance(info);
+        }, function () { maintenanceCheckInFlight = false; });
       }
       if (window.__pkMaintenance && window.__pkMaintenance.then) {
         window.__pkMaintenance.then(function (info) { if (info) showMaintenance(info); });
       }
+      maintenanceTimer = setInterval(function () {
+        if (!document.hidden) checkMaintenanceNow();
+      }, 30000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") checkMaintenanceNow();
+      });
+      window.addEventListener("focus", checkMaintenanceNow);
+      window.addEventListener("pageshow", function (e) {
+        if (e.persisted) checkMaintenanceNow();
+      });
       var btnMaintenanceRetry = $("btnMaintenanceRetry");
       if (btnMaintenanceRetry) {
         btnMaintenanceRetry.addEventListener("click", function () { location.reload(); });
@@ -6643,6 +6702,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
            karena versi belum dicatat sebagai sudah dilihat. */
         var tries = 0;
         function showWhenFree() {
+          if (maintenanceActive) return;
           var otherOpen = document.querySelector(".overlay.open:not(#whatsNewOverlay)");
           if (otherOpen && tries < 4) { tries++; setTimeout(showWhenFree, 1500); return; }
           if (otherOpen) return;
