@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '20'
       - name: Setup Capacitor project
-          run: |
+        run: |
           mkdir -p native/www
           echo '<!doctype html><html><body>Kaspeng</body></html>' > native/www/index.html
           cat > native/capacitor.config.json <<'JSON'
