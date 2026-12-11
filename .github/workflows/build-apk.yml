@@ -9,7 +9,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -34,9 +34,9 @@ jobs:
           JSON
           cd native
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-mlkit/text-recognition @capacitor/filesystem@7
           npx cap add android
-          sed -i 's/versionCode 1/versionCode 2/; s/versionName "1.0"/versionName "1.4"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 3/; s/versionName "1.0"/versionName "1.5"/' android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle
       - name: Icons
         run: |
