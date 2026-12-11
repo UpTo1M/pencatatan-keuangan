@@ -70,7 +70,13 @@
         color-scheme: light;
       }
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
+      /* scrollbar-gutter: stable menjaga lebar area halaman tetap sama
+         walau scrollbar muncul/hilang saat berpindah halaman, jadi
+         navigasi bawah dan tombol tambah tidak bergeser menyamping.
+         overflow-x: clip memotong luberan mendatar dari animasi geser
+         halaman tanpa membuat wadah gulir baru (sapaan sticky tetap
+         bekerja) dan tanpa memunculkan gulir menyamping. */
+      html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; overflow-x: clip; }
       body {
         margin: 0;
         font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -80,6 +86,7 @@
            menggambar ulang latar di setiap gerakan gulir dan membuat
            guliran terasa berat/patah-patah. */
         background-color: var(--bg); background-image: var(--bg-grad);
+        overflow-x: clip; overscroll-behavior-x: none;
         min-height: 100dvh;
         color: var(--ink);
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
@@ -593,7 +600,9 @@
       }
       .nav-btn svg { width: 22px; height: 22px; }
       .nav-btn.on { color: var(--green); background: var(--green-soft); }
-      .nav-btn:active { transform: scale(0.96); }
+      /* Tekanan menu hanya mengubah warna latar, tanpa mengecilkan
+         tombol, supaya bar navigasi bawah benar-benar diam. */
+      .nav-btn:active { background: var(--surface-2); }
       .search-box { position: relative; margin: 4px 0 10px; }
       .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
       .search-box input {
@@ -916,7 +925,7 @@
          menggeser tata letak; navigasi bawah dan tombol tambah melayang
          berada di luar .page sehingga tetap stabil selama transisi.
          Dimatikan pada kurangi-animasi (blok reduced-motion di bawah). */
-      .page.page-in { animation: pageIn 0.34s cubic-bezier(0.22, 0.9, 0.28, 1) both; }
+      .page.page-in { animation: pageIn 0.34s cubic-bezier(0.22, 0.9, 0.28, 1) both; will-change: transform, opacity; }
       .page.page-in.from-right { animation-name: pageInRight; }
       .page.page-in.from-left { animation-name: pageInLeft; }
       @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -1043,28 +1052,37 @@
       /* Navigasi bawah berikon + tombol tambah besar melayang di tengah.
          Ruang aman bawah halaman sudah ditambah di .wrap supaya tombol
          melayang tidak menutupi konten terakhir. */
+      /* Bar navigasi bawah diam mutlak: latar padat (tanpa tembus
+         pandang/blur, jadi isi halaman yang bergeser di belakangnya
+         tidak terlihat menembus dan bar tidak terasa ikut bergerak),
+         tanpa animasi transform, dan dipromosikan ke lapisan gambar
+         sendiri (translateZ(0)) supaya tidak ikut bergetar saat isi
+         halaman beranimasi atau digulir. */
       .bottom-nav {
         grid-template-columns: 1fr 1fr 72px 1fr 1fr; align-items: end;
         padding: 8px 6px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         background: var(--surface);
-        background: color-mix(in srgb, var(--surface) 92%, transparent);
-        -webkit-backdrop-filter: blur(14px) saturate(1.2);
-        backdrop-filter: blur(14px) saturate(1.2);
+        transform: translateZ(0);
       }
       @media (min-width: 700px) {
         .bottom-nav {
-          left: 50%; right: auto; transform: translateX(-50%); width: min(660px, 100%);
+          left: 50%; right: auto; transform: translateX(-50%) translateZ(0); width: min(660px, 100%);
           border-left: 1px solid var(--line); border-right: 1px solid var(--line);
           border-radius: 22px 22px 0 0;
         }
       }
-      .nav-btn { font-size: 0.72rem; gap: 3px; padding: 7px 2px 5px; border-radius: 14px; min-height: 3.3rem; }
+      /* Menu bawah tidak ikut transisi transform tombol umum: hanya
+         warna yang berubah halus, posisinya tidak pernah bergerak. */
+      .nav-btn {
+        font-size: 0.72rem; gap: 3px; padding: 7px 2px 5px; border-radius: 14px; min-height: 3.3rem;
+        transition: background-color 0.18s ease, color 0.18s ease;
+      }
       .nav-btn svg { width: 24px; height: 24px; }
       .nav-spacer { width: 72px; }
       .fab-btn {
         position: fixed; left: 50%; z-index: 35;
         bottom: calc(30px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        transform: translateX(-50%);
+        transform: translateX(-50%) translateZ(0);
         width: 62px; height: 62px; min-height: 62px; border-radius: 50%; border: none;
         background: linear-gradient(160deg, #17a866 0%, var(--green-deep) 80%); color: #fff;
         display: flex; align-items: center; justify-content: center;
@@ -1072,9 +1090,11 @@
         transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.2s ease;
       }
       .fab-btn svg { width: 30px; height: 30px; display: block; }
-      .fab-btn:active { transform: translateX(-50%) scale(0.93); }
-      .fab-btn.open { transform: translateX(-50%) rotate(45deg); }
-      .fab-btn.open:active { transform: translateX(-50%) rotate(45deg) scale(0.93); }
+      /* Tekanan tombol tambah hanya mencerahkan warna, tanpa mengecilkan
+         atau menggeser tombol; putaran 45 derajat hanya saat lembar
+         aksi dibuka/ditutup, tidak pernah saat berpindah halaman. */
+      .fab-btn:active { filter: brightness(1.14); }
+      .fab-btn.open { transform: translateX(-50%) translateZ(0) rotate(45deg); }
 
       /* Lembar aksi tombol tambah: Pengeluaran / Pemasukan / Scan Resi. */
       .sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: var(--line); margin: 0 auto 14px; }
@@ -1912,8 +1932,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v28";
+      var APP_VERSION = "v29";
       var WHATS_NEW = {
+        "v29": [
+          "Navigasi Bawah — bar menu dan tombol tambah kini diam saat berpindah halaman."
+        ],
         "v28": [
           "Layar Pembuka — kini menampilkan tagline Pantau Uangmu, Capai Tujuanmu."
         ],
@@ -4222,7 +4245,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         currentPage = name;
         PAGE_ORDER.forEach(function (pg) {
           var el = $("page-" + pg);
-          if (el) el.hidden = pg !== name;
+          if (el) {
+            el.hidden = pg !== name;
+            /* Bersihkan sisa kelas transisi dari halaman mana pun,
+               supaya klik cepat bergantian tidak meninggalkan animasi
+               lama yang masih berjalan di halaman tersembunyi. */
+            el.classList.remove("page-in", "from-right", "from-left");
+          }
         });
         document.querySelectorAll(".nav-btn").forEach(function (b) {
           b.classList.toggle("on", b.getAttribute("data-page") === name);
@@ -4238,6 +4267,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       document.querySelectorAll(".nav-btn").forEach(function (b) {
         b.addEventListener("click", function () { showPage(b.getAttribute("data-page")); });
+      });
+      /* Transisi selesai: lepas kelasnya supaya halaman kembali polos
+         (tanpa sisa transform/will-change). Hanya isi halaman yang
+         beranimasi; bar navigasi bawah dan tombol tambah di luar
+         .page dan tidak pernah disentuh transisi ini. */
+      document.addEventListener("animationend", function (e) {
+        var t = e.target;
+        if (t && t.classList && t.classList.contains("page")) {
+          t.classList.remove("page-in", "from-right", "from-left");
+        }
       });
       $("btnSeeAll").addEventListener("click", function () { showPage("riwayat"); });
 
