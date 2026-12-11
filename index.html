@@ -321,7 +321,7 @@
         max-width: calc(100vw - 32px); text-align: center;
       }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-      .app-version { text-align: center; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; margin: 30px 0 2px; }
+      .app-version { text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; margin: 30px 0 2px; }
 
       /* ---------- splash, logo & gerbang akun (layar pertama) ---------- */
       [hidden] { display: none !important; }
@@ -578,6 +578,48 @@
         font-weight: 800; font-size: 0.95rem; min-height: 3rem;
       }
       .btn-dup-login:active { transform: scale(0.98); }
+      /* Menu Kirim Masukan di Profil + formulirnya. */
+      .menu-row {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 14px; margin-top: 12px; color: var(--ink); cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .menu-row:active { transform: scale(0.99); }
+      .menu-ico {
+        width: 2.5rem; height: 2.5rem; flex: none; border-radius: 12px;
+        background: var(--green-soft); color: var(--green);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .menu-ico svg { width: 20px; height: 20px; }
+      .menu-info { flex: 1; min-width: 0; }
+      .menu-title { font-weight: 700; font-size: 0.98rem; }
+      .menu-sub { font-size: 0.78rem; color: var(--muted); margin-top: 1px; line-height: 1.45; }
+      .menu-chev { flex: none; color: var(--muted); }
+      .menu-chev svg { width: 18px; height: 18px; display: block; }
+      .seg-3 { grid-template-columns: 1fr 1fr 1fr; }
+      .seg button.on-fb { background: var(--green-deep); color: #fff; }
+      html[data-theme="light"] .seg button.on-fb { background: var(--green); }
+      .btn-save:disabled { opacity: 0.6; }
+      /* Lembar "Apa Yang Baru": pemberitahuan sekali tiap pembaruan versi. */
+      .wn-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+      .wn-head h3 { margin: 0; }
+      .wn-badge {
+        display: inline-block; margin-top: 3px; background: var(--green-soft); color: var(--green);
+        border-radius: 999px; padding: 2px 10px; font-size: 0.74rem; font-weight: 800;
+      }
+      .wn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .wn-list li {
+        display: flex; gap: 10px; align-items: flex-start; background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+        font-size: 0.92rem; line-height: 1.55;
+      }
+      .wn-check {
+        flex: none; width: 22px; height: 22px; border-radius: 50%; margin-top: 1px;
+        background: var(--green-soft); color: var(--green);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .wn-check svg { width: 13px; height: 13px; display: block; }
 
       /* ---------- sembunyikan saldo, pengingat tagihan, target, utang/piutang ---------- */
       .summary-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -765,7 +807,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">v9</p>
+        <p class="app-version">Versi 10</p>
       </div>
     </div>
 
@@ -934,6 +976,14 @@
           </div>
           <button class="tool-btn acc-btn" id="btnAccount2" type="button">Masuk / Daftar</button>
         </div>
+        <button class="menu-row" type="button" id="btnFeedback" aria-haspopup="dialog">
+          <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg></span>
+          <span class="menu-info">
+            <span class="menu-title">Kirim Masukan</span>
+            <span class="menu-sub" style="display:block">Saran, masalah, atau pertanyaan untuk aplikasi ini.</span>
+          </span>
+          <span class="menu-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
+        </button>
         <div class="sec-head">
           <h2 class="sec">Catatan Berulang</h2>
           <button class="mini-btn" id="btnRecAdd" type="button">+ Tambah</button>
@@ -948,7 +998,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">v9</p>
+        <p class="app-version">Versi 10</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1068,6 +1118,52 @@
         </div>
         <div class="sheet-actions">
           <button class="btn-cancel" type="button" id="btnPhotoMenuCancel" style="flex:1">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kirim masukan: masalah / ide / pertanyaan -->
+    <div class="overlay" id="feedbackOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+        <h3 id="feedbackTitle">Kirim Masukan</h3>
+        <p class="sub">Ceritakan masalah, ide, atau pertanyaanmu. Masukanmu membantu aplikasi ini jadi lebih baik.</p>
+        <div class="auth-err" id="feedbackErr" hidden></div>
+        <form id="feedbackForm">
+          <div class="field">
+            <label>Jenis Masukan</label>
+            <div class="seg seg-3" role="group" aria-label="Jenis Masukan" style="margin-bottom:0">
+              <button type="button" data-fb-type="masalah" aria-pressed="false">Masalah</button>
+              <button type="button" data-fb-type="ide" aria-pressed="true" class="on-fb">Ide</button>
+              <button type="button" data-fb-type="pertanyaan" aria-pressed="false">Pertanyaan</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fbMessage">Pesan</label>
+            <textarea id="fbMessage" rows="4" maxlength="2000" placeholder="Tulis Masukanmu Di Sini"></textarea>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-cancel" type="button" id="btnFeedbackCancel">Batal</button>
+            <button class="btn-save" type="submit" id="btnFeedbackSend">Kirim</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Apa yang baru: muncul sekali saat aplikasi dibuka setelah
+         pembaruan versi (daftar perubahannya di WHATS_NEW). -->
+    <div class="overlay" id="whatsNewOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+        <div class="wn-head">
+          <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
+          <div>
+            <h3 id="whatsNewTitle">Apa Yang Baru</h3>
+            <span class="wn-badge" id="whatsNewBadge">Versi 10</span>
+          </div>
+        </div>
+        <p class="sub">Aplikasi ini baru saja diperbarui. Berikut perubahan terbarunya:</p>
+        <ul class="wn-list" id="whatsNewList"></ul>
+        <div class="sheet-actions">
+          <button class="btn-save" type="button" id="btnWhatsNewOk">Mengerti</button>
         </div>
       </div>
     </div>
@@ -1310,6 +1406,42 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     <script>
       "use strict";
       var LS_KEY = "pencatatan-keuangan-install-v1";
+
+      /* ---------------- versi aplikasi ----------------
+         Penomoran sederhana: v9, v10, v11, dan seterusnya.
+         Setiap rilis baru: naikkan APP_VERSION dan tambahkan daftar
+         perubahan singkatnya di WHATS_NEW. Tulisan "Versi N" di bawah
+         Profil dan di layar masuk mengikuti APP_VERSION otomatis, dan
+         pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
+         saat membuka aplikasi versi baru. */
+      var APP_VERSION = "v10";
+      var WHATS_NEW = {
+        "v10": [
+          "Kirim Masukan — menu baru di Profil untuk menyampaikan masalah, ide, atau pertanyaan.",
+          "Nomor Versi — kini tampil di bagian paling bawah Profil, jadi mudah dicek.",
+          "Apa Yang Baru — pemberitahuan seperti ini muncul sekali setiap ada pembaruan versi."
+        ]
+      };
+      var LS_SEEN_VERSION = "pencatatan-keuangan-install-seen-version-v1";
+      /* Pengguna lama atau baru, dinilai saat aplikasi mulai dimuat
+         (sebelum masuk/daftar membuat data baru): ada data tersimpan
+         atau sesi masuk dari sebelumnya berarti pengguna lama.
+         Kunci bahasa & tema tidak dihitung karena selalu ditulis
+         ulang setiap aplikasi dibuka. */
+      var WAS_RETURNING_USER = (function () {
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (!k) continue;
+            if (k === LS_SEEN_VERSION) return true;
+            if (k.indexOf("sb-") === 0) return true;
+            if (k.indexOf("pencatatan-keuangan-install-") === 0 &&
+                k !== "pencatatan-keuangan-install-lang-v1" &&
+                k !== "pencatatan-keuangan-install-theme-v1") return true;
+          }
+        } catch (e) { return true; }
+        return false;
+      })();
       var CATS_IN = ["Gaji", "Usaha", "Transfer Masuk", "Hadiah", "Lainnya"];
       var CATS_OUT = ["Makanan & Minum", "Transportasi", "Belanja", "Tagihan & Utilitas", "Kesehatan", "Hiburan", "Pendidikan", "Lainnya"];
 
@@ -1430,6 +1562,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Pilih Foto Profil": "Choose Profile Photo",
         "Foto profil tersimpan.": "Profile photo saved.",
         "Foto profil dihapus.": "Profile photo removed.",
+        "Kirim Masukan": "Send Feedback",
+        "Saran, masalah, atau pertanyaan untuk aplikasi ini.": "Suggestions, problems, or questions about this app.",
+        "Ceritakan masalah, ide, atau pertanyaanmu. Masukanmu membantu aplikasi ini jadi lebih baik.": "Tell us about a problem, idea, or question. Your feedback helps make this app better.",
+        "Jenis Masukan": "Feedback Type",
+        "Masalah": "Problem",
+        "Ide": "Idea",
+        "Pertanyaan": "Question",
+        "Pesan": "Message",
+        "Tulis Masukanmu Di Sini": "Write Your Feedback Here",
+        "Kirim": "Send",
+        "Tulis dulu masukanmu, ya.": "Write your feedback first.",
+        "Terima kasih, masukanmu sudah terkirim.": "Thank you, your feedback has been sent.",
+        "Masukan belum terkirim. Periksa koneksimu, lalu coba lagi.": "Your feedback wasn't sent. Check your connection and try again.",
+        "Apa Yang Baru": "What's New",
+        "Nomor Versi": "Version Number",
+        "Aplikasi ini baru saja diperbarui. Berikut perubahan terbarunya:": "This app was just updated. Here's what changed:",
+        "— menu baru di Profil untuk menyampaikan masalah, ide, atau pertanyaan.": "— a new menu in Profile to share problems, ideas, or questions.",
+        "— kini tampil di bagian paling bawah Profil, jadi mudah dicek.": "— now shown at the very bottom of Profile, so it's easy to check.",
+        "— pemberitahuan seperti ini muncul sekali setiap ada pembaruan versi.": "— a notice like this appears once with every version update.",
+        "Mengerti": "Got It",
         "Catatan Baru": "New Record",
         "Isi jumlah dan keterangannya, lalu simpan.": "Enter the amount and description, then save.",
         "Jenis Catatan": "Record Type",
@@ -1608,6 +1760,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Pembayaran Tagihan": "Bill Payment"
       };
       var I18N_PATTERNS = [
+        [/^Versi (\d+)$/, "Version $1"],
         [/^Lihat Riwayat (.+)$/, "View History For $1"],
         [/^Diagram Lingkaran Pengeluaran Per Kategori (.+)$/, "Spending By Category Pie Chart For $1"],
         [/^Hallo (.+), Selamat Datang Kembali$/, "Hello $1, Welcome Back"],
@@ -4282,6 +4435,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var sp = $("appSplash"); if (sp) sp.hidden = true;
         var gt = $("authGate"); if (gt) gt.hidden = true;
         var hw = $("homeWrap"); if (hw) hw.hidden = false;
+        maybeShowWhatsNew();
       }
       function showGate(which) {
         gateDecided = true;
@@ -4591,6 +4745,115 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       });
       $("langIdBtn").addEventListener("click", function () { applyLanguage("id"); });
       $("langEnBtn").addEventListener("click", function () { applyLanguage("en"); });
+
+      /* ---------------- kirim masukan ----------------
+         Menu "Kirim Masukan" di Profil membuka formulir pendek
+         (jenis + pesan). Masukan disimpan ke tabel public.feedback
+         di Supabase — insert saja untuk anon & authenticated, tidak
+         bisa dibaca dari aplikasi. Boleh dikirim tanpa masuk akun;
+         user_id dan email hanya terisi bila sedang masuk. */
+      /* ---------------- apa yang baru ----------------
+         Pemberitahuan pembaruan versi: tampil sekali untuk pengguna
+         lama saat pertama membuka versi baru, lalu versi itu dicatat
+         sebagai sudah dilihat. Pengguna yang baru pertama memakai
+         aplikasi tidak diganggu — versinya dicatat diam-diam. */
+      document.querySelectorAll(".app-version").forEach(function (el) {
+        el.textContent = "Versi " + APP_VERSION.replace(/^v/, "");
+      });
+      var whatsNewChecked = false;
+      function markVersionSeen() {
+        try { localStorage.setItem(LS_SEEN_VERSION, APP_VERSION); } catch (e) {}
+      }
+      function maybeShowWhatsNew() {
+        if (whatsNewChecked) return;
+        whatsNewChecked = true;
+        var seen = null;
+        try { seen = localStorage.getItem(LS_SEEN_VERSION); } catch (e) {}
+        if (seen === APP_VERSION) return;
+        var items = WHATS_NEW[APP_VERSION];
+        if (!WAS_RETURNING_USER || !items || !items.length || !$("whatsNewList")) {
+          markVersionSeen();
+          return;
+        }
+        $("whatsNewBadge").textContent = "Versi " + APP_VERSION.replace(/^v/, "");
+        $("whatsNewList").innerHTML = items.map(function (item) {
+          var parts = String(item).split(" — ");
+          var head = parts.shift();
+          var rest = parts.length ? " — " + parts.join(" — ") : "";
+          return '<li><span class="wn-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span><b>' +
+            esc(head) + "</b>" + esc(rest) + "</span></li>";
+        }).join("");
+        /* Beri jeda sebentar supaya Beranda terlihat dulu; bila ada
+           lembar lain yang sedang terbuka, tunda sampai bebas. Bila
+           tetap sibuk, jangan ganggu — tampil pada bukaan berikutnya
+           karena versi belum dicatat sebagai sudah dilihat. */
+        var tries = 0;
+        function showWhenFree() {
+          var otherOpen = document.querySelector(".overlay.open:not(#whatsNewOverlay)");
+          if (otherOpen && tries < 4) { tries++; setTimeout(showWhenFree, 1500); return; }
+          if (otherOpen) return;
+          markVersionSeen();
+          openOverlay("whatsNewOverlay");
+          var btn = $("btnWhatsNewOk");
+          if (btn) btn.focus();
+        }
+        setTimeout(showWhenFree, 650);
+      }
+      $("btnWhatsNewOk").addEventListener("click", function () { closeOverlay("whatsNewOverlay"); });
+      var fbType = "ide";
+      var fbSending = false;
+      function fbError(msg) {
+        var el = $("feedbackErr");
+        if (!el) return;
+        el.hidden = !msg;
+        el.textContent = msg || "";
+      }
+      function setFbType(type) {
+        fbType = type;
+        document.querySelectorAll("[data-fb-type]").forEach(function (b) {
+          var on = b.getAttribute("data-fb-type") === type;
+          b.classList.toggle("on-fb", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      document.querySelectorAll("[data-fb-type]").forEach(function (b) {
+        b.addEventListener("click", function () { setFbType(b.getAttribute("data-fb-type")); });
+      });
+      $("btnFeedback").addEventListener("click", function () {
+        fbError(null);
+        openOverlay("feedbackOverlay");
+      });
+      $("btnFeedbackCancel").addEventListener("click", function () { closeOverlay("feedbackOverlay"); });
+      $("feedbackForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (fbSending) return;
+        var msg = $("fbMessage").value.trim();
+        if (!msg) { fbError("Tulis dulu masukanmu, ya."); $("fbMessage").focus(); return; }
+        fbError(null);
+        fbSending = true;
+        var btn = $("btnFeedbackSend");
+        btn.disabled = true; btn.textContent = "Mengirim…";
+        ensureClient().then(function () {
+          return sb.from("feedback").insert({
+            user_id: sbUser ? sbUser.id : null,
+            email: sbUser ? (sbUser.email || null) : null,
+            type: fbType,
+            message: msg,
+            app_version: APP_VERSION
+          });
+        }).then(function (res) {
+          if (res && res.error) throw res.error;
+          $("fbMessage").value = "";
+          setFbType("ide");
+          closeOverlay("feedbackOverlay");
+          toast("Terima kasih, masukanmu sudah terkirim.");
+        }).catch(function () {
+          fbError("Masukan belum terkirim. Periksa koneksimu, lalu coba lagi.");
+        }).then(function () {
+          fbSending = false;
+          btn.disabled = false; btn.textContent = "Kirim";
+        });
+      });
 
       /* ---------------- pendaftaran: kode verifikasi & email duplikat ----------------
          Konfirmasi email Supabase aktif dan email pendaftaran berisi kode
