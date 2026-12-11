@@ -110,7 +110,12 @@
       .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
       .dot.in { background: var(--green-bright); }
       .dot.out { background: #ff8266; }
-      .month-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+      .io-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 8px; font-size: 0.8rem; font-weight: 800; color: #e6f2ea; }
+      .io-head span { font-size: 0.72rem; font-weight: 600; color: #a9cbb6; text-align: right; }
+      .io-row.overall .io-val { font-size: 1.18rem; }
+      .io-row.monthly .io-box { background: rgba(255, 255, 255, 0.05); }
+      .summary-divider { height: 1px; background: rgba(255, 255, 255, 0.14); margin: 16px 0 2px; }
+      .month-nav { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; }
       .month-nav .mname { font-weight: 700; font-size: 0.92rem; }
       .mnav-btn {
         width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25);
@@ -152,6 +157,27 @@
       .cat-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
       .cat-bar i { display: block; height: 100%; background: var(--red); border-radius: 3px; opacity: 0.75; }
       .empty-note { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 10px 0 4px; }
+      /* ---------- total per bulan ---------- */
+      .monthly-card { padding: 6px; }
+      .month-row {
+        display: block; width: 100%; text-align: left; background: none; border: none;
+        color: var(--ink); padding: 12px 10px; border-radius: 13px; min-height: 3.6rem;
+      }
+      .month-row + .month-row { border-top: 1px solid var(--line); border-radius: 0; }
+      .month-row.active { background: var(--green-soft); border-radius: 13px; }
+      .month-row:active { background: var(--surface-2); }
+      .month-row.active:active { background: var(--green-soft); }
+      .mr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      .mr-name { font-weight: 800; font-size: 0.95rem; min-width: 0; overflow-wrap: anywhere; }
+      .mr-count { font-weight: 600; font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+      .mr-net { font-weight: 800; font-size: 0.98rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .mr-net.pos { color: var(--green); }
+      .mr-net.neg { color: var(--red); }
+      .mr-chev { color: var(--muted); font-weight: 800; margin-left: 2px; }
+      .mr-io { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .mr-io .dot { display: inline-block; vertical-align: 1px; margin-right: 5px; }
+      .mr-io b { color: var(--ink); font-weight: 800; overflow-wrap: anywhere; }
+      .mr-active-tag { font-size: 0.72rem; font-weight: 800; color: var(--green); }
 
       /* ---------- filters & list ---------- */
       .chips { display: flex; gap: 8px; margin: 4px 0 6px; }
@@ -406,7 +432,31 @@
         <div class="label">Saldo saat ini</div>
         <div class="saldo" id="saldoVal">Rp 0</div>
         <div class="saldo-sub" id="saldoSub">dari semua catatan</div>
-        <div class="io-row">
+        <div class="io-head">Total Keseluruhan <span>semua bulan</span></div>
+        <div class="io-row overall">
+          <div class="io-box">
+            <div class="io-label"><span class="dot in"></span>Total Masuk</div>
+            <div class="io-sub">semua bulan</div>
+            <div class="io-val" id="allInVal">Rp 0</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label"><span class="dot out"></span>Total Keluar</div>
+            <div class="io-sub">semua bulan</div>
+            <div class="io-val" id="allOutVal">Rp 0</div>
+          </div>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="month-nav">
+          <button class="mnav-btn" id="monthPrev" type="button" aria-label="Bulan sebelumnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
+          </button>
+          <span class="mname" id="monthName">—</span>
+          <button class="mnav-btn" id="monthNext" type="button" aria-label="Bulan berikutnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
+          </button>
+        </div>
+        <div class="io-head"><span id="monthTotalTitle" style="font-size:0.8rem;font-weight:800;color:#e6f2ea;text-align:left">Total bulan ini</span><span>bulan yang ditampilkan</span></div>
+        <div class="io-row monthly">
           <div class="io-box">
             <div class="io-label"><span class="dot in"></span>Total Masuk</div>
             <div class="io-sub" id="inSub">bulan yang ditampilkan</div>
@@ -417,15 +467,6 @@
             <div class="io-sub" id="outSub">bulan yang ditampilkan</div>
             <div class="io-val" id="outVal">Rp 0</div>
           </div>
-        </div>
-        <div class="month-nav">
-          <button class="mnav-btn" id="monthPrev" type="button" aria-label="Bulan sebelumnya">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
-          </button>
-          <span class="mname" id="monthName">—</span>
-          <button class="mnav-btn" id="monthNext" type="button" aria-label="Bulan berikutnya">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
-          </button>
         </div>
       </section>
 
@@ -444,7 +485,10 @@
       <h2 class="sec">Pengeluaran per Kategori</h2>
       <div class="card" id="catCard"></div>
 
-      <h2 class="sec">Riwayat Catatan</h2>
+      <h2 class="sec">Total per Bulan</h2>
+      <div class="card monthly-card" id="monthlyCard"></div>
+
+      <h2 class="sec" id="historySec">Riwayat Catatan</h2>
       <div class="chips" role="group" aria-label="Filter catatan">
         <button class="chip on" type="button" data-filter="all">Semua</button>
         <button class="chip" type="button" data-filter="in">Masuk</button>
@@ -702,13 +746,80 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var saldo = totalIn - totalOut;
         $("saldoVal").textContent = (saldo < 0 ? "− " : "") + fmtRp(saldo);
         $("saldoSub").textContent = txs.length ? "dari " + txs.length + " catatan tersimpan (semua bulan)" : "belum ada catatan";
+        $("allInVal").textContent = fmtRp(totalIn);
+        $("allOutVal").textContent = fmtRp(totalOut);
         $("inVal").textContent = fmtRp(mIn);
         $("outVal").textContent = fmtRp(mOut);
         $("inSub").textContent = monthFmt.format(viewMonth);
         $("outSub").textContent = monthFmt.format(viewMonth);
         $("monthName").textContent = monthFmt.format(viewMonth);
+        $("monthTotalTitle").textContent = "Total " + monthFmt.format(viewMonth);
         renderCats(mOut);
+        renderMonthly();
         renderList();
+      }
+
+      /* Ringkasan tiap bulan yang ada catatannya: total masuk, total
+         keluar, dan selisihnya. Mengetuk satu bulan melompat ke bulan
+         itu di riwayat (filter dikembalikan ke Semua supaya seluruh
+         catatan bulan itu terlihat). */
+      function renderMonthly() {
+        var card = $("monthlyCard");
+        if (!card) return;
+        var byMonth = {};
+        txs.forEach(function (t) {
+          if (!t.date || !/^\d{4}-\d{2}/.test(t.date)) return;
+          var key = t.date.slice(0, 7);
+          if (!byMonth[key]) {
+            byMonth[key] = {
+              key: key,
+              date: new Date(parseInt(key.slice(0, 4), 10), parseInt(key.slice(5, 7), 10) - 1, 1),
+              count: 0, inSum: 0, outSum: 0
+            };
+          }
+          byMonth[key].count++;
+          if (t.type === "in") byMonth[key].inSum += t.amount;
+          else byMonth[key].outSum += t.amount;
+        });
+        var months = Object.keys(byMonth).sort().reverse().map(function (k) { return byMonth[k]; });
+        if (!months.length) {
+          card.innerHTML = '<div class="empty-note">Belum ada catatan. Total tiap bulan akan muncul di sini.</div>';
+          return;
+        }
+        var viewKey = viewMonth.getFullYear() + "-" + pad(viewMonth.getMonth() + 1);
+        card.innerHTML = months.map(function (m) {
+          var net = m.inSum - m.outSum;
+          var active = m.key === viewKey;
+          return '<button class="month-row' + (active ? " active" : "") + '" type="button" data-month="' + m.key + '"' +
+            ' aria-label="Lihat riwayat ' + esc(monthFmt.format(m.date)) + '">' +
+            '<span class="mr-top"><span class="mr-name">' + esc(monthFmt.format(m.date)) +
+            ' <span class="mr-count">· ' + m.count + ' catatan</span>' +
+            (active ? ' <span class="mr-active-tag">· ditampilkan</span>' : "") + '</span>' +
+            '<span class="mr-net ' + (net > 0 ? "pos" : net < 0 ? "neg" : "") + '">' +
+            (net > 0 ? "+ " : net < 0 ? "− " : "") + fmtRp(net) +
+            '<span class="mr-chev" aria-hidden="true"> ›</span></span></span>' +
+            '<span class="mr-io">' +
+            '<span><span class="dot in"></span>Masuk <b>' + fmtRp(m.inSum) + '</b></span>' +
+            '<span><span class="dot out"></span>Keluar <b>' + fmtRp(m.outSum) + '</b></span>' +
+            '<span>Selisih <b>' + (net > 0 ? "+ " : net < 0 ? "− " : "") + fmtRp(net) + '</b></span>' +
+            '</span></button>';
+        }).join("");
+        card.querySelectorAll(".month-row").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var parts = btn.getAttribute("data-month").split("-");
+            viewMonth = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
+            filter = "all";
+            document.querySelectorAll(".chip").forEach(function (c) {
+              c.classList.toggle("on", c.getAttribute("data-filter") === "all");
+            });
+            render();
+            var target = $("historySec");
+            if (target && target.scrollIntoView) {
+              var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+            }
+          });
+        });
       }
 
       function renderCats(mOut) {
@@ -767,8 +878,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             var totalOther = otherMonths.reduce(function (a, m) { return a + m.count; }, 0);
             title = "Tidak ada catatan di " + monthLabel;
             sub = (totalOther === 1 && otherMonths.length === 1)
-              ? "Ada 1 catatan di <b>" + monthFmt.format(otherMonths[0].date) + "</b> — saldo di atas menghitung semua bulan."
-              : "Ada " + totalOther + " catatan di bulan lain — saldo di atas menghitung semua bulan.";
+              ? "Ada 1 catatan di <b>" + monthFmt.format(otherMonths[0].date) + "</b> — saldo &amp; total keseluruhan di atas menghitung semua bulan."
+              : "Ada " + totalOther + " catatan di bulan lain — saldo & total keseluruhan di atas menghitung semua bulan.";
             jumps = '<div class="jump-row">' + otherMonths.slice(0, 4).map(function (m) {
               return '<button class="jump-btn" type="button" data-jump="' + m.date.getFullYear() + "-" + pad(m.date.getMonth() + 1) + '">Lihat ' +
                 monthFmt.format(m.date) + (m.count > 1 ? " (" + m.count + ")" : "") + "</button>";
