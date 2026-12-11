@@ -35,6 +35,40 @@
         }
       } catch (e) {}
     </script>
+    <script>
+      /* Mode pemeliharaan: saat aplikasi dibuka lewat http/https,
+         berkas /maintenance.json di hosting yang sama dicek tanpa
+         cache (batas waktu 3 detik). Format berkas:
+         {"active": true/false, "message": "pesan opsional"}.
+         Bila active true, layar "Sedang Pemeliharaan" mengunci
+         aplikasi sampai pembaruan selesai dan berkas dimatikan.
+         Cek yang gagal (berkas tidak ada, jaringan putus, isi bukan
+         JSON) tidak pernah mengunci aplikasi — aplikasi berjalan
+         normal seperti biasa. Hasil cek disimpan sebagai janji
+         (promise) di window.__pkMaintenance dan dipakai skrip
+         utama di bawah; pengecekan dimulai sedini mungkin di sini
+         supaya jawabannya tiba sebelum layar pertama diputuskan. */
+      window.__pkMaintenance = (function () {
+        try {
+          if (!/^https?:$/.test(location.protocol) || !window.fetch) return Promise.resolve(null);
+          var ctrl = ("AbortController" in window) ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+          function done() { if (timer) { clearTimeout(timer); timer = null; } }
+          return fetch("/maintenance.json?t=" + Date.now(), {
+            cache: "no-store",
+            credentials: "same-origin",
+            signal: ctrl ? ctrl.signal : undefined
+          }).then(function (res) {
+            if (!res.ok) return null;
+            return res.json();
+          }).then(function (data) {
+            done();
+            if (!data || data.active !== true) return null;
+            return { message: typeof data.message === "string" ? data.message.trim() : "" };
+          }).catch(function () { done(); return null; });
+        } catch (e) { return Promise.resolve(null); }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -855,6 +889,67 @@
       }
       .wn-check svg { width: 13px; height: 13px; display: block; }
 
+      /* Layar pemeliharaan: tampil penuh menutupi seluruh aplikasi
+         (di atas lembar, navigasi bawah, dan toast) selama
+         /maintenance.json berisi active: true. Logo memakai panggung
+         3D yang sama dengan layar pembuka — melayang, berkilau, dan
+         berpercik — ditambah lencana kunci pas yang berayun lembut
+         dan titik-titik berdenyut, murni CSS tanpa unduhan tambahan.
+         Animasi baru mulai saat layar ditampilkan (sebelumnya
+         tersembunyi), dan dimatikan pada prefers-reduced-motion. */
+      .maintenance-screen {
+        position: fixed; inset: 0; z-index: 200; overflow-y: auto;
+        display: flex; align-items: center; justify-content: center;
+        padding: 24px 16px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background-color: var(--bg); background-image: var(--bg-grad);
+        text-align: center;
+      }
+      .maintenance-screen:not([hidden]) .maintenance-card { animation: wn-in 0.3s ease-out; }
+      .maintenance-card { width: 100%; max-width: 420px; margin: auto; }
+      .maintenance-stage { width: min(42vw, 156px); margin: 0 auto 14px; }
+      .maintenance-wrench {
+        position: absolute; right: -3%; bottom: 1%; z-index: 2;
+        width: 46px; height: 46px; border-radius: 50%;
+        background: linear-gradient(145deg, #f6cd6b, #e8a93b); color: #5c3d05;
+        display: flex; align-items: center; justify-content: center;
+        border: 3px solid var(--bg); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+        transform-origin: 50% 18%;
+        animation: wrenchSwing 2.4s ease-in-out infinite;
+      }
+      .maintenance-wrench svg { width: 23px; height: 23px; display: block; }
+      @keyframes wrenchSwing {
+        0%, 100% { transform: rotate(-15deg); }
+        50% { transform: rotate(15deg); }
+      }
+      .maintenance-name {
+        font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em;
+        color: var(--muted); margin: 0 0 4px;
+      }
+      .maintenance-title {
+        font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em;
+        line-height: 1.25; margin: 0 0 10px;
+      }
+      .maintenance-text { color: var(--muted); font-size: 0.96rem; line-height: 1.6; margin: 0; }
+      .maintenance-msg {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow); padding: 14px 16px; margin: 18px 0 0;
+        font-size: 0.94rem; line-height: 1.6; overflow-wrap: anywhere;
+      }
+      .maintenance-dots { display: flex; gap: 8px; justify-content: center; margin-top: 22px; }
+      .maintenance-dots i {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--green); opacity: 0.25;
+        animation: maintenanceDot 1.4s ease-in-out infinite;
+      }
+      .maintenance-dots i:nth-child(2) { animation-delay: 0.18s; }
+      .maintenance-dots i:nth-child(3) { animation-delay: 0.36s; }
+      @keyframes maintenanceDot {
+        0%, 100% { opacity: 0.25; transform: translateY(0); }
+        40% { opacity: 1; transform: translateY(-4px); }
+      }
+      .maintenance-card .btn-save { width: 100%; margin-top: 22px; }
+      .maintenance-card .app-version { margin-top: 18px; }
+
       /* ---------- sembunyikan saldo, pengingat tagihan, target, utang/piutang ---------- */
       .summary-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
       .eye-btn {
@@ -1161,9 +1256,12 @@
         #whatsNewOverlay.open .sheet { animation: none; }
         .page.page-in, .page.page-in.from-right, .page.page-in.from-left, .overlay.open .sheet { animation: none; }
         .summary::before, .summary::after { animation: none; }
-        .app-splash, .app-splash * { animation: none !important; }
+        .app-splash, .app-splash *,
+        .maintenance-screen, .maintenance-screen * { animation: none !important; }
         .app-splash .splash-name span { opacity: 1; }
-        .app-splash .spark, .app-splash .logo3d-shine { display: none; }
+        .app-splash .spark, .app-splash .logo3d-shine,
+        .maintenance-screen .spark, .maintenance-screen .logo3d-shine { display: none; }
+        .maintenance-dots i { opacity: 0.7; }
       }
     </style>
   </head>
@@ -1224,6 +1322,75 @@
       <div class="splash-name" aria-label="Kaspeng"><span style="--i:0" aria-hidden="true">K</span><span style="--i:1" aria-hidden="true">a</span><span style="--i:2" aria-hidden="true">s</span><span style="--i:3" aria-hidden="true">p</span><span style="--i:4" aria-hidden="true">e</span><span style="--i:5" aria-hidden="true">n</span><span style="--i:6" aria-hidden="true">g</span></div>
       <p class="splash-tagline">Pantau Uangmu, Capai Tujuanmu</p>
       <div class="splash-bar" aria-hidden="true"><i></i></div>
+    </div>
+
+    <!-- Layar pemeliharaan: tampil penuh dan mengunci aplikasi bila
+         /maintenance.json di hosting yang sama berisi active: true.
+         Tidak ada jalan masuk ke Beranda atau halaman masuk selama
+         layar ini tampil; tombol Coba Lagi hanya memuat ulang
+         halaman, jadi aplikasi terbuka lagi begitu pemeliharaan
+         dimatikan di berkas tersebut. -->
+    <div class="maintenance-screen" id="maintenanceScreen" hidden role="alertdialog" aria-labelledby="maintenanceTitle" aria-describedby="maintenanceText">
+      <div class="maintenance-card">
+        <div class="splash-stage maintenance-stage" aria-hidden="true">
+          <div class="splash-glow"></div>
+          <div class="splash-ring"></div>
+          <div class="logo3d">
+            <div class="logo3d-tilt">
+              <div class="logo3d-edge"></div>
+              <div class="logo3d-edge mid"></div>
+              <div class="logo3d-face">
+                <svg viewBox="0 0 120 120" fill="none" focusable="false">
+                  <defs>
+                    <radialGradient id="maintCoin" cx="35%" cy="30%" r="80%">
+                      <stop offset="0%" stop-color="#ffeeb8"/>
+                      <stop offset="55%" stop-color="#f2c14e"/>
+                      <stop offset="100%" stop-color="#d99a26"/>
+                    </radialGradient>
+                    <linearGradient id="maintWallet" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#35c98a"/>
+                      <stop offset="55%" stop-color="#12915c"/>
+                      <stop offset="100%" stop-color="#0a5c3a"/>
+                    </linearGradient>
+                    <linearGradient id="maintStrap" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#1fae72"/>
+                      <stop offset="100%" stop-color="#35c98a"/>
+                    </linearGradient>
+                  </defs>
+                  <g class="part-coin">
+                    <circle cx="60" cy="39" r="24" fill="url(#maintCoin)" stroke="#04241a" stroke-width="3"/>
+                    <circle cx="60" cy="39" r="18.5" fill="none" stroke="rgba(11,61,42,0.5)" stroke-width="2.5"/>
+                    <text x="60" y="47" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="19" font-weight="800" fill="#0b3d2a">Rp</text>
+                    <ellipse class="coin-glint" cx="47" cy="27" rx="8" ry="4.5" fill="#ffffff" transform="rotate(-28 47 27)"/>
+                  </g>
+                  <g class="part-wallet">
+                    <rect x="23" y="48" width="74" height="52" rx="12" fill="#0a5c3a" stroke="#04241a" stroke-width="3"/>
+                    <rect x="18" y="57" width="80" height="47" rx="12" fill="url(#maintWallet)" stroke="#04241a" stroke-width="3"/>
+                    <path d="M25 63.5h66" stroke="rgba(255,255,255,0.4)" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="25" y="64" width="66" height="33" rx="9" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-dasharray="4 5"/>
+                    <rect x="79" y="71" width="27" height="19" rx="7" fill="url(#maintStrap)" stroke="#04241a" stroke-width="3"/>
+                    <circle cx="89" cy="80.5" r="4.5" fill="#f2c14e" stroke="#04241a" stroke-width="2.5"/>
+                  </g>
+                </svg>
+                <span class="logo3d-shine"></span>
+              </div>
+            </div>
+          </div>
+          <span class="spark spark-a"></span>
+          <span class="spark spark-b"></span>
+          <span class="spark spark-c"></span>
+          <span class="spark spark-d"></span>
+          <div class="splash-shadow"></div>
+          <span class="maintenance-wrench"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+        </div>
+        <p class="maintenance-name">Kaspeng</p>
+        <h1 class="maintenance-title" id="maintenanceTitle">Sedang Pemeliharaan</h1>
+        <p class="maintenance-text" id="maintenanceText">Kaspeng sedang diperbarui. Silakan coba lagi beberapa menit lagi.</p>
+        <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
+        <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
+        <p class="app-version">Versi 1.1</p>
+      </div>
     </div>
 
     <!-- Halaman pendaftaran / masuk: layar pertama bila belum masuk.
@@ -1327,7 +1494,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">Versi 15</p>
+        <p class="app-version">Versi 1.1</p>
       </div>
     </div>
 
@@ -1512,7 +1679,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 15</p>
+        <p class="app-version">Versi 1.1</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1703,8 +1870,8 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Apa Yang Baru</h3>
-            <span class="wn-badge" id="whatsNewBadge">Versi 15</span>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.1</h3>
+            <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
         <p class="sub">Aplikasi ini baru saja diperbarui. Berikut perubahan terbarunya:</p>
@@ -1968,15 +2135,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var LS_OWNER = "pencatatan-keuangan-install-owner-v1";
 
       /* ---------------- versi aplikasi ----------------
-         Penomoran sederhana: v9, v10, v11, dan seterusnya.
-         Setiap rilis baru: naikkan APP_VERSION dan tambahkan daftar
-         perubahan singkatnya di WHATS_NEW. Tulisan "Versi N" di bawah
-         Profil dan di layar masuk mengikuti APP_VERSION otomatis, dan
-         pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
-         saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
-         pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v32";
+         Penomoran gaya Play Store: 1.0, 1.1, 1.2, dan seterusnya
+         (Versi 32 menjadi 1.0). Setiap rilis baru: naikkan nomor
+         minor APP_VERSION (1.1, 1.2, ...) dan tambahkan daftar
+         perubahan singkatnya di WHATS_NEW dengan kunci yang sama.
+         Tulisan "Versi 1.0" di bawah Profil dan di layar masuk
+         mengikuti APP_VERSION otomatis, dan pengguna lama melihat
+         pemberitahuan "Pembaruan Versi 1.0" sekali saat membuka
+         aplikasi versi baru — termasuk pengguna Versi 31/32, karena
+         penanda versi yang sudah dilihat mereka ("v31"/"v32")
+         berbeda dari "1.0". Poin perubahan ditulis pendek dan
+         simpel: satu baris, langsung ke intinya. Kunci lama
+         ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
+      var APP_VERSION = "1.1";
       var WHATS_NEW = {
+        "1.1": [
+          "Mode Pemeliharaan — aplikasi kini bisa ditutup sementara saat ada pembaruan."
+        ],
+        "1.0": [
+          "Nomor Versi — kini gaya Play Store, mulai dari Versi 1.0.",
+          "Scan Resi — mesin pembaca diperbaiki, tidak macet lagi saat menyiapkan."
+        ],
         "v32": [
           "Scan Resi — mesin pembaca diperbaiki, tidak macet lagi saat menyiapkan."
         ],
@@ -2251,7 +2430,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Tulis dulu masukanmu, ya.": "Write your feedback first.",
         "Terima kasih, masukanmu sudah terkirim.": "Thank you, your feedback has been sent.",
         "Masukan belum terkirim. Periksa koneksimu, lalu coba lagi.": "Your feedback wasn't sent. Check your connection and try again.",
+        "Sedang Pemeliharaan": "Under Maintenance",
+        "Kaspeng sedang diperbarui. Silakan coba lagi beberapa menit lagi.": "Kaspeng is being updated. Please try again in a few minutes.",
+        "Coba Lagi": "Try Again",
+        "Mode Pemeliharaan": "Maintenance Mode",
+        "— aplikasi kini bisa ditutup sementara saat ada pembaruan.": "— the app can now be closed temporarily while an update is in progress.",
         "Apa Yang Baru": "What's New",
+        "— kini gaya Play Store, mulai dari Versi 1.0.": "— now in Play Store style, starting at Version 1.0.",
+        "— mesin pembaca diperbaiki, tidak macet lagi saat menyiapkan.": "— the reader engine is fixed and no longer gets stuck while preparing.",
         "Nomor Versi": "Version Number",
         "Aplikasi ini baru saja diperbarui. Berikut perubahan terbarunya:": "This app was just updated. Here's what changed:",
         "— menu baru di Profil untuk menyampaikan masalah, ide, atau pertanyaan.": "— a new menu in Profile to share problems, ideas, or questions.",
@@ -2468,7 +2654,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         [/^Lunas (Rp [\d.,•]+)\. Saldo bertambah\.$/, "Settled $1. Your balance went up."],
         [/^Lunas (Rp [\d.,•]+)\. Saldo berkurang\.$/, "Settled $1. Your balance went down."],
         [/^Jumlah melebihi sisa (Rp [\d.,•]+)\. Ketik maksimal sisa, atau ketuk Lunas\.$/, "That is more than the remaining $1. Type at most the remaining amount, or tap Settle."],
-        [/^Versi (\d+)$/, "Version $1"],
+        [/^Versi ([\d.]+)$/, "Version $1"],
+        [/^Pembaruan Versi ([\d.]+)$/, "Version $1 Update"],
         [/^Lihat Riwayat (.+)$/, "View History For $1"],
         [/^Diagram Lingkaran Pemasukan Dan Pengeluaran Per Kategori (.+)$/, "Income And Expenses By Category Pie Chart For $1"],
         [/^Hallo (.+), Selamat Datang Kembali$/, "Hello $1, Welcome Back"],
@@ -2538,7 +2725,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       function translateText(text, el) {
         if (!text) return text;
-        if (el && el.closest && el.closest("script, style, #rawText, #photoTitle, #otpEmailText")) return text;
+        if (el && el.closest && el.closest("script, style, #rawText, #photoTitle, #otpEmailText, #maintenanceMsg")) return text;
         var lead = (text.match(/^\s*/) || [""])[0];
         var trail = (text.match(/\s*$/) || [""])[0];
         var core = text.trim();
@@ -5673,6 +5860,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          tambahan: bila muat halaman saja sudah lewat 3,6 detik, layar
          pembuka langsung berakhir, dan bila sesi belum beres ia tetap
          tampil sebagai penanda memuat sampai keputusan tiba. */
+      var maintenanceActive = false;
       var splashStart = Date.now() - ((window.performance && performance.now) ? performance.now() : 0);
       var splashSettled = false;
       var splashPending = null;
@@ -5714,6 +5902,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       })();
       function showHome() {
+        if (maintenanceActive) return;
         gateDecided = true;
         runAfterSplash(function () {
           var sp = $("appSplash"); if (sp) sp.hidden = true;
@@ -5723,6 +5912,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
       function showGate(which) {
+        if (maintenanceActive) return;
         gateDecided = true;
         runAfterSplash(function () {
           var sp = $("appSplash"); if (sp) sp.hidden = true;
@@ -5731,6 +5921,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           setGateView(which || "register");
           window.scrollTo(0, 0);
         });
+      }
+      /* ---------------- mode pemeliharaan ----------------
+         Hasil cek /maintenance.json (dimulai di <head>) tiba di
+         sini. Bila aktif, layar pemeliharaan ditampilkan penuh dan
+         aplikasi dikunci: layar pembuka diakhiri tanpa menjalankan
+         keputusan layar pertama yang tertunda, Beranda dan halaman
+         masuk disembunyikan, dan showHome/showGate menolak membuka
+         apa pun selama pemeliharaan. Bila tidak aktif atau cek
+         gagal, tidak ada yang berubah. */
+      function showMaintenance(info) {
+        maintenanceActive = true;
+        gateDecided = true;
+        splashSettled = true;
+        splashPending = null;
+        if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
+        var msg = $("maintenanceMsg");
+        if (msg) {
+          msg.textContent = (info && info.message) || "";
+          msg.hidden = !msg.textContent;
+        }
+        var sp = $("appSplash"); if (sp) sp.hidden = true;
+        var gt = $("authGate"); if (gt) gt.hidden = true;
+        var hw = $("homeWrap"); if (hw) hw.hidden = true;
+        var ms = $("maintenanceScreen"); if (ms) ms.hidden = false;
+        document.body.style.overflow = "hidden";
+        window.scrollTo(0, 0);
+      }
+      if (window.__pkMaintenance && window.__pkMaintenance.then) {
+        window.__pkMaintenance.then(function (info) { if (info) showMaintenance(info); });
+      }
+      var btnMaintenanceRetry = $("btnMaintenanceRetry");
+      if (btnMaintenanceRetry) {
+        btnMaintenanceRetry.addEventListener("click", function () { location.reload(); });
       }
       function gateError(msg) {
         var el = $("gateErr");
@@ -6274,7 +6497,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          sebagai sudah dilihat. Pengguna yang baru pertama memakai
          aplikasi tidak diganggu — versinya dicatat diam-diam. */
       document.querySelectorAll(".app-version").forEach(function (el) {
-        el.textContent = "Versi " + APP_VERSION.replace(/^v/, "");
+        el.textContent = "Versi " + APP_VERSION;
       });
       var whatsNewChecked = false;
       function markVersionSeen() {
@@ -6291,7 +6514,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           markVersionSeen();
           return;
         }
-        $("whatsNewBadge").textContent = "Versi " + APP_VERSION.replace(/^v/, "");
+        $("whatsNewTitle").textContent = "Pembaruan Versi " + APP_VERSION;
+        $("whatsNewBadge").textContent = "Apa Yang Baru";
         $("whatsNewList").innerHTML = items.map(function (item) {
           var parts = String(item).split(" — ");
           var head = parts.shift();
