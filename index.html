@@ -2138,6 +2138,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var LS_BILL_STATE = "pencatatan-keuangan-install-bill-state-v1";
       var LS_PENDING = "pencatatan-keuangan-install-pending-v1";
       var LS_OWNER = "pencatatan-keuangan-install-owner-v1";
+      var LS_NATIVE_NOTIF = "pencatatan-keuangan-install-native-notif-v1";
 
       /* ---------------- versi aplikasi ----------------
          Penomoran gaya Play Store: 1.0, 1.1, 1.2, dan seterusnya
@@ -2152,8 +2153,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.3";
+      var APP_VERSION = "1.4";
       var WHATS_NEW = {
+        "1.4": [
+          "Notifikasi Tagihan — kini memakai izin notifikasi Android seperti aplikasi biasa."
+        ],
         "1.3": [
           "Pemeliharaan — pengguna yang sedang di dalam aplikasi kini langsung keluar."
         ],
@@ -2434,6 +2438,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Gagal mematikan. Periksa koneksi, coba lagi.": "Couldn't turn off. Check your connection, try again.",
         "Gagal mematikan di server. Coba lagi nanti.": "Couldn't turn off on the server. Try again later.",
         "— aktivasi diperbaiki.": "— activation fixed.",
+        "— kini memakai izin notifikasi Android seperti aplikasi biasa.": "— now uses Android notification permission like a regular app.",
+        "Gagal mengaktifkan notifikasi. Coba lagi.": "Couldn't turn on notifications. Try again.",
+        "Gagal mematikan notifikasi. Coba lagi.": "Couldn't turn off notifications. Try again.",
         "Notifikasi tagihan aktif.": "Bill notifications are on.",
         "Notifikasi tagihan dimatikan.": "Bill notifications are off.",
         "— pengingat tagihan kini muncul di HP walau aplikasi tertutup.": "— bill reminders now appear on your phone even when the app is closed.",
@@ -2956,6 +2963,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       function persistRecurring() {
         try { localStorage.setItem(ownerKey(LS_RECURRING), JSON.stringify(recurring)); } catch (e) {}
+        /* Data tagihan berubah: jadwal pengingat native dibuat ulang. */
+        syncNativeBills().catch(function () {});
       }
       function catsFor(type) {
         var base = type === "in" ? CATS_IN : CATS_OUT;
@@ -3047,6 +3056,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         currentOwner = "guest";
         markOwner();
         loadOwnerState("guest");
+        /* Keluar akun: pengingat tagihan akun sebelumnya dibatalkan
+           supaya tidak muncul di mode tanpa akun / akun lain. */
+        var plugin = nativeNotifPlugin();
+        if (plugin && typeof nativeSyncChain !== "undefined") {
+          nativeSig = null;
+          nativeOpenedFor = null;
+          var run = nativeSyncChain.then(function () { return cancelNativeBills(plugin); });
+          nativeSyncChain = run.catch(function () {});
+        }
         updateEyeBtn();
         render();
       }
@@ -6276,7 +6294,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           setTheme(appTheme === "dark" ? "light" : "dark");
         });
       });
-      /* ---------------- notifikasi tagihan (Web Push) ----------------
+      /* ---------------- notifikasi tagihan ----------------
+         Di aplikasi native (Capacitor) memakai plugin
+         LocalNotifications — lihat bagian notifikasi native di
+         bawah. Di browser biasa memakai Web Push:
          Menu di Profil, hanya untuk pengguna yang masuk. Tombol
          Aktifkan meminta izin notifikasi, berlangganan Web Push
          memakai kunci publik VAPID di bawah, lalu menyimpan
@@ -6298,7 +6319,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var pushUiFor = null;
       var pushCheckedFor = null;
       function pushSupported() {
-        return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+        return !!nativeNotifPlugin() ||
+          ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window);
       }
       function vapidKeyBytes() {
         var b64 = VAPID_PUBLIC_KEY.replace(/-/g, "+").replace(/_/g, "/");
@@ -6321,7 +6343,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           note = "Tidak didukung di browser ini.";
         } else if (pushNote) {
           note = pushNote;
-        } else if (!pushActive && Notification.permission === "denied") {
+        } else if (!pushActive && (nativeNotifPlugin()
+            ? nativePerm === "denied"
+            : Notification.permission === "denied")) {
           note = "Izin notifikasi ditolak. Aktifkan di pengaturan HP.";
         }
         if (note) {
@@ -6353,6 +6377,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           pushCheckedFor = null;
         }
         renderPush();
+        if (nativeNotifPlugin()) {
+          if (pushBusy) return;
+          var forNative = sbUser.id;
+          nativeCheckPerm(nativeNotifPlugin()).then(function (perm) {
+            if (!sbUser || sbUser.id !== forNative) return;
+            nativePerm = perm;
+            pushActive = nativeNotifEnabled() && perm === "granted";
+            renderPush();
+            if (!pushActive) return;
+            /* Aplikasi baru dibuka: jadwal dibuat ulang dari data
+               terbaru. Sesudah itu cukup bila data berubah. */
+            var force = nativeOpenedFor !== forNative;
+            nativeOpenedFor = forNative;
+            syncNativeBills(force).catch(function () {});
+          }).catch(function () { /* status awal tetap; Aktifkan tetap bisa dicoba */ });
+          return;
+        }
         if (!pushSupported() || pushBusy || pushCheckedFor === sbUser.id) return;
         pushCheckedFor = sbUser.id;
         var forUser = sbUser.id;
@@ -6522,7 +6563,192 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
         return ["Gagal berlangganan notifikasi. Coba lagi.", (err && err.name) || null];
       }
+      /* ---------------- notifikasi native (Capacitor) ----------------
+         Di dalam aplikasi native, menu Notifikasi Tagihan memakai
+         plugin LocalNotifications: Aktifkan meminta izin notifikasi
+         Android seperti aplikasi biasa, status Aktif/Belum Aktif
+         mengikuti izin itu, dan pengingat dijadwalkan lokal di HP
+         jam 07.00 pada tanggal jatuh tempo tiap tagihan (catatan
+         berulang pengeluaran yang aktif), berulang tiap bulan.
+         Jadwal dibuat ulang setiap data tagihan berubah
+         (persistRecurring) dan setiap aplikasi dibuka; Matikan
+         membatalkan semua jadwal pengingat. */
+      var nativePerm = null;
+      var nativeSig = null;
+      var nativeOpenedFor = null;
+      var nativeSyncChain = Promise.resolve();
+      function nativeNotifPlugin() {
+        var cap = window.Capacitor;
+        var p = cap && cap.Plugins && cap.Plugins.LocalNotifications;
+        return p && p.schedule && p.cancel && p.requestPermissions ? p : null;
+      }
+      function nativeNotifEnabled() {
+        try { return localStorage.getItem(ownerKey(LS_NATIVE_NOTIF)) === "1"; }
+        catch (e) { return false; }
+      }
+      function setNativeNotifEnabled(v) {
+        try { localStorage.setItem(ownerKey(LS_NATIVE_NOTIF), v ? "1" : "0"); } catch (e) {}
+      }
+      function nativeNotifId(recId, slot) {
+        var s = String(recId) + "#" + slot, h = 0;
+        for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+        h = Math.abs(h) % 2000000000;
+        return h === 0 ? 1 : h;
+      }
+      function nativeBillNotifs() {
+        var now = new Date();
+        var list = [], used = {};
+        function push(notif) {
+          while (used[notif.id]) notif.id = notif.id >= 2000000000 ? 1 : notif.id + 1;
+          used[notif.id] = true;
+          list.push(notif);
+        }
+        recurring.forEach(function (r) {
+          if (!r.active || r.type !== "out") return;
+          var day = Math.min(31, Math.max(1, parseInt(r.day, 10) || 1));
+          var body = "Halo, tagihan " + (r.note || r.category) + " sebesar " +
+            fmtRp(r.amount) + " jatuh tempo hari ini. Jangan lupa dibayar ya.";
+          if (day <= 28) {
+            /* Berulang tiap bulan pada tanggal jatuh tempo, jam 07.00. */
+            push({
+              id: nativeNotifId(r.id, 0), title: "Kaspeng", body: body,
+              schedule: { on: { day: day, hour: 7, minute: 0 }, allowWhileIdle: true },
+              extra: { kaspengBill: String(r.id) }
+            });
+          } else {
+            /* Tanggal 29-31 di bulan pendek jatuh di hari terakhir
+               bulan itu (sama seperti pengingat di aplikasi), jadi
+               12 jatuh tempo berikutnya dijadwalkan satu-satu dan
+               diperbarui lagi setiap aplikasi dibuka. */
+            for (var i = 0; i < 12; i++) {
+              var d = dueDateFor(r, now.getFullYear(), now.getMonth() + i);
+              d.setHours(7, 0, 0, 0);
+              if (d <= now) continue;
+              push({
+                id: nativeNotifId(r.id, i + 1), title: "Kaspeng", body: body,
+                schedule: { at: d, allowWhileIdle: true },
+                extra: { kaspengBill: String(r.id) }
+              });
+            }
+          }
+        });
+        return list;
+      }
+      function cancelNativeBills(plugin) {
+        if (!plugin.getPending) return Promise.resolve();
+        return plugin.getPending().then(function (res) {
+          var pending = (res && res.notifications) || [];
+          if (!pending.length) return null;
+          return plugin.cancel({
+            notifications: pending.map(function (n) { return { id: n.id }; })
+          });
+        });
+      }
+      function nativeCheckPerm(plugin) {
+        if (!plugin.checkPermissions) return Promise.resolve("granted");
+        return plugin.checkPermissions().then(function (res) {
+          return (res && res.display) || null;
+        });
+      }
+      /* Buat ulang jadwal dari data tagihan terbaru: batalkan jadwal
+         lama, pasang yang baru. Tanpa force, dilewati bila isinya
+         sama persis dengan jadwal yang sudah terpasang. */
+      function syncNativeBills(force) {
+        var plugin = nativeNotifPlugin();
+        if (!plugin || !sbUser || !nativeNotifEnabled() ||
+            typeof nativeSyncChain === "undefined") return Promise.resolve();
+        var forUser = sbUser.id;
+        var run = nativeSyncChain.then(function () {
+          if (!sbUser || sbUser.id !== forUser || !nativeNotifEnabled()) return null;
+          return nativeCheckPerm(plugin).then(function (perm) {
+            nativePerm = perm;
+            if (perm !== "granted") {
+              if (sbUser && sbUser.id === forUser) { pushActive = false; renderPush(); }
+              return null;
+            }
+            var notifs = nativeBillNotifs();
+            var sig = forUser + "|" + JSON.stringify(notifs);
+            if (!force && sig === nativeSig) return null;
+            return cancelNativeBills(plugin).then(function () {
+              if (!notifs.length) { nativeSig = sig; return null; }
+              return plugin.schedule({ notifications: notifs }).then(function () {
+                nativeSig = sig;
+              });
+            });
+          });
+        });
+        nativeSyncChain = run.catch(function () {});
+        return run;
+      }
+      function enableNativePush() {
+        var plugin = nativeNotifPlugin();
+        if (pushBusy || !sbUser || !plugin) return;
+        pushBusy = true;
+        pushNote = null;
+        pushNoteCode = null;
+        renderPush();
+        var forUser = sbUser.id;
+        plugin.requestPermissions().then(function (res) {
+          nativePerm = (res && res.display) || null;
+          if (nativePerm !== "granted") {
+            var e = new Error("izin-" + nativePerm);
+            e.pushPerm = nativePerm || "prompt";
+            throw e;
+          }
+          setNativeNotifEnabled(true);
+          nativeSig = null;
+          nativeOpenedFor = forUser;
+          return syncNativeBills(true);
+        }).then(function () {
+          if (sbUser && sbUser.id === forUser) {
+            pushActive = true;
+            pushCheckedFor = forUser;
+            toast("Notifikasi tagihan aktif.");
+          }
+        }).catch(function (err) {
+          try { console.error("Notifikasi Tagihan gagal diaktifkan:", err); } catch (e) {}
+          if (err && err.pushPerm) {
+            pushNote = pushErrorNote(err)[0];
+          } else {
+            pushNote = "Gagal mengaktifkan notifikasi. Coba lagi.";
+            pushNoteCode = err && err.name ? String(err.name) : null;
+          }
+        }).then(function () {
+          pushBusy = false;
+          renderPush();
+        });
+      }
+      function disableNativePush() {
+        var plugin = nativeNotifPlugin();
+        if (pushBusy || !sbUser || !plugin) return;
+        pushBusy = true;
+        pushNote = null;
+        pushNoteCode = null;
+        renderPush();
+        var forUser = sbUser.id;
+        /* Tandai mati dulu supaya sinkronisasi jadwal yang antre
+           tidak memasang ulang pengingat setelah dibatalkan. */
+        setNativeNotifEnabled(false);
+        nativeSig = null;
+        var run = nativeSyncChain.then(function () { return cancelNativeBills(plugin); });
+        nativeSyncChain = run.catch(function () {});
+        run.then(function () {
+          if (sbUser && sbUser.id === forUser) {
+            pushActive = false;
+            pushCheckedFor = forUser;
+            toast("Notifikasi tagihan dimatikan.");
+          }
+        }).catch(function (err) {
+          try { console.error("Notifikasi Tagihan gagal dimatikan:", err); } catch (e) {}
+          pushNote = "Gagal mematikan notifikasi. Coba lagi.";
+          pushNoteCode = err && err.name ? String(err.name) : null;
+        }).then(function () {
+          pushBusy = false;
+          renderPush();
+        });
+      }
       function enablePush() {
+        if (nativeNotifPlugin()) { enableNativePush(); return; }
         if (pushBusy || !sbUser || !pushSupported()) return;
         pushBusy = true;
         pushNote = null;
@@ -6558,6 +6784,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
       function disablePush() {
+        if (nativeNotifPlugin()) { disableNativePush(); return; }
         if (pushBusy || !sbUser) return;
         pushBusy = true;
         pushNote = null;
