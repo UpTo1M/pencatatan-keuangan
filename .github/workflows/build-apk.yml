@@ -14,8 +14,7 @@ jobs:
         with:
           node-version: '20'
       - name: Setup Capacitor project
-
-          pip install Pillow|
+          run: |
           mkdir -p native/www
           echo '<!doctype html><html><body>Kaspeng</body></html>' > native/www/index.html
           cat > native/capacitor.config.json <<'JSON'
@@ -54,8 +53,7 @@ jobs:
           PY
           sed -i 's/<color name="ic_launcher_background">[^<]*<\/color>/<color name="ic_launcher_background">#0B3D2A<\/color>/' native/android/app/src/main/res/values/ic_launcher_background.xml || true
       - name: Build release APK
-
-          pip install Pillow|
+          run: |
           cd native/android
           ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
