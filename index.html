@@ -822,23 +822,40 @@
       .menu-chev { flex: none; color: var(--muted); }
       .menu-chev svg { width: 18px; height: 18px; display: block; }
       /* Menu Notifikasi Tagihan di Profil: baris menu dengan status
-         (Aktif / Belum Aktif) dan tombol Aktifkan / Matikan. */
-      .push-row { cursor: default; }
+         (Aktif / Belum Aktif) dan tombol Aktifkan / Matikan.
+         Geometri baris ini dikunci supaya menu di bawahnya (Kirim
+         Masukan) tidak ikut bergerak saat status berubah atau proses
+         aktivasi berjalan: judul selalu di baris sendiri, label
+         status dan tombol lebarnya tetap untuk semua tulisannya
+         (Belum Aktif/Aktif, Aktifkan/Memproses…/Matikan), dan area
+         catatan selebar kartu di bawahnya selalu disediakan setinggi
+         dua baris walau sedang kosong, jadi catatan galat yang
+         muncul atau hilang tidak mengubah tinggi baris ini. */
+      .push-row { cursor: default; flex-wrap: wrap; row-gap: 4px; }
       .push-row:active { transform: none; }
       .push-row[hidden] { display: none; }
+      .push-row .menu-info {
+        display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      }
       .push-status {
-        display: inline-block; margin-left: 8px; vertical-align: 1px;
+        display: inline-block; min-width: 5.5rem; text-align: center;
+        white-space: nowrap;
         background: var(--surface-2); color: var(--muted);
         border: 1px solid var(--line); border-radius: 999px;
         padding: 1px 9px; font-size: 0.72rem; font-weight: 800;
       }
       .push-status.on { background: var(--green-soft); color: var(--green); border-color: transparent; }
       .push-btn {
-        flex: none; border: none; border-radius: 11px;
+        flex: none; min-width: 7rem; white-space: nowrap; text-align: center;
+        border: 1px solid transparent; border-radius: 11px;
         background: var(--green-deep); color: #fff;
         font-weight: 800; font-size: 0.88rem; min-height: 2.6rem;
-        padding: 8px 16px; cursor: pointer;
+        padding: 8px 12px; cursor: pointer;
         -webkit-tap-highlight-color: transparent;
+      }
+      .push-note {
+        flex: 1 1 100%; margin-top: 0;
+        min-height: calc(2 * 0.78rem * 1.45);
       }
       html[data-theme="light"] .push-btn { background: var(--green); }
       .push-btn.off { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
@@ -1394,7 +1411,7 @@
         <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
         <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
-        <p class="app-version">Versi 1.3</p>
+        <p class="app-version">Versi 1.6</p>
       </div>
     </div>
 
@@ -1499,7 +1516,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">Versi 1.3</p>
+        <p class="app-version">Versi 1.6</p>
       </div>
     </div>
 
@@ -1664,10 +1681,11 @@
         <div class="menu-row push-row" id="pushRow" hidden>
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10.3 19.5a2 2 0 0 0 3.4 0"/></svg></span>
           <span class="menu-info">
-            <span class="menu-title">Notifikasi Tagihan</span><span class="push-status" id="pushStatus">Belum Aktif</span>
-            <span class="menu-sub" id="pushNote" style="display:none"></span>
+            <span class="menu-title">Notifikasi Tagihan</span>
+            <span class="push-status" id="pushStatus">Belum Aktif</span>
           </span>
           <button class="push-btn" type="button" id="btnPushToggle">Aktifkan</button>
+          <span class="menu-sub push-note" id="pushNote" aria-live="polite"></span>
         </div>
         <button class="menu-row" type="button" id="btnFeedback" aria-haspopup="dialog">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg></span>
@@ -1684,7 +1702,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 1.3</p>
+        <p class="app-version">Versi 1.6</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1875,7 +1893,7 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Pembaruan Versi 1.3</h3>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.6</h3>
             <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
@@ -2153,8 +2171,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.5";
+      var APP_VERSION = "1.6";
       var WHATS_NEW = {
+        "1.6": [
+          "Notifikasi Tagihan — menu di Profil kini diam saat notifikasi diaktifkan."
+        ],
         "1.5": [
           "Scan Resi — kini membaca memakai mesin bawaan HP, cepat dan tidak macet lagi."
         ],
@@ -2443,6 +2464,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "— aktivasi diperbaiki.": "— activation fixed.",
         "— kini memakai izin notifikasi Android seperti aplikasi biasa.": "— now uses Android notification permission like a regular app.",
         "— kini membaca memakai mesin bawaan HP, cepat dan tidak macet lagi.": "— now reads with the phone's built-in engine, fast with no more stalls.",
+        "— menu di Profil kini diam saat notifikasi diaktifkan.": "— the Profile menu now stays still while notifications turn on.",
         "Gagal mengaktifkan notifikasi. Coba lagi.": "Couldn't turn on notifications. Try again.",
         "Gagal mematikan notifikasi. Coba lagi.": "Couldn't turn off notifications. Try again.",
         "Notifikasi tagihan aktif.": "Bill notifications are on.",
@@ -6456,10 +6478,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
              tetap bisa diterjemahkan dan kode mudah dilaporkan. */
           noteEl.innerHTML = esc(note) + (pushNote && pushNoteCode
             ? ' <span style="opacity:.65">(' + esc(pushNoteCode) + ")</span>" : "");
-          noteEl.style.display = "block";
         } else {
+          /* Area catatan tidak disembunyikan: tingginya sudah
+             disediakan tetap di CSS, jadi kosong atau terisi tidak
+             menggeser menu di bawahnya. */
           noteEl.textContent = "";
-          noteEl.style.display = "none";
         }
         btn.textContent = pushBusy ? "Memproses…" : (pushActive ? "Matikan" : "Aktifkan");
         btn.disabled = pushBusy || !pushSupported();
