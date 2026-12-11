@@ -909,8 +909,19 @@
       @media (min-width: 700px) { .sheet { border-radius: 24px; } }
       .overlay.open .sheet { animation: sheetIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
       @keyframes sheetIn { from { opacity: 0.5; transform: translateY(30px); } to { opacity: 1; transform: none; } }
-      .page.page-in { animation: pageIn 0.24s ease both; }
-      @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      /* Transisi antar halaman: halaman tujuan bergeser masuk + memudar
+         lembut mengikuti arah navigasi (ke menu sebelah kanan = masuk
+         dari kanan, sebaliknya dari kiri; kelas arah dipasang showPage).
+         Hanya transform/opacity, jadi ringan, tanpa kedip dan tanpa
+         menggeser tata letak; navigasi bawah dan tombol tambah melayang
+         berada di luar .page sehingga tetap stabil selama transisi.
+         Dimatikan pada kurangi-animasi (blok reduced-motion di bawah). */
+      .page.page-in { animation: pageIn 0.34s cubic-bezier(0.22, 0.9, 0.28, 1) both; }
+      .page.page-in.from-right { animation-name: pageInRight; }
+      .page.page-in.from-left { animation-name: pageInLeft; }
+      @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @keyframes pageInRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+      @keyframes pageInLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
       .toast { bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
 
       /* Sapaan Beranda menyusut halus saat halaman digulir (kelas
@@ -930,11 +941,59 @@
 
       /* Satu kartu Total Saldo: angka terbesar di Beranda, ikon mata,
          ringkasan bulan yang ditampilkan dalam satu baris. */
-      .summary { border-radius: 24px; padding: 20px 20px 16px; position: relative; overflow: hidden; }
+      .summary {
+        border-radius: 24px; padding: 20px 20px 16px; position: relative; overflow: hidden;
+        isolation: isolate;
+        /* Dasar kartu sedikit lebih dalam supaya pita aurora di atasnya
+           tetap kontras dengan teks putih di kedua tema. */
+        background: linear-gradient(160deg, #0c4a31 0%, var(--green-deep) 55%, #06231a 100%);
+        box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+      /* Aurora kartu Total Saldo: dua pita cahaya zamrud/toska dengan
+         sentuhan biru lembut mengalir dan bergeser sangat perlahan di
+         belakang isi kartu, seperti aurora di langit malam. Murni CSS
+         (gradasi + blur + transform, tanpa unduhan tambahan) dan hanya
+         menganimasikan transform/opacity supaya ringan di HP. Isi kartu
+         tetap di atasnya (z-index di bawah) dan tidak berubah tata
+         letaknya. Bila pengguna memilih kurangi animasi, pita berhenti
+         dan latar statisnya tetap tampil bagus (blok reduced-motion). */
+      .summary::before, .summary::after {
+        content: ""; position: absolute; z-index: 0; pointer-events: none;
+        border-radius: 50%; will-change: transform, opacity;
+      }
+      .summary::before {
+        width: 150%; height: 82%; left: -25%; top: -44%;
+        background:
+          repeating-linear-gradient(93deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 15px),
+          radial-gradient(ellipse 55% 90% at 27% 52%, rgba(94, 234, 212, 0.46), transparent 70%),
+          radial-gradient(ellipse 52% 88% at 58% 46%, rgba(62, 207, 142, 0.52), transparent 72%),
+          radial-gradient(ellipse 42% 82% at 85% 56%, rgba(96, 165, 250, 0.32), transparent 72%),
+          linear-gradient(100deg, transparent 4%, rgba(45, 212, 191, 0.30) 34%, rgba(62, 207, 142, 0.38) 58%, rgba(125, 211, 252, 0.22) 82%, transparent 98%);
+        filter: blur(26px);
+        transform: rotate(-11deg);
+        animation: auroraDriftA 22s ease-in-out infinite alternate;
+      }
       .summary::after {
-        content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%;
-        right: -72px; top: -96px; pointer-events: none;
-        background: radial-gradient(circle, rgba(62, 207, 142, 0.38), transparent 70%);
+        width: 145%; height: 76%; left: -22%; bottom: -48%;
+        background:
+          repeating-linear-gradient(87deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 17px),
+          radial-gradient(ellipse 48% 86% at 20% 48%, rgba(96, 165, 250, 0.26), transparent 72%),
+          radial-gradient(ellipse 54% 90% at 52% 54%, rgba(45, 212, 191, 0.40), transparent 72%),
+          radial-gradient(ellipse 46% 84% at 82% 46%, rgba(62, 207, 142, 0.44), transparent 70%),
+          linear-gradient(82deg, transparent 4%, rgba(125, 211, 252, 0.18) 26%, rgba(45, 212, 191, 0.30) 55%, rgba(62, 207, 142, 0.34) 80%, transparent 98%);
+        filter: blur(30px); opacity: 0.85;
+        transform: rotate(9deg);
+        animation: auroraDriftB 31s ease-in-out infinite alternate;
+      }
+      @keyframes auroraDriftA {
+        from { transform: translate3d(-4%, 0, 0) rotate(-12deg) scale(1, 1); opacity: 0.78; }
+        50%  { transform: translate3d(3%, 8%, 0) rotate(-7deg) scale(1.07, 0.92); opacity: 1; }
+        to   { transform: translate3d(8%, -2%, 0) rotate(-4deg) scale(1.11, 1.05); opacity: 0.86; }
+      }
+      @keyframes auroraDriftB {
+        from { transform: translate3d(5%, 0, 0) rotate(10deg) scale(1.05, 1); opacity: 0.72; }
+        50%  { transform: translate3d(-3%, -8%, 0) rotate(5deg) scale(1, 0.94); opacity: 0.92; }
+        to   { transform: translate3d(-8%, 2%, 0) rotate(2deg) scale(1.1, 1.04); opacity: 0.8; }
       }
       .summary > * { position: relative; z-index: 1; }
       .summary .label { font-size: 0.82rem; letter-spacing: 0.06em; }
@@ -1045,7 +1104,8 @@
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; }
         #whatsNewOverlay.open .sheet { animation: none; }
-        .page.page-in, .overlay.open .sheet { animation: none; }
+        .page.page-in, .page.page-in.from-right, .page.page-in.from-left, .overlay.open .sheet { animation: none; }
+        .summary::before, .summary::after { animation: none; }
         .app-splash, .app-splash * { animation: none !important; }
         .app-splash .splash-name span { opacity: 1; }
         .app-splash .spark, .app-splash .logo3d-shine { display: none; }
@@ -1852,8 +1912,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v26";
+      var APP_VERSION = "v27";
       var WHATS_NEW = {
+        "v27": [
+          "Kartu Saldo — latar kini bercahaya aurora yang bergerak perlahan.",
+          "Transisi Halaman — berpindah menu kini bergeser halus."
+        ],
         "v26": [
           "Verifikasi Email — ketuk Buka Kaspeng di email, kode terisi otomatis."
         ],
@@ -1983,6 +2047,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function catEn(name) { return CAT_EN[name] || name; }
       var I18N = {
         "Memuat Aplikasi": "Loading App",
+        "Kartu Saldo — latar kini bercahaya aurora yang bergerak perlahan.": "Balance Card — the background now glows with a slowly drifting aurora.",
+        "Transisi Halaman — berpindah menu kini bergeser halus.": "Page Transitions — switching menus now slides smoothly.",
         "Verifikasi Email — ketuk Buka Kaspeng di email, kode terisi otomatis.": "Email Verification — tap Open Kaspeng in the email and the code fills in automatically.",
         "Tombol Tambah": "Add Button",
         "— tombol + besar di tengah bawah untuk catat pengeluaran, pemasukan, atau scan resi.": "— a big + button at the bottom center to add an expense, income, or scan a receipt.",
@@ -4139,22 +4205,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
       /* ---------------- navigasi bawah antar halaman ---------------- */
       var currentPage = "beranda";
+      var PAGE_ORDER = ["beranda", "riwayat", "statistik", "profil"];
       function showPage(name) {
+        /* Ketuk menu yang sedang aktif: cukup kembali ke atas, tanpa
+           mengulang transisi supaya halaman tidak berkedip. */
+        if (name === currentPage && $("page-" + name) && !$("page-" + name).hidden) {
+          window.scrollTo(0, 0);
+          return;
+        }
+        /* Arah geser mengikuti urutan menu di navigasi bawah. */
+        var dir = PAGE_ORDER.indexOf(name) >= PAGE_ORDER.indexOf(currentPage) ? "from-right" : "from-left";
         currentPage = name;
-        ["beranda", "riwayat", "statistik", "profil"].forEach(function (pg) {
+        PAGE_ORDER.forEach(function (pg) {
           var el = $("page-" + pg);
           if (el) el.hidden = pg !== name;
         });
         document.querySelectorAll(".nav-btn").forEach(function (b) {
           b.classList.toggle("on", b.getAttribute("data-page") === name);
         });
+        window.scrollTo(0, 0);
         var pageEl = $("page-" + name);
         if (pageEl) {
-          pageEl.classList.remove("page-in");
+          pageEl.classList.remove("page-in", "from-right", "from-left");
           void pageEl.offsetWidth;
-          pageEl.classList.add("page-in");
+          pageEl.classList.add("page-in", dir);
         }
-        window.scrollTo(0, 0);
         updateGreetingShrink();
       }
       document.querySelectorAll(".nav-btn").forEach(function (b) {
