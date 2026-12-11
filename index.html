@@ -299,6 +299,8 @@
       .btn-cancel { background: var(--surface-2); color: var(--ink); border: 1.5px solid var(--line); border-radius: 13px; padding: 13px 18px; font-weight: 800; min-height: 3.2rem; }
       .btn-del { width: 100%; margin-top: 10px; background: none; border: none; color: var(--red); font-weight: 800; padding: 12px; min-height: 2.8rem; }
       .btn-del.confirm { background: var(--red); color: #fff; border-radius: 13px; }
+      .btn-lunas { width: 100%; margin-top: 12px; background: var(--green-soft); color: var(--green); border: 1.5px solid var(--green); border-radius: 13px; padding: 13px; font-weight: 800; font-size: 1rem; min-height: 3.2rem; }
+      .btn-lunas:active { transform: scale(0.99); }
       details.raw { margin-top: 12px; }
       details.raw summary { color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; padding: 6px 0; }
       details.raw pre {
@@ -1375,7 +1377,7 @@
     <div class="overlay" id="debtOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="debtTitle">
         <h3 id="debtTitle">Utang / Piutang Baru</h3>
-        <p class="sub">Piutang: orang lain berutang kepadamu. Utang: kamu berutang ke orang lain. Hanya catatan, tidak mengubah saldo.</p>
+        <p class="sub" id="debtFormHint">Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat sebagai pengeluaran kategori Piutang. Saat dibayar kembali, saldo bertambah lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.</p>
         <div class="seg" role="group" aria-label="Jenis Utang Piutang">
           <button type="button" id="dSegPiutang">Piutang</button>
           <button type="button" id="dSegUtang">Utang</button>
@@ -1405,6 +1407,7 @@
             <button class="btn-cancel" type="button" id="btnDebtCancel">Batal</button>
             <button class="btn-save" type="submit" id="btnDebtSave">Simpan</button>
           </div>
+          <p class="sub" id="debtDeleteHint" style="margin:12px 0 0" hidden></p>
           <button class="btn-del" type="button" id="btnDebtDelete" hidden>Hapus Catatan Ini</button>
         </form>
       </div>
@@ -1414,12 +1417,16 @@
     <div class="overlay" id="debtPayOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="debtPayTitle">
         <h3 id="debtPayTitle">Catat Pembayaran</h3>
-        <p class="sub debt-name" id="debtPayName"></p>
+        <p class="sub debt-name" id="debtPayName" style="margin-bottom:4px"></p>
+        <p class="sub" id="debtPayHint" style="margin-bottom:4px"></p>
+        <p class="sub" id="debtPaySisa" style="font-weight:800;color:var(--ink)"></p>
         <form id="debtPayForm">
           <div class="field">
             <label for="dpAmount">Jumlah Pembayaran</label>
             <div class="rp"><span>Rp</span><input id="dpAmount" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
           </div>
+          <p class="sub" style="margin:8px 0 0">Bayar sebagian? Ketik jumlahnya di atas, lalu ketuk Simpan. Mau langsung lunas? Ketuk tombol Lunas, tidak perlu mengetik.</p>
+          <button class="btn-lunas" type="button" id="btnDebtLunas">Lunas</button>
           <div class="sheet-actions">
             <button class="btn-cancel" type="button" id="btnDebtPayCancel">Batal</button>
             <button class="btn-save" type="submit">Simpan</button>
@@ -1480,8 +1487,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v16";
+      var APP_VERSION = "v17";
       var WHATS_NEW = {
+        "v17": [
+          "Utang & Piutang — kini otomatis mengubah saldo dan tercatat di Riwayat.",
+          "Catat Pembayaran — ada tombol Lunas untuk melunasi sekali ketuk."
+        ],
         "v16": [
           "Statistik — Arus Kas, Pengeluaran, dan Diagram Kategori kini terpisah, masing-masing dengan border sendiri.",
           "Grafik — batang pengeluaran selalu merah, batang pemasukan selalu hijau."
@@ -1563,7 +1574,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Hadiah": "Gift", "Makanan & Minum": "Food & Drink", "Transportasi": "Transportation",
         "Belanja": "Shopping", "Tagihan & Utilitas": "Bills & Utilities",
         "Kesehatan": "Health", "Hiburan": "Entertainment", "Pendidikan": "Education",
-        "Lainnya": "Other"
+        "Lainnya": "Other", "Piutang": "Receivable", "Utang": "Debt"
       };
       function catEn(name) { return CAT_EN[name] || name; }
       var I18N = {
@@ -1830,7 +1841,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Jumlah Tabungan": "Savings Amount",
         "Utang / Piutang Baru": "New Debt / Receivable",
         "Ubah Utang / Piutang": "Edit Debt / Receivable",
-        "Piutang: orang lain berutang kepadamu. Utang: kamu berutang ke orang lain. Hanya catatan, tidak mengubah saldo.": "Receivable: someone owes you. Debt: you owe someone. Tracking only; it doesn't change your balance.",
+        "Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat sebagai pengeluaran kategori Piutang. Saat dibayar kembali, saldo bertambah lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.": "Receivable: you lend money, so your balance goes down by that amount and it is recorded in History as a Receivable expense. When it is paid back, your balance goes up again. If part of it is already paid, fill in Already Paid — that payment is recorded too.",
+        "Utang: kamu menerima pinjaman, jadi saldo bertambah sebesar jumlahnya dan tercatat di Riwayat sebagai pemasukan kategori Utang. Saat kamu membayarnya, saldo berkurang lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.": "Debt: you receive a loan, so your balance goes up by that amount and it is recorded in History as Debt income. When you pay it back, your balance goes down again. If part of it is already paid, fill in Already Paid — that payment is recorded too.",
+        "Saldo catatan ini otomatis. Mengubah jumlah atau sudah dibayar akan menyesuaikan saldo lewat catatan penyesuaian di Riwayat.": "This record updates your balance automatically. Changing the amount or already-paid will adjust your balance through an adjustment record in History.",
+        "Catatan lama ini dibuat sebelum saldo otomatis, jadi mengubahnya tidak mengubah saldo. Pembayaran baru tetap tercatat di Riwayat dan mengubah saldo.": "This older record was made before automatic balance updates, so editing it does not change your balance. New payments are still recorded in History and do change your balance.",
+        "Menghapus catatan ini tidak mengubah saldo.": "Deleting this record does not change your balance.",
+        "Ya, Hapus Beserta Riwayatnya": "Yes, Delete With Its History",
+        "Uang yang diterima akan menambah saldo dan tercatat di Riwayat sebagai pemasukan kategori Piutang.": "Money received will increase your balance and be recorded in History as Receivable income.",
+        "Uang yang dibayar akan mengurangi saldo dan tercatat di Riwayat sebagai pengeluaran kategori Utang.": "Money paid will decrease your balance and be recorded in History as a Debt expense.",
+        "Bayar sebagian? Ketik jumlahnya di atas, lalu ketuk Simpan. Mau langsung lunas? Ketuk tombol Lunas, tidak perlu mengetik.": "Paying in part? Type the amount above, then tap Save. Want to settle in full? Tap the Settle button, no typing needed.",
+        "Catatan Otomatis": "Automatic Record",
+        "Utang/piutang diperbarui, saldo disesuaikan.": "Debt/receivable updated, balance adjusted.",
+        "Utang/piutang dan riwayat terkaitnya dihapus. Saldo disesuaikan.": "Debt/receivable and its related history deleted. Balance adjusted.",
+        "Piutang tersimpan dan sudah lunas. Saldo tidak berubah.": "Receivable saved and already settled. Your balance is unchanged.",
+        "Utang tersimpan dan sudah lunas. Saldo tidak berubah.": "Debt saved and already settled. Your balance is unchanged.",
         "Jenis Utang Piutang": "Debt Or Receivable Type",
         "Nama Orang": "Person's Name",
         "cth. Budi": "e.g. Budi",
@@ -1853,6 +1877,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Pembayaran Tagihan": "Bill Payment"
       };
       var I18N_PATTERNS = [
+        [/^Sisa (Rp [\d.,•]+)$/, "Remaining $1"],
+        [/^Lunas · (Rp [\d.,•]+)$/, "Settle In Full · $1"],
+        [/^Menghapus catatan ini juga menghapus (\d+) catatan otomatisnya di Riwayat, dan saldo disesuaikan kembali\.$/, "Deleting this record also deletes its $1 automatic record(s) in History, and your balance is adjusted back."],
+        [/^Piutang tersimpan\. Saldo berkurang (Rp [\d.,•]+)\.$/, "Receivable saved. Your balance went down by $1."],
+        [/^Utang tersimpan\. Saldo bertambah (Rp [\d.,•]+)\.$/, "Debt saved. Your balance went up by $1."],
+        [/^Pembayaran (Rp [\d.,•]+) diterima\. Saldo bertambah\.$/, "Payment of $1 received. Your balance went up."],
+        [/^Bayar utang (Rp [\d.,•]+)\. Saldo berkurang\.$/, "Debt payment of $1. Your balance went down."],
+        [/^Lunas (Rp [\d.,•]+)\. Saldo bertambah\.$/, "Settled $1. Your balance went up."],
+        [/^Lunas (Rp [\d.,•]+)\. Saldo berkurang\.$/, "Settled $1. Your balance went down."],
+        [/^Jumlah melebihi sisa (Rp [\d.,•]+)\. Ketik maksimal sisa, atau ketuk Lunas\.$/, "That is more than the remaining $1. Type at most the remaining amount, or tap Settle."],
         [/^Versi (\d+)$/, "Version $1"],
         [/^Lihat Riwayat (.+)$/, "View History For $1"],
         [/^Diagram Lingkaran Pengeluaran Per Kategori (.+)$/, "Spending By Category Pie Chart For $1"],
@@ -2455,7 +2489,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
               '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
               '<span class="tx-meta" style="display:block">' + esc(t.category) +
-              (t.detail ? " · " + esc(t.detail.split("\n")[0]) : "") + '</span></span>' +
+              (stripDebtMarker(t.detail) ? " · " + esc(stripDebtMarker(t.detail).split("\n")[0]) : "") + '</span></span>' +
               '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
               (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto Resi" data-photo="' + t.id + '" />' : '') +
               '</button>';
@@ -2505,10 +2539,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* ---------------- form ---------------- */
       function fillCategories(sel, type, selected) {
         var cats = catsFor(type);
+        /* Kategori catatan otomatis (Piutang/Utang) tidak ada di daftar
+           pilihan manual, tapi harus tetap tampil apa adanya saat
+           catatan itu dibuka — jangan diam-diam berubah jadi Lainnya. */
+        if (selected && cats.indexOf(selected) === -1) cats = cats.concat([selected]);
         sel.innerHTML = cats.map(function (c) {
           return '<option value="' + esc(c) + '"' + (c === selected ? " selected" : "") + '>' + esc(c) + '</option>';
         }).join("");
-        if (selected && cats.indexOf(selected) === -1) sel.value = cats[cats.length - 1];
       }
       function setFormType(type) {
         formType = type;
@@ -2544,7 +2581,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           fillCategories($("fCategory"), t.type, t.category);
           $("fDate").value = t.date;
           $("fNote").value = t.note || "";
-          $("fDetail").value = t.detail || "";
+          $("fDetail").value = stripDebtMarker(t.detail);
           if (t.receipt) { formReceipt = t.receipt; $("receiptImg").src = t.receipt; $("receiptPreview").hidden = false; }
           del.hidden = false;
         } else if (opts.draft) {
@@ -2590,7 +2627,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var category = $("fCategory").value;
         var data = {
           type: formType, amount: amount, category: category, date: date,
-          note: note || category, detail: $("fDetail").value.trim(), receipt: formReceipt
+          note: note || category,
+          detail: withDebtMarker($("fDetail").value.trim(), editingId ? findTx(editingId) : null),
+          receipt: formReceipt
         };
         var savedTx = null;
         if (editingId) {
@@ -3108,6 +3147,118 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function debtRemaining(d) {
         return Math.max(0, (Number(d.amount) || 0) - (Number(d.paid) || 0));
       }
+
+      /* ---------- utang/piutang otomatis mengubah saldo ----------
+         Logikanya mengikuti aliran uangnya:
+         - Piutang baru (meminjamkan): saldo berkurang, tercatat
+           pengeluaran kategori Piutang, "Piutang Ke [nama]".
+         - Piutang dibayar: saldo bertambah, pemasukan kategori
+           Piutang, "Pembayaran Piutang Dari [nama]".
+         - Utang baru (menerima pinjaman): saldo bertambah, pemasukan
+           kategori Utang, "Utang Dari [nama]".
+         - Bayar utang: saldo berkurang, pengeluaran kategori Utang,
+           "Bayar Utang Ke [nama]".
+         Catatan otomatis itu ditandai penanda kaitan di baris kedua
+         detail-nya ("[utang-piutang:<id>:<peran>]") supaya ikut
+         tersinkron ke awan lewat kolom detail yang sudah ada, tanpa
+         mengubah tabel. Penanda disembunyikan dari tampilan
+         (stripDebtMarker). Peran: "awal" (catatan saat utang/piutang
+         dibuat), "bayar" (pembayaran), "sesuai" (penyesuaian karena
+         jumlah diubah).
+         Catatan lama (dibuat sebelum fitur ini) tidak punya catatan
+         "awal", jadi saldonya tidak diubah mundur; hanya tindakan
+         baru (pembayaran) yang membuat catatan. Menghapus utang/
+         piutang ikut menghapus catatan otomatis terkaitnya supaya
+         saldo kembali konsisten. */
+      function debtMarker(id, role) { return "[utang-piutang:" + id + ":" + role + "]"; }
+      function parseDebtMarker(detail) {
+        var m = String(detail || "").match(/\[utang-piutang:([^:\]]+):([a-z]+)\]/);
+        return m ? { id: m[1], role: m[2] } : null;
+      }
+      function stripDebtMarker(detail) {
+        return String(detail || "").replace(/\n?\[utang-piutang:[^\]]+\]/g, "").trim();
+      }
+      function withDebtMarker(detail, tx) {
+        var mk = tx ? parseDebtMarker(tx.detail) : null;
+        if (!mk) return detail;
+        return (detail ? detail + "\n" : "") + debtMarker(mk.id, mk.role);
+      }
+      function debtLinkedTxs(id) {
+        return txs.filter(function (t) {
+          var mk = parseDebtMarker(t.detail);
+          return mk && mk.id === id;
+        });
+      }
+      function debtHasAutoSaldo(d) {
+        return debtLinkedTxs(d.id).some(function (t) {
+          return parseDebtMarker(t.detail).role === "awal";
+        });
+      }
+      function debtNote(kind, role, name) {
+        if (role === "awal") return kind === "piutang" ? "Piutang Ke " + name : "Utang Dari " + name;
+        if (role === "bayar") return kind === "piutang" ? "Pembayaran Piutang Dari " + name : "Bayar Utang Ke " + name;
+        return kind === "piutang" ? "Penyesuaian Piutang Ke " + name : "Penyesuaian Utang Dari " + name;
+      }
+      /* Efek bersih yang seharusnya ke saldo: piutang mengurangi
+         sebesar sisa yang belum kembali, utang menambah sebesar sisa
+         yang belum dibayar. */
+      function debtDesiredNet(d) {
+        var amount = Number(d.amount) || 0, paid = Number(d.paid) || 0;
+        return d.kind === "piutang" ? paid - amount : amount - paid;
+      }
+      function addDebtTx(d, type, amount, role) {
+        if (!amount) return null;
+        var tx = {
+          id: newUuid(), type: type, amount: amount,
+          category: d.kind === "piutang" ? "Piutang" : "Utang",
+          date: todayIso(), note: debtNote(d.kind, role, d.name),
+          detail: "Catatan Otomatis\n" + debtMarker(d.id, role),
+          receipt: null, createdAt: Date.now()
+        };
+        txs.push(tx);
+        return tx;
+      }
+      function saveDebtTxs(list) {
+        persist();
+        list.forEach(function (tx) {
+          if (!tx) return;
+          if (sbUser) cloudSave(tx); else queueUpsert(tx.id);
+        });
+      }
+      /* Tampilkan bulan ini dengan filter Semua supaya catatan
+         otomatis yang baru dibuat langsung terlihat di Riwayat. */
+      function showDebtTxMonth() {
+        var now = new Date();
+        viewMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        filter = "all";
+        document.querySelectorAll(".chip").forEach(function (c) {
+          c.classList.toggle("on", c.getAttribute("data-filter") === "all");
+        });
+      }
+      function updateDebtFormHint() {
+        var hint = $("debtFormHint");
+        if (!hint) return;
+        if (debtEditingId) {
+          var d = findDebt(debtEditingId);
+          hint.textContent = d && debtHasAutoSaldo(d)
+            ? "Saldo catatan ini otomatis. Mengubah jumlah atau sudah dibayar akan menyesuaikan saldo lewat catatan penyesuaian di Riwayat."
+            : "Catatan lama ini dibuat sebelum saldo otomatis, jadi mengubahnya tidak mengubah saldo. Pembayaran baru tetap tercatat di Riwayat dan mengubah saldo.";
+        } else if (debtKind === "piutang") {
+          hint.textContent = "Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat sebagai pengeluaran kategori Piutang. Saat dibayar kembali, saldo bertambah lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.";
+        } else {
+          hint.textContent = "Utang: kamu menerima pinjaman, jadi saldo bertambah sebesar jumlahnya dan tercatat di Riwayat sebagai pemasukan kategori Utang. Saat kamu membayarnya, saldo berkurang lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.";
+        }
+      }
+      function updateDebtDeleteHint(d) {
+        var hint = $("debtDeleteHint");
+        if (!hint) return;
+        if (!d) { hint.hidden = true; hint.textContent = ""; return; }
+        var linked = debtLinkedTxs(d.id).length;
+        hint.hidden = false;
+        hint.textContent = linked
+          ? "Menghapus catatan ini juga menghapus " + linked + " catatan otomatisnya di Riwayat, dan saldo disesuaikan kembali."
+          : "Menghapus catatan ini tidak mengubah saldo.";
+      }
       function renderDebts() {
         var card = $("debtCard");
         if (!card) return;
@@ -3169,12 +3320,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         card.querySelectorAll("[data-debt-pay]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var d = findDebt(btn.getAttribute("data-debt-pay"));
-            if (!d) return;
-            debtPayingId = d.id;
-            $("debtPayName").textContent = d.name;
-            $("dpAmount").value = amtText(debtRemaining(d));
-            openOverlay("debtPayOverlay");
-            setTimeout(function () { $("dpAmount").focus(); }, 60);
+            if (d) openDebtPay(d);
           });
         });
       }
@@ -3182,6 +3328,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         debtKind = kind === "utang" ? "utang" : "piutang";
         $("dSegPiutang").className = debtKind === "piutang" ? "on-in" : "";
         $("dSegUtang").className = debtKind === "utang" ? "on-out" : "";
+        updateDebtFormHint();
       }
       $("dSegPiutang").addEventListener("click", function () { setDebtKind("piutang"); });
       $("dSegUtang").addEventListener("click", function () { setDebtKind("utang"); });
@@ -3197,6 +3344,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         $("dPaid").value = d ? amtText(d.paid) : "";
         $("dDue").value = d ? (d.dueDate || "") : "";
         $("dNote").value = d ? (d.note || "") : "";
+        updateDebtFormHint();
+        updateDebtDeleteHint(d);
         openOverlay("debtOverlay");
         setTimeout(function () { $("dName").focus(); }, 60);
       }
@@ -3214,49 +3363,152 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           dueDate: $("dDue").value || null, note: $("dNote").value.trim()
         };
         var savedDebt = null;
+        var debtTxs = [];
+        var toastMsg = "";
         if (debtEditingId) {
           var d = findDebt(debtEditingId);
-          if (d) { for (var k in data) d[k] = data[k]; savedDebt = d; }
-          toast("Utang/piutang diperbarui.");
+          if (d) {
+            var oldKind = d.kind, oldName = d.name;
+            var wasAuto = debtHasAutoSaldo(d);
+            for (var k in data) d[k] = data[k];
+            savedDebt = d;
+            if (wasAuto) {
+              /* Nama/jenis berubah: catatan terkait mengikuti, selama
+                 keterangannya masih keterangan otomatis bawaan. */
+              debtLinkedTxs(d.id).forEach(function (t) {
+                var role = parseDebtMarker(t.detail).role;
+                var changed = false;
+                if (t.note === debtNote(oldKind, role, oldName)) {
+                  t.note = debtNote(d.kind, role, d.name); changed = true;
+                }
+                var cat = d.kind === "piutang" ? "Piutang" : "Utang";
+                if (t.category !== cat) { t.category = cat; changed = true; }
+                if (changed) debtTxs.push(t);
+              });
+              /* Jumlah/sudah dibayar berubah: selisih efek saldonya
+                 dicatat sebagai penyesuaian, bukan mengubah catatan
+                 lama diam-diam. */
+              var actualNet = 0;
+              debtLinkedTxs(d.id).forEach(function (t) {
+                actualNet += t.type === "in" ? t.amount : -t.amount;
+              });
+              var delta = debtDesiredNet(d) - actualNet;
+              if (delta !== 0) {
+                debtTxs.push(addDebtTx(d, delta > 0 ? "in" : "out", Math.abs(delta), "sesuai"));
+                toastMsg = "Utang/piutang diperbarui, saldo disesuaikan.";
+              }
+            }
+          }
+          if (!toastMsg) toastMsg = "Utang/piutang diperbarui.";
         } else {
-          data.id = uid(); data.createdAt = Date.now();
+          /* UUID selalu, supaya id tidak pernah bentrok dengan
+             catatan lain (penanda kaitan saldo memakai id ini). */
+          data.id = newUuid();
+          data.createdAt = Date.now();
           debts.push(data);
           savedDebt = data;
-          toast("Utang/piutang tersimpan.");
+          /* Uang keluar saat meminjamkan, uang masuk saat berutang.
+             Sudah dibayar sebagian langsung dicatat sebagai
+             pembayaran, jadi efek bersihnya sebesar sisanya. */
+          debtTxs.push(addDebtTx(data, data.kind === "piutang" ? "out" : "in", data.amount, "awal"));
+          if (data.paid > 0) {
+            debtTxs.push(addDebtTx(data, data.kind === "piutang" ? "in" : "out", data.paid, "bayar"));
+          }
+          var sisa = data.amount - data.paid;
+          if (sisa === 0) {
+            toastMsg = data.kind === "piutang"
+              ? "Piutang tersimpan dan sudah lunas. Saldo tidak berubah."
+              : "Utang tersimpan dan sudah lunas. Saldo tidak berubah.";
+          } else {
+            toastMsg = data.kind === "piutang"
+              ? "Piutang tersimpan. Saldo berkurang " + money(sisa) + "."
+              : "Utang tersimpan. Saldo bertambah " + money(sisa) + ".";
+          }
         }
         persistDebts();
+        if (debtTxs.length) { showDebtTxMonth(); saveDebtTxs(debtTxs); }
         closeOverlay("debtOverlay");
-        renderDebts();
+        render();
         cloudSaveDebt(savedDebt);
+        toast(toastMsg);
       });
       $("btnDebtDelete").addEventListener("click", function () {
         if (!debtEditingId) return;
+        var linked = debtLinkedTxs(debtEditingId);
         if (!debtDeleteArmed) {
           debtDeleteArmed = true;
           this.classList.add("confirm");
-          this.textContent = "Ketuk Sekali Lagi Untuk Menghapus";
+          this.textContent = linked.length
+            ? "Ya, Hapus Beserta Riwayatnya"
+            : "Ketuk Sekali Lagi Untuk Menghapus";
           return;
         }
         var deletedDebtId = debtEditingId;
+        var linkedIds = {};
+        linked.forEach(function (t) { linkedIds[t.id] = true; });
+        txs = txs.filter(function (t) { return !linkedIds[t.id]; });
         debts = debts.filter(function (d) { return d.id !== deletedDebtId; });
         persistDebts();
+        persist();
         closeOverlay("debtOverlay");
-        renderDebts();
+        render();
         cloudDeleteDebt(deletedDebtId);
-        toast("Utang/piutang dihapus.");
+        linked.forEach(function (t) {
+          if (sbUser) cloudDelete(t.id); else queueDelete(t.id);
+        });
+        toast(linked.length
+          ? "Utang/piutang dan riwayat terkaitnya dihapus. Saldo disesuaikan."
+          : "Utang/piutang dihapus.");
       });
+      function openDebtPay(d) {
+        debtPayingId = d.id;
+        $("debtPayName").textContent = d.name;
+        $("debtPayHint").textContent = d.kind === "piutang"
+          ? "Uang yang diterima akan menambah saldo dan tercatat di Riwayat sebagai pemasukan kategori Piutang."
+          : "Uang yang dibayar akan mengurangi saldo dan tercatat di Riwayat sebagai pengeluaran kategori Utang.";
+        $("debtPaySisa").textContent = "Sisa " + money(debtRemaining(d));
+        $("btnDebtLunas").textContent = "Lunas · " + money(debtRemaining(d));
+        $("dpAmount").value = "";
+        openOverlay("debtPayOverlay");
+        setTimeout(function () { $("dpAmount").focus(); }, 60);
+      }
+      function recordDebtPayment(amount) {
+        var d = findDebt(debtPayingId);
+        if (!d) return;
+        var sisa = debtRemaining(d);
+        if (!amount) { toast("Isi jumlahnya dulu, ya."); $("dpAmount").focus(); return; }
+        if (amount > sisa) {
+          toast("Jumlah melebihi sisa " + money(sisa) + ". Ketik maksimal sisa, atau ketuk Lunas.");
+          $("dpAmount").focus();
+          return;
+        }
+        d.paid = (Number(d.paid) || 0) + amount;
+        var tx = addDebtTx(d, d.kind === "piutang" ? "in" : "out", amount, "bayar");
+        persistDebts();
+        showDebtTxMonth();
+        saveDebtTxs([tx]);
+        closeOverlay("debtPayOverlay");
+        render();
+        cloudSaveDebt(d);
+        var lunas = debtRemaining(d) === 0;
+        if (d.kind === "piutang") {
+          toast(lunas
+            ? "Lunas " + money(amount) + ". Saldo bertambah."
+            : "Pembayaran " + money(amount) + " diterima. Saldo bertambah.");
+        } else {
+          toast(lunas
+            ? "Lunas " + money(amount) + ". Saldo berkurang."
+            : "Bayar utang " + money(amount) + ". Saldo berkurang.");
+        }
+      }
       $("btnDebtPayCancel").addEventListener("click", function () { closeOverlay("debtPayOverlay"); });
+      $("btnDebtLunas").addEventListener("click", function () {
+        var d = findDebt(debtPayingId);
+        if (d) recordDebtPayment(debtRemaining(d));
+      });
       $("debtPayForm").addEventListener("submit", function (e) {
         e.preventDefault();
-        var amount = parseAmt($("dpAmount"));
-        if (!amount) { toast("Isi jumlahnya dulu, ya."); $("dpAmount").focus(); return; }
-        var d = findDebt(debtPayingId);
-        if (d) d.paid = Math.min(Number(d.amount) || 0, (Number(d.paid) || 0) + amount);
-        persistDebts();
-        closeOverlay("debtPayOverlay");
-        renderDebts();
-        cloudSaveDebt(d);
-        toast("Pembayaran tercatat.");
+        recordDebtPayment(parseAmt($("dpAmount")));
       });
 
       /* ---------------- navigasi bawah antar halaman ---------------- */
@@ -3340,7 +3592,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         function q(s) { return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; }
         var lines = [appLang === "en" ? "Date,Type,Category,Description,Details,Amount (Rp)" : "Tanggal,Jenis,Kategori,Keterangan,Rincian,Jumlah (Rp)"];
         txs.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (t) {
-          lines.push([t.date, appLang === "en" ? (t.type === "in" ? "Income" : "Expense") : (t.type === "in" ? "Masuk" : "Keluar"), q(appLang === "en" ? catEn(t.category) : t.category), q(t.note), q(t.detail), t.amount].join(","));
+          lines.push([t.date, appLang === "en" ? (t.type === "in" ? "Income" : "Expense") : (t.type === "in" ? "Masuk" : "Keluar"), q(appLang === "en" ? catEn(t.category) : t.category), q(t.note), q(stripDebtMarker(t.detail)), t.amount].join(","));
         });
         var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
         var a = document.createElement("a");
