@@ -2153,8 +2153,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.4";
+      var APP_VERSION = "1.5";
       var WHATS_NEW = {
+        "1.5": [
+          "Scan Resi — kini membaca memakai mesin bawaan HP, cepat dan tidak macet lagi."
+        ],
         "1.4": [
           "Notifikasi Tagihan — kini memakai izin notifikasi Android seperti aplikasi biasa."
         ],
@@ -2439,6 +2442,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Gagal mematikan di server. Coba lagi nanti.": "Couldn't turn off on the server. Try again later.",
         "— aktivasi diperbaiki.": "— activation fixed.",
         "— kini memakai izin notifikasi Android seperti aplikasi biasa.": "— now uses Android notification permission like a regular app.",
+        "— kini membaca memakai mesin bawaan HP, cepat dan tidak macet lagi.": "— now reads with the phone's built-in engine, fast with no more stalls.",
         "Gagal mengaktifkan notifikasi. Coba lagi.": "Couldn't turn on notifications. Try again.",
         "Gagal mematikan notifikasi. Coba lagi.": "Couldn't turn off notifications. Try again.",
         "Notifikasi tagihan aktif.": "Bill notifications are on.",
@@ -4986,24 +4990,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function getOcrAssets() {
         if (!ocrAssetsPromise) {
           ocrAssetsPromise = Promise.resolve().then(function () {
-            var core = b64BlobUrl(ocrSimdSupported() ? OCR_EMBED.coreSimdLstm : OCR_EMBED.coreLstm, "text/javascript");
+            /* Inti WASM ditanam langsung di awal skrip worker, bukan
+               dimuat worker lewat importScripts dari Blob URL: di
+               WebView Android importScripts(Blob) bisa gagal diam-diam
+               dan worker tidak pernah menyala (scan macet di
+               "Menyiapkan Mesin Pembaca"). Worker memeriksa
+               TesseractCore lebih dulu dan melewati pemuatan inti
+               bila sudah ada, jadi cara ini menghilangkan langkah
+               rapuh itu. Data bahasa tetap diambil lewat fetch ke
+               Blob URL yang dialihkan shim di bawah. */
+            var coreText = new TextDecoder("utf-8").decode(
+              b64ToBytes(ocrSimdSupported() ? OCR_EMBED.coreSimdLstm : OCR_EMBED.coreLstm));
             var langInd = b64BlobUrl(OCR_EMBED.langInd, "application/octet-stream");
             var langEng = b64BlobUrl(OCR_EMBED.langEng, "application/octet-stream");
             var shim =
-              "var __ocrCoreMap=" + JSON.stringify({
-                "tesseract-core-simd-lstm.wasm.js": core,
-                "tesseract-core-simd.wasm.js": core,
-                "tesseract-core-lstm.wasm.js": core,
-                "tesseract-core.wasm.js": core
-              }) + ";" +
               "var __ocrLangMap=" + JSON.stringify({ ind: langInd, eng: langEng }) + ";" +
               "var __ocrRealFetch=self.fetch;" +
-              "self.fetch=function(url,opts){var m=String(url).match(/(ind|eng)\\.traineddata\\.gz$/);if(m&&__ocrLangMap[m[1]])return __ocrRealFetch(__ocrLangMap[m[1]],opts);return __ocrRealFetch(url,opts);};" +
-              "var __ocrRealImport=self.importScripts;" +
-              "self.importScripts=function(url){var name=String(url).split('/').pop();if(__ocrCoreMap[name])return __ocrRealImport(__ocrCoreMap[name]);return __ocrRealImport(url);};";
+              "self.fetch=function(url,opts){var m=String(url).match(/(ind|eng)\\.traineddata\\.gz$/);if(m&&__ocrLangMap[m[1]])return __ocrRealFetch(__ocrLangMap[m[1]],opts);return __ocrRealFetch(url,opts);};";
             var workerText = new TextDecoder("utf-8").decode(b64ToBytes(OCR_EMBED.worker));
-            var workerUrl = URL.createObjectURL(new Blob([shim + "\n" + workerText], { type: "text/javascript" }));
-            return { workerUrl: workerUrl, urls: [core, langInd, langEng, workerUrl] };
+            var workerUrl = URL.createObjectURL(new Blob(
+              [coreText + "\n" + shim + "\n" + workerText], { type: "text/javascript" }));
+            /* Aset dibangun sekali dan dipakai ulang untuk worker
+               berikutnya (lihat resetOcrWorker), jadi salinan base64
+               ±16 MB di memori utama bisa dilepas sekarang — beban
+               memori itu ikut membuat worker gagal menyala di HP
+               memori kecil. */
+            OCR_EMBED.coreSimdLstm = OCR_EMBED.coreLstm = null;
+            OCR_EMBED.langInd = OCR_EMBED.langEng = OCR_EMBED.worker = null;
+            return { workerUrl: workerUrl, urls: [langInd, langEng, workerUrl] };
           }).catch(function (e) { ocrAssetsPromise = null; throw e; });
         }
         return ocrAssetsPromise;
@@ -5062,23 +5076,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function resetOcrWorker() {
         var p = ocrWorkerPromise;
         ocrWorkerPromise = null;
-        var a = ocrAssetsPromise;
-        ocrAssetsPromise = null;
         if (p) p.then(function (w) { if (w && w.terminate) w.terminate(); }, function () {});
-        if (a) a.then(function (assets) {
-          (assets.urls || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
-        }, function () {});
+        /* Aset (Blob URL worker + data bahasa) sengaja dipertahankan:
+           worker baru bisa dibuat dari Blob URL yang sama, dan
+           base64 sumbernya sudah dilepas dari memori. */
       }
       /* Warm the engine up in the background once the app is open, so
          it is ready the moment a scan starts. Skipped when the phone's
          data saver is on. */
       function warmUpOcr() {
+        /* Di aplikasi native scan memakai ML Kit bawaan HP; mesin
+           web tidak disentuh sama sekali. */
+        if (isNativeApp()) return;
         var conn = navigator.connection;
         if (conn && conn.saveData) return;
         /* HP memori kecil: jangan panaskan mesin di latar belakang,
            biarkan menyala saat scan saja supaya tidak berebut memori
            dengan pemuatan awal aplikasi. */
-        if (navigator.deviceMemory && navigator.deviceMemory <= 2) return;
+        if (navigator.deviceMemory && navigator.deviceMemory < 4) return;
         getOcrWorker().catch(function () {});
       }
       function recognizeWithTimeout(imageData) {
@@ -5090,14 +5105,86 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           return Promise.race([ocr, timeout]);
         });
       }
-      /* A worker that failed or timed out once (interrupted download,
-         hiccup) is discarded and the scan retried once with a fresh one
-         before the manual-form fallback. */
+      /* A worker that failed once (hiccup) is discarded and the scan
+         retried once with a fresh one before the manual-form
+         fallback. A timeout is NOT retried: a worker that could not
+         start in time will not start on a second identical attempt,
+         and retrying only doubles the wait before the manual form
+         (that was the two-minute stall). */
       function runOcr(imageData) {
         return recognizeWithTimeout(imageData).catch(function (e) {
           if (scanCancelled) throw e;
           resetOcrWorker();
+          if (e && /timeout/.test(e.message || "")) throw e;
           return recognizeWithTimeout(imageData);
+        });
+      }
+
+      /* ---------------- scan native (ML Kit) ----------------
+         Di aplikasi native Capacitor, foto resi dibaca plugin ML Kit
+         Text Recognition (@capacitor-mlkit/text-recognition):
+         mesin bawaan HP, cepat, offline, tanpa worker web — jalur
+         Tesseract di WebView native macet di "Menyiapkan Mesin
+         Pembaca" dan tidak dipakai sama sekali di native. Plugin
+         menerima path berkas lokal, jadi foto ditulis dulu ke cache
+         lewat plugin Filesystem (@capacitor/filesystem), dibaca,
+         lalu berkasnya dihapus. Hasil teksnya masuk parser resi
+         yang sama seperti jalur web. */
+      function isNativeApp() {
+        var cap = window.Capacitor;
+        if (!cap) return false;
+        if (typeof cap.isNativePlatform === "function") {
+          try { return !!cap.isNativePlatform(); } catch (e) { return false; }
+        }
+        var p = cap.Plugins || {};
+        return !!(p.TextRecognition || p.LocalNotifications || p.Filesystem);
+      }
+      function nativeTextPlugin() {
+        var cap = window.Capacitor;
+        var p = cap && cap.Plugins && cap.Plugins.TextRecognition;
+        return p && p.processImage ? p : null;
+      }
+      function runNativeOcr(dataUrl) {
+        var plugin = nativeTextPlugin();
+        if (!plugin) return Promise.reject(new Error("mlkit-tidak-ada"));
+        var cap = window.Capacitor;
+        var fs = cap && cap.Plugins && cap.Plugins.Filesystem;
+        var work;
+        if (fs && fs.writeFile) {
+          var path = "kaspeng-scan-resi.jpg";
+          work = fs.writeFile({
+            path: path,
+            data: String(dataUrl).split(",")[1] || "",
+            directory: "CACHE"
+          }).then(function (res) {
+            var uri = (res && res.uri) || path;
+            return plugin.processImage({ path: uri }).then(function (out) {
+              if (fs.deleteFile) {
+                fs.deleteFile({ path: path, directory: "CACHE" }).then(function () {}, function () {});
+              }
+              return out;
+            }, function (e) {
+              if (fs.deleteFile) {
+                fs.deleteFile({ path: path, directory: "CACHE" }).then(function () {}, function () {});
+              }
+              throw e;
+            });
+          });
+        } else {
+          /* Tanpa Filesystem, coba kirim data URL langsung; plugin
+             yang hanya menerima path berkas akan menolaknya dan
+             scan jatuh ke form manual. */
+          work = plugin.processImage({ path: dataUrl });
+        }
+        var timeout = new Promise(function (resolve, reject) {
+          setTimeout(function () { reject(new Error("mlkit-timeout")); }, 30000);
+        });
+        return Promise.race([work, timeout]).then(function (res) {
+          var text = (res && res.text) || "";
+          if (!text && res && res.blocks) {
+            text = res.blocks.map(function (b) { return b.text || ""; }).join("\n");
+          }
+          return { data: { text: text } };
         });
       }
 
@@ -5111,7 +5198,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           $("scanStatus").textContent = "Menyiapkan Mesin Pembaca…";
           openOverlay("scanOverlay");
           scanUiActive = true;
-          return runOcr(full).then(function (result) { return { text: result.data.text, thumb: thumb }; });
+          var reading;
+          if (isNativeApp()) {
+            /* Native: ML Kit saja. Tanpa pluginnya (APK lama) scan
+               langsung jatuh ke form manual — mesin web tidak
+               disentuh, karena di WebView ia macet. */
+            $("scanBar").style.width = "45%";
+            $("scanStatus").textContent = "Membaca Tulisan Di Resi…";
+            reading = runNativeOcr(full);
+          } else {
+            /* Batas keseluruhan: apa pun yang terjadi di mesin web,
+               lewat 75 detik scan berhenti dan form manual muncul. */
+            var deadline = new Promise(function (resolve, reject) {
+              setTimeout(function () { reject(new Error("ocr-deadline")); }, 75000);
+            });
+            reading = Promise.race([runOcr(full), deadline]);
+          }
+          return reading.then(function (result) { return { text: result.data.text, thumb: thumb }; });
         }).then(function (out) {
           scanUiActive = false;
           if (scanCancelled) return;
