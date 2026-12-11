@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kaspeng.app",
+      "sha256_cert_fingerprints": ["0B:3F:29:E6:E8:ED:6A:7F:19:F1:07:0C:29:CC:E4:15:D9:82:DF:86:CC:0B:65:76:69:B4:1D:F3:CA:0C:AE:DC"]
+    }
+  }
+]
