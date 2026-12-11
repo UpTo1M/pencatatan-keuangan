@@ -128,9 +128,20 @@
       .io-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 8px; font-size: 0.8rem; font-weight: 800; color: #e6f2ea; }
       .io-head span { font-size: 0.72rem; font-weight: 600; color: #a9cbb6; text-align: right; }
       .io-row.overall .io-val { font-size: 1.18rem; }
-      .io-row.monthly .io-box { background: rgba(255, 255, 255, 0.05); }
-      .summary-divider { height: 1px; background: rgba(255, 255, 255, 0.14); margin: 16px 0 2px; }
-      .month-nav { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; }
+      /* Total per bulan: kartu tersendiri di bawah kartu saldo keseluruhan,
+         berlatar permukaan biasa (bukan hijau) supaya keduanya tidak tertukar. */
+      .month-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+        padding: 8px 16px 16px; margin-top: 12px; box-shadow: var(--shadow);
+      }
+      .month-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0; }
+      .month-card .mname { color: var(--ink); }
+      .month-card .mnav-btn { border-color: var(--line); background: var(--surface-2); color: var(--ink); }
+      .month-card .io-head { color: var(--ink); margin-top: 10px; }
+      .month-card .io-box { background: var(--surface-2); border-color: var(--line); }
+      .month-card .io-box .io-label { color: var(--muted); }
+      .month-card .io-box .io-sub { color: var(--muted); }
+      .month-card .io-box .io-val { color: var(--ink); }
       .month-nav .mname { font-weight: 700; font-size: 0.92rem; }
       .mnav-btn {
         width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25);
@@ -497,11 +508,22 @@
         -webkit-tap-highlight-color: transparent;
       }
       .btn-photo svg { width: 16px; height: 16px; flex: none; }
-      .btn-photo input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
-      .btn-photo-remove {
-        border: none; background: none; color: var(--red); font-size: 0.83rem; font-weight: 700;
-        padding: 7px 8px; min-height: 2.25rem;
+      /* Menu pilihan saat Ubah/Tambah foto profil diketuk: galeri atau hapus. */
+      .photo-menu { display: grid; gap: 8px; margin-top: 12px; }
+      .photo-menu-btn {
+        position: relative; display: flex; align-items: center; gap: 10px; width: 100%;
+        text-align: left; background: var(--surface-2); border: 1.5px solid var(--line);
+        color: var(--ink); border-radius: 14px; padding: 13px 14px;
+        font-weight: 700; font-size: 0.95rem; min-height: 3.2rem; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
       }
+      .photo-menu-btn svg { width: 20px; height: 20px; flex: none; color: var(--green); }
+      .photo-menu-btn.danger { color: var(--red); }
+      .photo-menu-btn.danger svg { color: var(--red); }
+      .photo-menu-btn:active { transform: scale(0.99); }
+      /* Input file menutupi tombol galeri (tetap ter-render, bukan display:none,
+         supaya pemilih foto selalu terbuka di WebView HP). */
+      .photo-menu-btn input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
       .theme-btn {
         width: 2.5rem; height: 2.5rem; flex: none; border-radius: 50%;
         border: 1.5px solid var(--line); background: var(--surface); color: var(--amber);
@@ -528,7 +550,6 @@
         gap: 12px; flex-wrap: wrap; padding-top: 14px;
       }
       .setting-label { font-weight: 700; font-size: 0.95rem; }
-      .setting-sub { color: var(--muted); font-size: 0.8rem; margin-top: 1px; }
       .lang-seg {
         display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1 1 210px; max-width: 320px;
         background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px; padding: 5px;
@@ -666,7 +687,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">v6</p>
+        <p class="app-version">v7</p>
       </div>
     </div>
 
@@ -687,20 +708,20 @@
         <div class="label">Saldo</div>
         <div class="saldo" id="saldoVal">Rp 0</div>
         <div class="saldo-sub" id="saldoSub">Belum ada catatan</div>
-        <div class="io-head">Keseluruhan <span>semua bulan</span></div>
+        <div class="io-head">Total keseluruhan <span>semua bulan</span></div>
         <div class="io-row overall">
           <div class="io-box">
             <div class="io-label"><span class="dot in"></span>Pemasukan</div>
-            <div class="io-sub">semua bulan</div>
             <div class="io-val" id="allInVal">Rp 0</div>
           </div>
           <div class="io-box">
             <div class="io-label"><span class="dot out"></span>Pengeluaran</div>
-            <div class="io-sub">semua bulan</div>
             <div class="io-val" id="allOutVal">Rp 0</div>
           </div>
         </div>
-        <div class="summary-divider"></div>
+      </section>
+
+      <section class="month-card" aria-label="Total per bulan">
         <div class="month-nav">
           <button class="mnav-btn" id="monthPrev" type="button" aria-label="Bulan sebelumnya">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
@@ -710,7 +731,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
         </div>
-        <div class="io-head"><span id="monthTotalTitle" style="font-size:0.8rem;font-weight:800;color:#e6f2ea;text-align:left">Total bulan ini</span></div>
+        <div class="io-head" id="monthTotalTitle">Total bulan ini</div>
         <div class="io-row monthly">
           <div class="io-box">
             <div class="io-label"><span class="dot in"></span>Pemasukan</div>
@@ -792,17 +813,14 @@
             </div>
           </div>
           <div class="photo-actions">
-            <label class="btn-photo" id="btnPhoto">
+            <button class="btn-photo" type="button" id="btnPhoto" aria-haspopup="dialog">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
               <span id="photoBtnLabel">Tambah foto profil</span>
-              <input type="file" id="photoInput" accept="image/*" aria-label="Pilih foto profil" />
-            </label>
-            <button class="btn-photo-remove" type="button" id="btnPhotoRemove" hidden>Hapus foto</button>
+            </button>
           </div>
           <div class="setting-row">
             <div>
               <div class="setting-label">Bahasa</div>
-              <div class="setting-sub">Bahasa tampilan aplikasi</div>
             </div>
             <div class="lang-seg" role="group" aria-label="Pilih bahasa">
               <button type="button" id="langIdBtn" aria-pressed="true">Bahasa Indonesia</button>
@@ -812,7 +830,6 @@
           <div class="setting-row">
             <div>
               <div class="setting-label">Tampilan</div>
-              <div class="setting-sub">Mode gelap atau terang</div>
             </div>
             <button class="theme-btn" type="button" data-theme-btn aria-label="Mode terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg></button>
           </div>
@@ -838,7 +855,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">v6</p>
+        <p class="app-version">v7</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi utama">
@@ -937,6 +954,27 @@
         </div>
         <div class="sheet-actions">
           <button class="btn-cancel" type="button" id="btnPhotoClose" style="flex:1">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pilihan foto profil: dari galeri atau hapus foto -->
+    <div class="overlay" id="profilePhotoOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="profilePhotoTitle">
+        <h3 id="profilePhotoTitle">Foto profil</h3>
+        <div class="photo-menu">
+          <label class="photo-menu-btn" id="btnPhotoGallery">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17.5 4.5-4.5 3 3L16 12.5l3 3"/></svg>
+            Pilih dari galeri
+            <input type="file" id="photoInput" accept="image/*" aria-label="Pilih foto profil" />
+          </label>
+          <button class="photo-menu-btn danger" type="button" id="btnPhotoRemove" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2"/><path d="M6.5 7l1 12a1.5 1.5 0 0 0 1.5 1.4h6A1.5 1.5 0 0 0 16.5 19l1-12"/><path d="M10 11v5M14 11v5"/></svg>
+            Hapus foto
+          </button>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn-cancel" type="button" id="btnPhotoMenuCancel" style="flex:1">Batal</button>
         </div>
       </div>
     </div>
@@ -1157,7 +1195,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Masuk / Daftar": "Log in / Sign up",
         "Ringkasan keuangan": "Financial summary",
         "Saldo": "Balance",
-        "Keseluruhan": "Overall",
+        "Total keseluruhan": "Overall total",
         "semua bulan": "all months",
         "Bulan sebelumnya": "Previous month",
         "Bulan berikutnya": "Next month",
@@ -1183,15 +1221,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Navigasi utama": "Main navigation",
         "Profil": "Profile",
         "Bahasa": "Language",
-        "Bahasa tampilan aplikasi": "App display language",
         "Pilih bahasa": "Choose language",
         "Tampilan": "Appearance",
-        "Mode gelap atau terang": "Dark or light mode",
         "Mode terang": "Light mode",
         "Mode gelap": "Dark mode",
         "Catatan tersimpan di perangkat ini.": "Records are saved on this device.",
         "Tambah foto profil": "Add profile photo",
         "Ubah foto profil": "Change profile photo",
+        "Foto profil": "Profile photo",
+        "Pilih dari galeri": "Choose from gallery",
         "Hapus foto": "Remove photo",
         "Pilih foto profil": "Choose profile photo",
         "Foto profil tersimpan.": "Profile photo saved.",
@@ -3475,9 +3513,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var rm = $("btnPhotoRemove");
         if (rm) rm.hidden = !profilePhoto;
       }
+      /* Ketuk Tambah/Ubah foto profil membuka pilihan: dari galeri
+         atau hapus foto (hapus hanya muncul bila ada foto). */
+      $("btnPhoto").addEventListener("click", function () { openOverlay("profilePhotoOverlay"); });
+      $("btnPhotoMenuCancel").addEventListener("click", function () { closeOverlay("profilePhotoOverlay"); });
       /* Tambah / ubah foto profil: foto dipotong persegi di tengah
          dan diperkecil menjadi 256x256 supaya ringan disimpan. */
       $("photoInput").addEventListener("change", function () {
+        closeOverlay("profilePhotoOverlay");
         var file = this.files && this.files[0];
         this.value = "";
         if (!file) return;
@@ -3493,6 +3536,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }).catch(function () { toast("Foto tidak bisa dibuka. Coba foto lain."); });
       });
       $("btnPhotoRemove").addEventListener("click", function () {
+        closeOverlay("profilePhotoOverlay");
         saveProfilePhoto(null);
         toast("Foto profil dihapus.");
       });
