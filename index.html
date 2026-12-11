@@ -1389,7 +1389,7 @@
         <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
         <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
-        <p class="app-version">Versi 1.1</p>
+        <p class="app-version">Versi 1.2</p>
       </div>
     </div>
 
@@ -1494,7 +1494,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">Versi 1.1</p>
+        <p class="app-version">Versi 1.2</p>
       </div>
     </div>
 
@@ -1660,7 +1660,7 @@
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10.3 19.5a2 2 0 0 0 3.4 0"/></svg></span>
           <span class="menu-info">
             <span class="menu-title">Notifikasi Tagihan</span><span class="push-status" id="pushStatus">Belum Aktif</span>
-            <span class="menu-sub" id="pushNote" style="display:block">Pengingat tagihan muncul di HP walau aplikasi tertutup.</span>
+            <span class="menu-sub" id="pushNote" style="display:none"></span>
           </span>
           <button class="push-btn" type="button" id="btnPushToggle">Aktifkan</button>
         </div>
@@ -1679,7 +1679,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 1.1</p>
+        <p class="app-version">Versi 1.2</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1870,7 +1870,7 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Pembaruan Versi 1.1</h3>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.2</h3>
             <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
@@ -2147,8 +2147,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.1";
+      var APP_VERSION = "1.2";
       var WHATS_NEW = {
+        "1.2": [
+          "Notifikasi Tagihan — aktivasi diperbaiki."
+        ],
         "1.1": [
           "Mode Pemeliharaan — aplikasi kini bisa ditutup sementara saat ada pembaruan."
         ],
@@ -2409,13 +2412,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Belum Aktif": "Not Active",
         "Aktifkan": "Enable",
         "Matikan": "Turn Off",
-        "Pengingat tagihan muncul di HP walau aplikasi tertutup.": "Bill reminders appear on your phone even when the app is closed.",
-        "Browser ini tidak mendukung notifikasi. Buka Kaspeng dari aplikasi yang terpasang di HP, lalu coba lagi.": "This browser doesn't support notifications. Open Kaspeng from the installed app on your phone, then try again.",
-        "Izin notifikasi ditolak. Aktifkan izin notifikasi untuk Kaspeng di pengaturan browser atau HP, lalu coba lagi.": "Notification permission was denied. Allow notifications for Kaspeng in your browser or phone settings, then try again.",
-        "Izin notifikasi belum diberikan. Ketuk Aktifkan, lalu pilih Izinkan.": "Notification permission hasn't been granted yet. Tap Enable, then choose Allow.",
-        "Notifikasi belum bisa diaktifkan di sini. Buka Kaspeng dari aplikasi yang terpasang di HP, lalu coba lagi.": "Notifications can't be turned on here yet. Open Kaspeng from the installed app on your phone, then try again.",
-        "Notifikasi belum bisa diaktifkan. Periksa koneksimu, lalu coba lagi.": "Notifications couldn't be turned on yet. Check your connection, then try again.",
-        "Notifikasi belum bisa dimatikan. Periksa koneksimu, lalu coba lagi.": "Notifications couldn't be turned off yet. Check your connection, then try again.",
+        "Tidak didukung di browser ini.": "Not supported in this browser.",
+        "Izin notifikasi ditolak. Aktifkan di pengaturan HP.": "Notification permission denied. Allow it in phone settings.",
+        "Izin belum diberikan. Ketuk Aktifkan, pilih Izinkan.": "Permission not granted yet. Tap Enable, choose Allow.",
+        "Belum bisa di sini. Buka dari aplikasi terpasang.": "Not available here. Open from the installed app.",
+        "Izin notifikasi mati. Aktifkan di pengaturan HP.": "Notifications are off. Allow them in phone settings.",
+        "Layanan notifikasi HP bermasalah. Coba lagi nanti.": "Phone notification service problem. Try again later.",
+        "Langganan lama bermasalah. Coba lagi.": "Old subscription problem. Try again.",
+        "Gagal berlangganan notifikasi. Coba lagi.": "Couldn't subscribe to notifications. Try again.",
+        "Sesi habis. Keluar, lalu masuk lagi.": "Session expired. Log out, then log in again.",
+        "Gagal menyimpan. Periksa koneksi, coba lagi.": "Couldn't save. Check your connection, try again.",
+        "Gagal menyimpan di server. Coba lagi nanti.": "Couldn't save on the server. Try again later.",
+        "Gagal mematikan. Periksa koneksi, coba lagi.": "Couldn't turn off. Check your connection, try again.",
+        "Gagal mematikan di server. Coba lagi nanti.": "Couldn't turn off on the server. Try again later.",
+        "— aktivasi diperbaiki.": "— activation fixed.",
         "Notifikasi tagihan aktif.": "Bill notifications are on.",
         "Notifikasi tagihan dimatikan.": "Bill notifications are off.",
         "— pengingat tagihan kini muncul di HP walau aplikasi tertutup.": "— bill reminders now appear on your phone even when the app is closed.",
@@ -6215,12 +6225,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          endpoint) supaya server bisa mengirim pengingat tagihan
          walau aplikasi tertutup. Tombol Matikan menghapus barisnya
          dan membatalkan langganan di perangkat ini. Service worker
-         /sw.js sudah didaftarkan di <head> dan menangani push. */
+         /sw.js sudah didaftarkan di <head> dan menangani push.
+         Kegagalan sesaat (layanan push HP, jaringan) dicoba ulang
+         sekali otomatis; pesan gagal singkat dan menyebut penyebab
+         sebenarnya — koneksi hanya disalahkan bila memang jaringan
+         yang gagal, bukan untuk semua kegagalan. */
       var VAPID_PUBLIC_KEY = "BKN6CwAzzQ3X8Bor0SwzTQPVO-zvZKu_5k2dePQOa7r_Ziln0u_W2q6NRT445RHBVBWqZwvZvMsRaK75IE-wcQI";
       var pushBusy = false;
       var pushActive = false;
       var pushSub = null;
       var pushNote = null;
+      var pushNoteCode = null;
       var pushUiFor = null;
       var pushCheckedFor = null;
       function pushSupported() {
@@ -6242,14 +6257,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var statusEl = $("pushStatus"), noteEl = $("pushNote"), btn = $("btnPushToggle");
         statusEl.textContent = pushActive ? "Aktif" : "Belum Aktif";
         statusEl.classList.toggle("on", pushActive);
+        var note = null;
         if (!pushSupported()) {
-          noteEl.textContent = "Browser ini tidak mendukung notifikasi. Buka Kaspeng dari aplikasi yang terpasang di HP, lalu coba lagi.";
+          note = "Tidak didukung di browser ini.";
         } else if (pushNote) {
-          noteEl.textContent = pushNote;
+          note = pushNote;
         } else if (!pushActive && Notification.permission === "denied") {
-          noteEl.textContent = "Izin notifikasi ditolak. Aktifkan izin notifikasi untuk Kaspeng di pengaturan browser atau HP, lalu coba lagi.";
+          note = "Izin notifikasi ditolak. Aktifkan di pengaturan HP.";
+        }
+        if (note) {
+          /* Kode galat teknis dipisah elemennya supaya pesan utama
+             tetap bisa diterjemahkan dan kode mudah dilaporkan. */
+          noteEl.innerHTML = esc(note) + (pushNote && pushNoteCode
+            ? ' <span style="opacity:.65">(' + esc(pushNoteCode) + ")</span>" : "");
+          noteEl.style.display = "block";
         } else {
-          noteEl.textContent = "Pengingat tagihan muncul di HP walau aplikasi tertutup.";
+          noteEl.textContent = "";
+          noteEl.style.display = "none";
         }
         btn.textContent = pushBusy ? "Memproses…" : (pushActive ? "Matikan" : "Aktifkan");
         btn.disabled = pushBusy || !pushSupported();
@@ -6266,6 +6290,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           pushUiFor = sbUser.id;
           pushActive = false;
           pushNote = null;
+          pushNoteCode = null;
           pushCheckedFor = null;
         }
         renderPush();
@@ -6331,10 +6356,118 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           return true;
         } catch (e) { return true; }
       }
+      function isNetworkError(err) {
+        var msg = String((err && err.message) || err || "");
+        return /failed to fetch|network|load failed|fetch failed/i.test(msg);
+      }
+      function subscribePush(reg, attempt) {
+        attempt = attempt || 0;
+        return reg.pushManager.getSubscription().then(function (existing) {
+          if (existing && sameVapidKey(existing)) return existing;
+          var subscribe = function () {
+            return reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: vapidKeyBytes()
+            });
+          };
+          /* Langganan lama dengan kunci VAPID lain tidak bisa
+             dipakai server; batalkan dulu, lalu langganan ulang. */
+          return existing ? existing.unsubscribe().then(subscribe, subscribe) : subscribe();
+        }).catch(function (err) {
+          if (attempt >= 1) throw err;
+          /* InvalidStateError: langganan lama mengganjal (kunci
+             berbeda) — batalkan, lalu coba sekali lagi.
+             AbortError: layanan push HP gagal sesaat mendaftarkan
+             perangkat — jeda sebentar, lalu coba sekali lagi. */
+          if (err && err.name === "InvalidStateError") {
+            return reg.pushManager.getSubscription().then(function (sub) {
+              return sub ? sub.unsubscribe().catch(function () {}) : null;
+            }).then(function () { return subscribePush(reg, attempt + 1); });
+          }
+          if (err && err.name === "AbortError") {
+            return new Promise(function (resolve) { setTimeout(resolve, 1500); })
+              .then(function () { return subscribePush(reg, attempt + 1); });
+          }
+          throw err;
+        });
+      }
+      function savePushSubscription(forUser, sub, attempt) {
+        attempt = attempt || 0;
+        var keys = (sub.toJSON && sub.toJSON().keys) || {};
+        if (!keys.p256dh || !keys.auth) {
+          var e = new Error("kunci-langganan-kosong");
+          e.pushStage = "langganan";
+          throw e;
+        }
+        return ensureClient().then(function () {
+          return sb.auth.getSession();
+        }).then(function (res) {
+          if (res && res.error && isNetworkError(res.error)) {
+            res.error.pushStage = "simpan";
+            throw res.error;
+          }
+          var session = res && res.data && res.data.session;
+          if (!session || !session.user || session.user.id !== forUser) {
+            var e = new Error("sesi-habis");
+            e.pushStage = "sesi";
+            throw e;
+          }
+          return sb.from("push_subscriptions").upsert({
+            user_id: forUser,
+            endpoint: sub.endpoint,
+            p256dh: keys.p256dh,
+            auth: keys.auth
+          }, { onConflict: "endpoint" });
+        }).then(function (res) {
+          if (res && res.error) {
+            res.error.pushStage = "simpan";
+            throw res.error;
+          }
+        }).catch(function (err) {
+          /* Gangguan jaringan sesaat saat menyimpan: coba sekali
+             lagi sebelum menyerah. Galat server tidak diulang. */
+          if (attempt < 1 && isNetworkError(err)) {
+            return new Promise(function (resolve) { setTimeout(resolve, 1500); })
+              .then(function () { return savePushSubscription(forUser, sub, attempt + 1); });
+          }
+          throw err;
+        });
+      }
+      function pushErrorNote(err) {
+        /* Pesan singkat per penyebab sebenarnya. Kode teknis
+           disertakan kecil supaya kegagalan mudah dilaporkan. */
+        if (err && err.pushPerm === "denied") {
+          return ["Izin notifikasi ditolak. Aktifkan di pengaturan HP.", null];
+        }
+        if (err && err.pushPerm) {
+          return ["Izin belum diberikan. Ketuk Aktifkan, pilih Izinkan.", null];
+        }
+        if (err && err.pushNoSw) {
+          return ["Belum bisa di sini. Buka dari aplikasi terpasang.", null];
+        }
+        if (err && err.pushStage === "sesi") {
+          return ["Sesi habis. Keluar, lalu masuk lagi.", null];
+        }
+        if (err && err.pushStage === "simpan") {
+          if (isNetworkError(err)) return ["Gagal menyimpan. Periksa koneksi, coba lagi.", null];
+          return ["Gagal menyimpan di server. Coba lagi nanti.", err.code || err.status || null];
+        }
+        if (err && err.name === "NotAllowedError") {
+          return ["Izin notifikasi mati. Aktifkan di pengaturan HP.", null];
+        }
+        if (err && err.name === "AbortError") {
+          return ["Layanan notifikasi HP bermasalah. Coba lagi nanti.", "AbortError"];
+        }
+        if (err && err.name === "InvalidStateError") {
+          return ["Langganan lama bermasalah. Coba lagi.", "InvalidStateError"];
+        }
+        return ["Gagal berlangganan notifikasi. Coba lagi.", (err && err.name) || null];
+      }
       function enablePush() {
         if (pushBusy || !sbUser || !pushSupported()) return;
         pushBusy = true;
         pushNote = null;
+        pushNoteCode = null;
         renderPush();
         var forUser = sbUser.id;
         requestPushPermission().then(function (perm) {
@@ -6345,47 +6478,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }
           return pushRegistration();
         }).then(function (reg) {
-          return reg.pushManager.getSubscription().then(function (existing) {
-            if (existing && sameVapidKey(existing)) return existing;
-            var subscribe = function () {
-              return reg.pushManager.subscribe({
-                userVisibleOnly: true,
-                applicationServerKey: vapidKeyBytes()
-              });
-            };
-            /* Langganan lama dengan kunci VAPID lain tidak bisa
-               dipakai server; batalkan dulu, lalu langganan ulang. */
-            return existing ? existing.unsubscribe().then(subscribe, subscribe) : subscribe();
-          });
+          return subscribePush(reg);
         }).then(function (sub) {
           pushSub = sub;
-          var keys = (sub.toJSON && sub.toJSON().keys) || {};
-          if (!keys.p256dh || !keys.auth) throw new Error("kunci-langganan-kosong");
-          return ensureClient().then(function () {
-            return sb.from("push_subscriptions").upsert({
-              user_id: forUser,
-              endpoint: sub.endpoint,
-              p256dh: keys.p256dh,
-              auth: keys.auth
-            }, { onConflict: "endpoint" });
-          });
-        }).then(function (res) {
-          if (res && res.error) throw res.error;
+          return savePushSubscription(forUser, sub);
+        }).then(function () {
           if (sbUser && sbUser.id === forUser) {
             pushActive = true;
             pushCheckedFor = forUser;
             toast("Notifikasi tagihan aktif.");
           }
         }).catch(function (err) {
-          if (err && err.pushPerm === "denied") {
-            pushNote = "Izin notifikasi ditolak. Aktifkan izin notifikasi untuk Kaspeng di pengaturan browser atau HP, lalu coba lagi.";
-          } else if (err && err.pushPerm) {
-            pushNote = "Izin notifikasi belum diberikan. Ketuk Aktifkan, lalu pilih Izinkan.";
-          } else if (err && err.pushNoSw) {
-            pushNote = "Notifikasi belum bisa diaktifkan di sini. Buka Kaspeng dari aplikasi yang terpasang di HP, lalu coba lagi.";
-          } else {
-            pushNote = "Notifikasi belum bisa diaktifkan. Periksa koneksimu, lalu coba lagi.";
-          }
+          try { console.error("Notifikasi Tagihan gagal diaktifkan:", err); } catch (e) {}
+          var note = pushErrorNote(err);
+          pushNote = note[0];
+          pushNoteCode = note[1] ? String(note[1]) : null;
         }).then(function () {
           pushBusy = false;
           renderPush();
@@ -6395,6 +6502,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (pushBusy || !sbUser) return;
         pushBusy = true;
         pushNote = null;
+        pushNoteCode = null;
         renderPush();
         var forUser = sbUser.id;
         var subPromise = pushSub ? Promise.resolve(pushSub)
@@ -6420,8 +6528,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             pushCheckedFor = forUser;
             toast("Notifikasi tagihan dimatikan.");
           }
-        }).catch(function () {
-          pushNote = "Notifikasi belum bisa dimatikan. Periksa koneksimu, lalu coba lagi.";
+        }).catch(function (err) {
+          try { console.error("Notifikasi Tagihan gagal dimatikan:", err); } catch (e) {}
+          if (isNetworkError(err)) {
+            pushNote = "Gagal mematikan. Periksa koneksi, coba lagi.";
+          } else {
+            pushNote = "Gagal mematikan di server. Coba lagi nanti.";
+            pushNoteCode = err && (err.code || err.status) ? String(err.code || err.status) : null;
+          }
         }).then(function () {
           pushBusy = false;
           renderPush();
