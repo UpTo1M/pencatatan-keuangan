@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b3d2a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Keuangan" />
+    <link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBiM2QyYSIsImRlc2NyaXB0aW9uIjoiQ2F0YXQgdWFuZyBtYXN1ayBkYW4ga2VsdWFyLCBzY2FuIGZvdG8gcmVzaSwgZGFuIHBhbnRhdSB0b3RhbCBzZXJ0YSBzYWxkby4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbeyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6ImFueSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJtYXNrYWJsZSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sImxhbmciOiJpZCIsIm5hbWUiOiJQZW5jYXRhdGFuIEtldWFuZ2FuIiwib3JpZW50YXRpb24iOiJwb3J0cmFpdCIsInNjb3BlIjoiLi4vIiwic2hvcnRfbmFtZSI6IktldWFuZ2FuIiwic3RhcnRfdXJsIjoiLi4vaW5kZXguaHRtbCIsInRoZW1lX2NvbG9yIjoiIzBiM2QyYSJ9" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+    <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+    <title>Pencatatan Keuangan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+    <style>
+      :root {
+        --bg: #edf1ec;
+        --surface: #ffffff;
+        --surface-2: #f4f7f3;
+        --ink: #152419;
+        --muted: #5d6f63;
+        --line: #d9e2d8;
+        --green: #0c7a4c;
+        --green-deep: #0b3d2a;
+        --green-bright: #3ecf8e;
+        --green-soft: #e0f1e6;
+        --red: #bf3b21;
+        --red-soft: #fbe9e3;
+        --amber: #a86e08;
+        --amber-soft: #faf0d7;
+        --shadow: 0 10px 30px rgba(11, 61, 42, 0.12);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1410;
+          --surface: #16211b;
+          --surface-2: #1c2a22;
+          --ink: #e9f1ea;
+          --muted: #97ab9d;
+          --line: #2a3b31;
+          --green: #3ecf8e;
+          --green-soft: #123528;
+          --red: #ff8266;
+          --red-soft: #3d211a;
+          --amber: #e8b34b;
+          --amber-soft: #38300f;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; }
+      .wrap { max-width: 660px; margin: 0 auto; padding: 14px 16px 40px; }
+
+      /* ---------- toolbar ---------- */
+      .toolbar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+      .tool-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 6px 14px; font-size: 0.83rem; font-weight: 700;
+        min-height: 2.25rem;
+      }
+      .tool-btn svg { width: 16px; height: 16px; flex: none; }
+      .tool-btn:active { transform: scale(0.97); }
+
+      /* ---------- summary card ---------- */
+      .summary {
+        background: var(--green-deep); color: #f2f8f3; border-radius: 22px;
+        padding: 20px 20px 16px; box-shadow: var(--shadow);
+      }
+      .summary .label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #a9cbb6; }
+      .saldo { font-size: 2.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 4px 0 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .saldo-sub { font-size: 0.8rem; color: #a9cbb6; margin-bottom: 16px; }
+      .io-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .io-box { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 10px 12px; }
+      .io-box .io-label { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: #cfe3d5; }
+      .io-box .io-val { font-size: 1.06rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+      .dot.in { background: var(--green-bright); }
+      .dot.out { background: #ff8266; }
+      .month-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+      .month-nav .mname { font-weight: 700; font-size: 0.92rem; }
+      .mnav-btn {
+        width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25);
+        background: rgba(255,255,255,0.08); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .mnav-btn svg { width: 16px; height: 16px; }
+
+      /* ---------- actions ---------- */
+      .actions { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin: 14px 0 6px; }
+      .btn-scan {
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+        background: var(--green); color: #fff; border: none; border-radius: 16px;
+        padding: 14px 10px; font-size: 1rem; font-weight: 800; box-shadow: var(--shadow); min-height: 3.4rem;
+      }
+      .btn-manual {
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+        background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px;
+        padding: 14px 10px; font-size: 1rem; font-weight: 800; min-height: 3.4rem;
+      }
+      .btn-scan svg, .btn-manual svg { width: 21px; height: 21px; flex: none; }
+      .btn-scan:active, .btn-manual:active { transform: scale(0.98); }
+
+      /* ---------- sections ---------- */
+      h2.sec { font-size: 0.95rem; font-weight: 800; margin: 22px 2px 10px; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+      .cat-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 7px 0; }
+      .cat-row + .cat-row { border-top: 1px dashed var(--line); }
+      .cat-name { font-size: 0.88rem; font-weight: 600; }
+      .cat-val { font-size: 0.88rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .cat-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+      .cat-bar i { display: block; height: 100%; background: var(--red); border-radius: 3px; opacity: 0.75; }
+      .empty-note { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 10px 0 4px; }
+
+      /* ---------- filters & list ---------- */
+      .chips { display: flex; gap: 8px; margin: 4px 0 6px; }
+      .chip {
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--muted);
+        border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: 0.85rem; min-height: 2.25rem;
+      }
+      .chip.on { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
+      .day-head { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 6px; }
+      .day-head .d { font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+      .day-head .net { font-size: 0.78rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .tx-list { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+      .tx {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        background: none; border: none; padding: 12px 14px; color: var(--ink); min-height: 3.6rem;
+      }
+      .tx + .tx { border-top: 1px solid var(--line); }
+      .tx:active { background: var(--surface-2); }
+      .tx-ic {
+        width: 40px; height: 40px; border-radius: 12px; flex: none;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .tx-ic.in { background: var(--green-soft); color: var(--green); }
+      .tx-ic.out { background: var(--red-soft); color: var(--red); }
+      .tx-ic svg { width: 19px; height: 19px; }
+      .tx-main { flex: 1; min-width: 0; }
+      .tx-note { font-weight: 700; font-size: 0.93rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tx-meta { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+      .tx-amt { font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .tx-amt.in { color: var(--green); }
+      .tx-amt.out { color: var(--red); }
+      .tx-thumb { width: 34px; height: 44px; object-fit: cover; border-radius: 7px; flex: none; border: 1px solid var(--line); }
+      .big-empty { text-align: center; padding: 34px 18px 26px; }
+      .big-empty .t { font-weight: 800; font-size: 1.02rem; margin-bottom: 6px; }
+      .big-empty .s { color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
+
+      /* ---------- modal ---------- */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(6, 20, 13, 0.55); z-index: 40;
+        display: none; align-items: flex-end; justify-content: center;
+      }
+      .overlay.open { display: flex; }
+      .sheet {
+        background: var(--surface); color: var(--ink); width: 100%; max-width: 660px;
+        border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        max-height: 92vh; overflow-y: auto;
+      }
+      @media (min-width: 700px) {
+        .overlay { align-items: center; padding: 20px; }
+        .sheet { border-radius: 22px; }
+      }
+      .sheet h3 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 800; }
+      .sheet .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; line-height: 1.5; }
+      .banner {
+        background: var(--amber-soft); color: var(--amber); border-radius: 12px;
+        padding: 10px 12px; font-size: 0.83rem; font-weight: 600; line-height: 1.5; margin-bottom: 14px;
+      }
+      .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px; padding: 5px; margin-bottom: 14px; }
+      .seg button { border: none; background: none; border-radius: 9px; font-weight: 800; font-size: 0.92rem; color: var(--muted); min-height: 2.5rem; }
+      .seg button.on-out { background: var(--red); color: #fff; }
+      .seg button.on-in { background: var(--green); color: #fff; }
+      .field { margin-bottom: 12px; }
+      .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+      .field input, .field select, .field textarea {
+        width: 100%; font: inherit; color: var(--ink); background: var(--surface-2);
+        border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.95rem;
+      }
+      .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: transparent; }
+      .field .rp { position: relative; }
+      .field .rp span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--muted); }
+      .field .rp input { padding-left: 42px; font-weight: 800; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
+      .receipt-preview { display: flex; gap: 12px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin-bottom: 12px; }
+      .receipt-preview img { width: 52px; height: 68px; object-fit: cover; border-radius: 8px; }
+      .receipt-preview .rp-t { font-size: 0.82rem; font-weight: 700; }
+      .receipt-preview .rp-s { font-size: 0.76rem; color: var(--muted); }
+      .sheet-actions { display: flex; gap: 10px; margin-top: 16px; }
+      .btn-save { flex: 1; background: var(--green); color: #fff; border: none; border-radius: 13px; padding: 13px; font-weight: 800; font-size: 1rem; min-height: 3.2rem; }
+      .btn-cancel { background: var(--surface-2); color: var(--ink); border: 1.5px solid var(--line); border-radius: 13px; padding: 13px 18px; font-weight: 800; min-height: 3.2rem; }
+      .btn-del { width: 100%; margin-top: 10px; background: none; border: none; color: var(--red); font-weight: 800; padding: 12px; min-height: 2.8rem; }
+      .btn-del.confirm { background: var(--red); color: #fff; border-radius: 13px; }
+      details.raw { margin-top: 12px; }
+      details.raw summary { color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; padding: 6px 0; }
+      details.raw pre {
+        white-space: pre-wrap; word-break: break-word; background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 10px; padding: 10px; font-size: 0.74rem; max-height: 180px; overflow-y: auto; margin: 6px 0 0;
+      }
+
+      /* ---------- scan progress ---------- */
+      .scan-box { text-align: center; padding: 10px 0 4px; }
+      .scan-box img { max-width: 180px; max-height: 220px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 14px; }
+      .progress { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+      .progress i { display: block; height: 100%; width: 0%; background: var(--green); transition: width 0.25s ease; }
+      .scan-status { font-size: 0.85rem; color: var(--muted); margin-top: 10px; font-weight: 600; }
+
+      /* ---------- photo viewer ---------- */
+      .viewer { text-align: center; }
+      .viewer img { max-width: 100%; max-height: 62vh; border-radius: 12px; }
+      .viewer .cap { margin-top: 12px; font-size: 0.88rem; }
+      .viewer .cap b { display: block; font-size: 1rem; margin-bottom: 2px; }
+      .viewer .cap span { color: var(--muted); }
+
+      .steps { margin: 0; padding-left: 20px; line-height: 1.75; font-size: 0.92rem; }
+      .toast {
+        position: fixed; left: 50%; transform: translateX(-50%) translateY(20px); bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: var(--green-deep); color: #fff; padding: 11px 18px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 60; box-shadow: var(--shadow);
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="toolbar">
+        <button class="tool-btn" id="btnExport" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Unduh CSV
+        </button>
+        <button class="tool-btn" id="btnInstall" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+          Install Aplikasi
+        </button>
+      </div>
+
+      <section class="summary" aria-label="Ringkasan keuangan">
+        <div class="label">Saldo saat ini</div>
+        <div class="saldo" id="saldoVal">Rp 0</div>
+        <div class="saldo-sub" id="saldoSub">dari semua catatan</div>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label"><span class="dot in"></span>Total Masuk</div>
+            <div class="io-val" id="inVal">Rp 0</div>
+          </div>
+          <div class="io-box">
+            <div class="io-label"><span class="dot out"></span>Total Keluar</div>
+            <div class="io-val" id="outVal">Rp 0</div>
+          </div>
+        </div>
+        <div class="month-nav">
+          <button class="mnav-btn" id="monthPrev" type="button" aria-label="Bulan sebelumnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
+          </button>
+          <span class="mname" id="monthName">—</span>
+          <button class="mnav-btn" id="monthNext" type="button" aria-label="Bulan berikutnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="btn-scan" id="btnScan" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M3.5 12h17"/></svg>
+          Scan Resi
+        </button>
+        <button class="btn-manual" id="btnManual" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          Catat Manual
+        </button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden />
+
+      <h2 class="sec">Pengeluaran per Kategori</h2>
+      <div class="card" id="catCard"></div>
+
+      <h2 class="sec">Riwayat Catatan</h2>
+      <div class="chips" role="group" aria-label="Filter catatan">
+        <button class="chip on" type="button" data-filter="all">Semua</button>
+        <button class="chip" type="button" data-filter="in">Masuk</button>
+        <button class="chip" type="button" data-filter="out">Keluar</button>
+      </div>
+      <div id="listArea"></div>
+    </main>
+
+    <!-- Form sheet -->
+    <div class="overlay" id="formOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+        <h3 id="formTitle">Catatan Baru</h3>
+        <p class="sub" id="formSub">Isi jumlah dan keterangannya, lalu simpan.</p>
+        <div class="banner" id="formBanner" hidden></div>
+        <div class="seg" role="group" aria-label="Jenis catatan">
+          <button type="button" id="segOut">Pengeluaran</button>
+          <button type="button" id="segIn">Pemasukan</button>
+        </div>
+        <div class="receipt-preview" id="receiptPreview" hidden>
+          <img id="receiptImg" alt="Foto resi terlampir" />
+          <div>
+            <div class="rp-t">Foto resi terlampir</div>
+            <div class="rp-s">Foto ini tersimpan bersama catatan ini.</div>
+          </div>
+        </div>
+        <form id="txForm">
+          <div class="field">
+            <label for="fAmount">Jumlah</label>
+            <div class="rp"><span>Rp</span><input id="fAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+          </div>
+          <div class="field">
+            <label for="fCategory">Kategori</label>
+            <select id="fCategory"></select>
+          </div>
+          <div class="field">
+            <label for="fDate">Tanggal</label>
+            <input id="fDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="fNote">Keterangan</label>
+            <input id="fNote" type="text" placeholder="cth. Indomaret, Gaji bulan ini" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="fDetail">Rincian barang (boleh kosong)</label>
+            <textarea id="fDetail" rows="3" placeholder="Rincian dari resi akan muncul di sini" maxlength="600"></textarea>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-cancel" type="button" id="btnFormCancel">Batal</button>
+            <button class="btn-save" type="submit" id="btnFormSave">Simpan</button>
+          </div>
+          <button class="btn-del" type="button" id="btnDelete" hidden>Hapus catatan ini</button>
+        </form>
+        <details class="raw" id="rawBox" hidden>
+          <summary>Lihat teks hasil scan</summary>
+          <pre id="rawText"></pre>
+        </details>
+      </div>
+    </div>
+
+    <!-- Scan progress sheet -->
+    <div class="overlay" id="scanOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Memindai resi">
+        <h3>Membaca Resi…</h3>
+        <p class="sub">Foto sedang dibaca otomatis. Total, tanggal, dan nama toko akan diisikan ke formulir.</p>
+        <div class="scan-box">
+          <img id="scanImg" alt="Foto resi yang sedang dipindai" />
+          <div class="progress"><i id="scanBar"></i></div>
+          <div class="scan-status" id="scanStatus">Menyiapkan…</div>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn-cancel" type="button" id="btnScanCancel" style="flex:1">Batalkan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Photo viewer sheet -->
+    <div class="overlay" id="photoOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Foto resi">
+        <div class="viewer">
+          <img id="photoImg" alt="Foto resi" />
+          <div class="cap"><b id="photoTitle"></b><span id="photoSub"></span></div>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn-cancel" type="button" id="btnPhotoClose" style="flex:1">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Install help sheet -->
+    <div class="overlay" id="installOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <h3 id="installTitle">Install di HP</h3>
+        <p class="sub">Pasang aplikasi ini supaya muncul ikonnya di layar utama dan bisa dibuka seperti aplikasi biasa.</p>
+        <p style="font-weight:800;margin:14px 0 4px">Android (Chrome)</p>
+        <ol class="steps">
+          <li>Buka halaman ini di Chrome.</li>
+          <li>Ketuk tombol <b>Install Aplikasi</b> di atas — kalau muncul tawaran install, ketuk <b>Install</b>.</li>
+          <li>Kalau tidak muncul, ketuk menu <b>⋮</b> di kanan atas Chrome, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke Layar Utama</b>.</li>
+        </ol>
+        <p style="font-weight:800;margin:16px 0 4px">iPhone (Safari)</p>
+        <ol class="steps">
+          <li>Buka halaman ini di Safari.</li>
+          <li>Ketuk tombol <b>Bagikan</b> (ikon kotak dengan panah ke atas).</li>
+          <li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li>
+        </ol>
+        <div class="sheet-actions">
+          <button class="btn-save" type="button" id="btnInstallClose">Mengerti</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      "use strict";
+      var LS_KEY = "pencatatan-keuangan-install-v1";
+      var CATS_IN = ["Gaji", "Usaha", "Transfer Masuk", "Hadiah", "Lainnya"];
+      var CATS_OUT = ["Makanan & Minum", "Transportasi", "Belanja", "Tagihan & Utilitas", "Kesehatan", "Hiburan", "Pendidikan", "Lainnya"];
+
+      function $(id) { return document.getElementById(id); }
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function todayIso() { return isoDate(new Date()); }
+      function fmtRp(n) { return "Rp " + Math.round(Math.abs(n)).toLocaleString("id-ID"); }
+      function signedRp(tx) { return (tx.type === "in" ? "+ " : "− ") + fmtRp(tx.amount); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function uid() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+      /* ---------------- state ---------------- */
+      var txs = [];
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        if (raw) { var parsed = JSON.parse(raw); if (Array.isArray(parsed)) txs = parsed; }
+      } catch (e) { txs = []; }
+      var filter = "all";
+      var viewMonth = new Date(); viewMonth.setDate(1);
+      var formType = "out";
+      var editingId = null;
+      var formReceipt = null;
+      var deleteArmed = false;
+
+      function persist() {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(txs)); }
+        catch (e) { toast("Penyimpanan penuh — catatan baru mungkin tidak tersimpan."); }
+      }
+
+      /* ---------------- rendering ---------------- */
+      var monthFmt = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" });
+      var dayFmt = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      var shortFmt = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+      function sameMonth(iso, ref) {
+        var d = new Date(iso + "T00:00:00");
+        return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth();
+      }
+
+      function render() {
+        var totalIn = 0, totalOut = 0, mIn = 0, mOut = 0;
+        txs.forEach(function (t) {
+          if (t.type === "in") { totalIn += t.amount; if (sameMonth(t.date, viewMonth)) mIn += t.amount; }
+          else { totalOut += t.amount; if (sameMonth(t.date, viewMonth)) mOut += t.amount; }
+        });
+        var saldo = totalIn - totalOut;
+        $("saldoVal").textContent = (saldo < 0 ? "− " : "") + fmtRp(saldo);
+        $("saldoSub").textContent = txs.length ? "dari " + txs.length + " catatan tersimpan" : "belum ada catatan";
+        $("inVal").textContent = fmtRp(mIn);
+        $("outVal").textContent = fmtRp(mOut);
+        $("monthName").textContent = monthFmt.format(viewMonth);
+        renderCats(mOut);
+        renderList();
+      }
+
+      function renderCats(mOut) {
+        var byCat = {};
+        txs.forEach(function (t) {
+          if (t.type === "out" && sameMonth(t.date, viewMonth)) byCat[t.category] = (byCat[t.category] || 0) + t.amount;
+        });
+        var rows = Object.keys(byCat).map(function (k) { return { name: k, val: byCat[k] }; })
+          .sort(function (a, b) { return b.val - a.val; });
+        if (!rows.length) {
+          $("catCard").innerHTML = '<div class="empty-note">Belum ada pengeluaran di bulan ini.</div>';
+          return;
+        }
+        $("catCard").innerHTML = rows.map(function (r) {
+          var pct = mOut > 0 ? Math.max(3, Math.round(r.val / mOut * 100)) : 0;
+          return '<div class="cat-row"><span class="cat-name">' + esc(r.name) + '</span>' +
+            '<span class="cat-val">' + fmtRp(r.val) + '</span>' +
+            '<span class="cat-bar"><i style="width:' + pct + '%"></i></span></div>';
+        }).join("");
+      }
+
+      function arrowSvg(type) {
+        if (type === "in") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>';
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m5.5 12.5 6.5 6.5 6.5-6.5"/></svg>';
+      }
+
+      function renderList() {
+        var area = $("listArea");
+        var list = txs.filter(function (t) {
+          return sameMonth(t.date, viewMonth) && (filter === "all" || t.type === filter);
+        }).sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        if (!list.length) {
+          area.innerHTML = '<div class="card big-empty"><div class="t">Belum ada catatan</div>' +
+            '<div class="s">Tidak ada catatan ' + (filter === "in" ? "pemasukan" : filter === "out" ? "pengeluaran" : "") +
+            ' di bulan ini.<br>Ketuk <b>Scan Resi</b> untuk membaca struk belanja, atau <b>Catat Manual</b> untuk mencatat sendiri.</div></div>';
+          return;
+        }
+        var html = "", lastDay = null, group = [];
+        function flush() {
+          if (!group.length) return;
+          var net = 0;
+          group.forEach(function (t) { net += t.type === "in" ? t.amount : -t.amount; });
+          var d = new Date(lastDay + "T00:00:00");
+          var label = lastDay === todayIso() ? "Hari ini" : dayFmt.format(d);
+          html += '<div class="day-head"><span class="d">' + esc(label) + '</span><span class="net">' +
+            (net >= 0 ? "+ " : "− ") + fmtRp(net) + '</span></div><div class="tx-list">';
+          group.forEach(function (t) {
+            html += '<button class="tx" type="button" data-id="' + t.id + '">' +
+              '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
+              '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
+              '<span class="tx-meta" style="display:block">' + esc(t.category) +
+              (t.detail ? " · " + esc(t.detail.split("\n")[0]) : "") + '</span></span>' +
+              '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
+              (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto resi" data-photo="' + t.id + '" />' : '') +
+              '</button>';
+          });
+          html += '</div>';
+          group = [];
+        }
+        list.forEach(function (t) {
+          if (t.date !== lastDay) { flush(); lastDay = t.date; }
+          group.push(t);
+        });
+        flush();
+        area.innerHTML = html;
+        area.querySelectorAll(".tx").forEach(function (btn) {
+          btn.addEventListener("click", function (ev) {
+            var id = btn.getAttribute("data-id");
+            var tx = findTx(id);
+            if (!tx) return;
+            if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-photo")) { openPhoto(tx); return; }
+            openForm({ tx: tx });
+          });
+        });
+      }
+
+      function findTx(id) {
+        for (var i = 0; i < txs.length; i++) if (txs[i].id === id) return txs[i];
+        return null;
+      }
+
+      /* ---------------- toast ---------------- */
+      var toastTimer = null;
+      function toast(msg) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      /* ---------------- overlays ---------------- */
+      function openOverlay(id) { $(id).classList.add("open"); }
+      function closeOverlay(id) { $(id).classList.remove("open"); }
+      document.querySelectorAll(".overlay").forEach(function (ov) {
+        ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("open"); });
+      });
+
+      /* ---------------- form ---------------- */
+      function fillCategories(sel, type, selected) {
+        var cats = type === "in" ? CATS_IN : CATS_OUT;
+        sel.innerHTML = cats.map(function (c) {
+          return '<option value="' + esc(c) + '"' + (c === selected ? " selected" : "") + '>' + esc(c) + '</option>';
+        }).join("");
+        if (selected && cats.indexOf(selected) === -1) sel.value = cats[cats.length - 1];
+      }
+      function setFormType(type) {
+        formType = type;
+        $("segOut").className = type === "out" ? "on-out" : "";
+        $("segIn").className = type === "in" ? "on-in" : "";
+        var cur = $("fCategory").value;
+        fillCategories($("fCategory"), type, cur);
+      }
+      function rawAmount() { return parseInt($("fAmount").value.replace(/[^\d]/g, ""), 10) || 0; }
+      $("fAmount").addEventListener("input", function () {
+        var digits = this.value.replace(/[^\d]/g, "").slice(0, 13);
+        this.value = digits ? parseInt(digits, 10).toLocaleString("id-ID") : "";
+      });
+      $("segOut").addEventListener("click", function () { setFormType("out"); });
+      $("segIn").addEventListener("click", function () { setFormType("in"); });
+
+      function openForm(opts) {
+        opts = opts || {};
+        deleteArmed = false;
+        var del = $("btnDelete");
+        del.hidden = true; del.classList.remove("confirm"); del.textContent = "Hapus catatan ini";
+        $("rawBox").hidden = true;
+        $("formBanner").hidden = true;
+        formReceipt = null;
+        $("receiptPreview").hidden = true;
+        if (opts.tx) {
+          var t = opts.tx;
+          editingId = t.id;
+          $("formTitle").textContent = "Ubah Catatan";
+          $("formSub").textContent = "Perbarui isian di bawah, lalu simpan.";
+          setFormType(t.type);
+          $("fAmount").value = t.amount ? t.amount.toLocaleString("id-ID") : "";
+          fillCategories($("fCategory"), t.type, t.category);
+          $("fDate").value = t.date;
+          $("fNote").value = t.note || "";
+          $("fDetail").value = t.detail || "";
+          if (t.receipt) { formReceipt = t.receipt; $("receiptImg").src = t.receipt; $("receiptPreview").hidden = false; }
+          del.hidden = false;
+        } else if (opts.draft) {
+          var d = opts.draft;
+          editingId = null;
+          $("formTitle").textContent = "Hasil Scan Resi";
+          $("formSub").textContent = "Hasil bacaan otomatis dari foto resi.";
+          var b = $("formBanner");
+          b.hidden = false;
+          b.textContent = opts.banner || "Periksa dulu hasil scan ini — ubah angka atau keterangan kalau ada yang salah, baru simpan.";
+          setFormType(d.type || "out");
+          $("fAmount").value = d.amount ? d.amount.toLocaleString("id-ID") : "";
+          fillCategories($("fCategory"), formType, d.category);
+          $("fDate").value = d.date || todayIso();
+          $("fNote").value = d.note || "";
+          $("fDetail").value = d.detail || "";
+          if (d.receipt) { formReceipt = d.receipt; $("receiptImg").src = d.receipt; $("receiptPreview").hidden = false; }
+          if (d.rawText) { $("rawText").textContent = d.rawText; $("rawBox").hidden = false; }
+        } else {
+          editingId = null;
+          $("formTitle").textContent = "Catatan Baru";
+          $("formSub").textContent = "Isi jumlah dan keterangannya, lalu simpan.";
+          setFormType("out");
+          $("fAmount").value = "";
+          fillCategories($("fCategory"), "out", CATS_OUT[0]);
+          $("fDate").value = todayIso();
+          $("fNote").value = "";
+          $("fDetail").value = "";
+        }
+        openOverlay("formOverlay");
+        setTimeout(function () { $("fAmount").focus(); }, 60);
+      }
+
+      $("btnManual").addEventListener("click", function () { openForm({}); });
+      $("btnFormCancel").addEventListener("click", function () { closeOverlay("formOverlay"); });
+
+      $("txForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var amount = rawAmount();
+        if (!amount || amount <= 0) { toast("Isi jumlahnya dulu, ya."); $("fAmount").focus(); return; }
+        var date = $("fDate").value || todayIso();
+        var note = $("fNote").value.trim();
+        var category = $("fCategory").value;
+        var data = {
+          type: formType, amount: amount, category: category, date: date,
+          note: note || category, detail: $("fDetail").value.trim(), receipt: formReceipt
+        };
+        if (editingId) {
+          var t = findTx(editingId);
+          if (t) { for (var k in data) t[k] = data[k]; }
+          toast("Catatan diperbarui.");
+        } else {
+          data.id = uid(); data.createdAt = Date.now();
+          txs.push(data);
+          toast(formType === "in" ? "Pemasukan tersimpan." : "Pengeluaran tersimpan.");
+        }
+        var d = new Date(date + "T00:00:00");
+        viewMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+        persist(); render();
+        closeOverlay("formOverlay");
+      });
+
+      $("btnDelete").addEventListener("click", function () {
+        if (!editingId) return;
+        if (!deleteArmed) {
+          deleteArmed = true;
+          this.classList.add("confirm");
+          this.textContent = "Ketuk sekali lagi untuk menghapus";
+          return;
+        }
+        txs = txs.filter(function (t) { return t.id !== editingId; });
+        persist(); render();
+        closeOverlay("formOverlay");
+        toast("Catatan dihapus.");
+      });
+
+      /* ---------------- month nav & filters ---------------- */
+      $("monthPrev").addEventListener("click", function () {
+        viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1); render();
+      });
+      $("monthNext").addEventListener("click", function () {
+        viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1); render();
+      });
+      document.querySelectorAll(".chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("on"); });
+          chip.classList.add("on");
+          filter = chip.getAttribute("data-filter");
+          renderList();
+        });
+      });
+
+      /* ---------------- photo viewer ---------------- */
+      function openPhoto(tx) {
+        $("photoImg").src = tx.receipt;
+        $("photoTitle").textContent = (tx.note || tx.category) + " — " + signedRp(tx);
+        $("photoSub").textContent = shortFmt.format(new Date(tx.date + "T00:00:00")) + " · " + tx.category;
+        openOverlay("photoOverlay");
+      }
+      $("btnPhotoClose").addEventListener("click", function () { closeOverlay("photoOverlay"); });
+
+      /* ---------------- CSV export ---------------- */
+      $("btnExport").addEventListener("click", function () {
+        if (!txs.length) { toast("Belum ada catatan untuk diunduh."); return; }
+        function q(s) { return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; }
+        var lines = ["Tanggal,Jenis,Kategori,Keterangan,Rincian,Jumlah (Rp)"];
+        txs.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (t) {
+          lines.push([t.date, t.type === "in" ? "Masuk" : "Keluar", q(t.category), q(t.note), q(t.detail), t.amount].join(","));
+        });
+        var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "pencatatan-keuangan.csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        toast("File CSV diunduh.");
+      });
+
+      /* ---------------- install ---------------- */
+      var deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; });
+      window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        toast("Aplikasi terpasang di layar utama.");
+      });
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+        $("btnInstall").style.display = "none";
+      }
+      $("btnInstall").addEventListener("click", function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+        } else {
+          openOverlay("installOverlay");
+        }
+      });
+      $("btnInstallClose").addEventListener("click", function () { closeOverlay("installOverlay"); });
+
+      /* ---------------- receipt scanning (OCR) ---------------- */
+      var scanCancelled = false;
+      $("btnScan").addEventListener("click", function () { $("fileInput").click(); });
+      $("btnScanCancel").addEventListener("click", function () { scanCancelled = true; closeOverlay("scanOverlay"); });
+      $("fileInput").addEventListener("change", function () {
+        if (this.files && this.files[0]) processReceipt(this.files[0]);
+        this.value = "";
+      });
+
+      function loadImage(src) {
+        return new Promise(function (resolve, reject) {
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+      function resizeImage(img, maxDim, quality) {
+        var scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        var w = Math.max(1, Math.round(img.naturalWidth * scale));
+        var h = Math.max(1, Math.round(img.naturalHeight * scale));
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        return c.toDataURL("image/jpeg", quality);
+      }
+      function fileToDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          var r = new FileReader();
+          r.onload = function () { resolve(r.result); };
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+      }
+
+      function parseMoneyToken(tok) {
+        var t = String(tok).replace(/[^\d.,]/g, "");
+        if (!t) return 0;
+        if (t.indexOf(",") !== -1) {
+          var parts = t.split(",");
+          var dec = parts[1] || "";
+          t = parts[0].replace(/\./g, "");
+          if (dec && parseInt(dec, 10) !== 0 && dec.length <= 2) return parseFloat(t + "." + dec);
+          return parseInt(t, 10) || 0;
+        }
+        if (/^\d{1,3}(\.\d{3})+$/.test(t)) return parseInt(t.replace(/\./g, ""), 10);
+        var n = parseInt(t.replace(/\./g, ""), 10);
+        return isNaN(n) ? 0 : n;
+      }
+      function moneyInLine(line) {
+        var m = line.match(/\d[\d.,]*\d|\d/g);
+        if (!m) return 0;
+        return parseMoneyToken(m[m.length - 1]);
+      }
+      function allMoney(text) {
+        var m = text.match(/\d[\d.,]*\d|\d/g) || [];
+        return m.map(parseMoneyToken).filter(function (n) { return n > 0; });
+      }
+
+      var MONTHS_ID = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
+      function parseReceiptDate(text) {
+        var m = text.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+        if (m) {
+          var y = parseInt(m[3], 10); if (y < 100) y += 2000;
+          var mo = parseInt(m[2], 10), da = parseInt(m[1], 10);
+          if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) return isoDate(new Date(y, mo - 1, da));
+        }
+        var m2 = text.match(/(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})/);
+        if (m2) {
+          var key = m2[2].slice(0, 3).toLowerCase();
+          if (key in MONTHS_ID) return isoDate(new Date(parseInt(m2[3], 10), MONTHS_ID[key], parseInt(m2[1], 10)));
+        }
+        return todayIso();
+      }
+
+      function guessCategory(text) {
+        var s = " " + text.toLowerCase() + " ";
+        function has(list) { return list.some(function (w) { return s.indexOf(w) !== -1; }); }
+        if (has(["pertamina", "spbu", "bensin", "pertalite", "pertamax", "solar", "parkir", "tol ", "grab", "gojek", "tiket", "krl", "busway", "ojek"])) return "Transportasi";
+        if (has(["pln", "listrik", "token listrik", "pdam", "indihome", "telkom", "pulsa", "paket data", "wifi", "bpjs"])) return "Tagihan & Utilitas";
+        if (has(["apotek", "apotik", "klinik", "dokter", "obat", "kimia farma", "rumah sakit", "guardian", "watsons"])) return "Kesehatan";
+        if (has(["kopi", "kafe", "cafe", "resto", "warung", "bakso", "mie ", "nasi", "ayam", "burger", "pizza", "mcdonald", "kfc", "starbucks", "sushi", "sate", "makan", "bread", "roti", "donat", "es teh", "boba"])) return "Makanan & Minum";
+        if (has(["indomaret", "alfamart", "alfamidi", "supermarket", "hypermart", "transmart", "tokopedia", "shopee", "lazada", "toko", "mart", "grocery", "ace hardware", "gramedia"])) return "Belanja";
+        if (has(["bioskop", "cinema", "xxi", "cgv", "netflix", "spotify", "game", "karaoke"])) return "Hiburan";
+        return "Belanja";
+      }
+
+      var SKIP_LINE = /(total|subtotal|sub total|tunai|cash|kembali|change|ppn|pajak|tax|diskon|discount|hemat|qty|item|kasir|terima kasih|thank|selamat datang|npwp|telp|jl\.|jalan|no\.?\s*\d|member|poin|point)/i;
+      function parseReceipt(text) {
+        var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 1; });
+        var store = "";
+        for (var i = 0; i < lines.length; i++) {
+          if (/[A-Za-z]{3,}/.test(lines[i]) && !/^\d+$/.test(lines[i])) { store = lines[i]; break; }
+        }
+        store = store.replace(/\s+/g, " ").slice(0, 60);
+        var total = 0;
+        lines.forEach(function (l) {
+          if (/grand\s*total|total\s*bayar|total\s*belanja|jumlah\s*bayar|^total\b|total:/i.test(l)) {
+            var v = moneyInLine(l);
+            if (v > total) total = v;
+          }
+        });
+        if (!total) {
+          lines.forEach(function (l) {
+            if (/^total/i.test(l)) { var v = moneyInLine(l); if (v > total) total = v; }
+          });
+        }
+        if (!total) {
+          var nums = allMoney(text).filter(function (n) { return n >= 1000; });
+          if (nums.length) total = Math.max.apply(null, nums);
+        }
+        var items = [];
+        lines.forEach(function (l) {
+          if (items.length >= 12) return;
+          if (SKIP_LINE.test(l)) return;
+          var m = l.match(/^(.{3,}?)\s+(\d[\d.,]*)$/);
+          if (m) {
+            var price = parseMoneyToken(m[2]);
+            var name = m[1].replace(/\s+/g, " ").trim();
+            if (price >= 300 && price <= total * 1.02 && /[A-Za-z]/.test(name)) {
+              items.push(name + " — " + fmtRp(price));
+            }
+          }
+        });
+        return {
+          amount: total,
+          date: parseReceiptDate(text),
+          note: store,
+          detail: items.join("\n"),
+          category: guessCategory(text),
+          rawText: text
+        };
+      }
+
+      function processReceipt(file) {
+        scanCancelled = false;
+        fileToDataUrl(file).then(loadImage).then(function (img) {
+          var full = resizeImage(img, 1600, 0.85);
+          var thumb = resizeImage(img, 720, 0.7);
+          $("scanImg").src = thumb;
+          $("scanBar").style.width = "4%";
+          $("scanStatus").textContent = "Menyiapkan mesin pembaca…";
+          openOverlay("scanOverlay");
+          if (typeof Tesseract === "undefined") throw new Error("no-ocr");
+          return Tesseract.recognize(full, "ind+eng", {
+            logger: function (m) {
+              if (scanCancelled) return;
+              if (m.status === "recognizing text") {
+                var pct = Math.round(8 + m.progress * 88);
+                $("scanBar").style.width = pct + "%";
+                $("scanStatus").textContent = "Membaca tulisan di resi… " + pct + "%";
+              } else if (m.status === "loading tesseract core" || m.status === "initializing tesseract") {
+                $("scanStatus").textContent = "Menyiapkan mesin pembaca…";
+              } else if (m.status && m.status.indexOf("loading language") === 0) {
+                $("scanBar").style.width = "7%";
+                $("scanStatus").textContent = "Mengunduh data bahasa…";
+              }
+            }
+          }).then(function (result) { return { text: result.data.text, thumb: thumb }; });
+        }).then(function (out) {
+          if (scanCancelled) return;
+          closeOverlay("scanOverlay");
+          var p = parseReceipt(out.text || "");
+          openForm({
+            draft: {
+              type: "out", amount: p.amount, date: p.date,
+              note: p.note, detail: p.detail, category: p.category,
+              receipt: out.thumb, rawText: p.rawText
+            },
+            banner: p.amount > 0
+              ? "Resi terbaca: total " + fmtRp(p.amount) + ". Periksa dulu — ubah kalau ada yang salah, lalu simpan."
+              : "Tulisan di resi kurang jelas terbaca. Isi jumlahnya secara manual, ya — foto resinya tetap terlampir."
+          });
+        }).catch(function () {
+          if (scanCancelled) return;
+          closeOverlay("scanOverlay");
+          fileToDataUrl(file).then(loadImage).then(function (img) {
+            var thumb = resizeImage(img, 720, 0.7);
+            openForm({
+              draft: { type: "out", amount: 0, date: todayIso(), note: "", detail: "", category: "Belanja", receipt: thumb },
+              banner: "Scan otomatis tidak tersedia saat ini (butuh koneksi internet). Isi jumlahnya secara manual — foto resinya sudah terlampir."
+            });
+          }).catch(function () { toast("Foto tidak bisa dibuka. Coba foto lain."); });
+        });
+      }
+
+      render();
+    </script>
+  </body>
+</html>
