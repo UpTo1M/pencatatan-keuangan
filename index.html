@@ -120,13 +120,15 @@
       .io-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .io-box { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 10px 12px; }
       .io-box .io-label { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: #cfe3d5; }
-      .io-box .io-sub { font-size: 0.68rem; font-weight: 600; color: #a9cbb6; margin-top: 1px; }
-      .io-box .io-val { font-size: 1.06rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      /* Sub-label bulan dan nilai diindentasi selebar titik + jaraknya (8+6px)
+         supaya sejajar dengan teks label Pemasukan/Pengeluaran di atasnya. */
+      .io-box .io-sub { font-size: 0.68rem; font-weight: 600; color: #a9cbb6; margin-top: 1px; padding-left: 14px; }
+      .io-box .io-val { font-size: 1.06rem; font-weight: 800; margin-top: 3px; padding-left: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
       .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
       .dot.in { background: var(--green-bright); }
       .dot.out { background: #ff8266; }
-      .io-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 8px; font-size: 0.8rem; font-weight: 800; color: #e6f2ea; }
-      .io-head span { font-size: 0.72rem; font-weight: 600; color: #a9cbb6; text-align: right; }
+      .io-head { display: flex; align-items: baseline; justify-content: flex-start; gap: 6px; margin: 0 2px 8px; font-size: 0.8rem; font-weight: 800; color: #e6f2ea; }
+      .io-head span { font-size: 0.72rem; font-weight: 600; color: #a9cbb6; }
       .io-row.overall .io-val { font-size: 1.18rem; }
       /* Total per bulan: kartu tersendiri di bawah kartu saldo keseluruhan,
          berlatar permukaan biasa (bukan hijau) supaya keduanya tidak tertukar. */
@@ -495,7 +497,12 @@
       .legend-inline { display: flex; gap: 16px; font-size: 0.8rem; color: var(--muted); font-weight: 600; margin: 2px 0 6px; }
       .legend-inline .dot { display: inline-block; vertical-align: 1px; margin-right: 5px; }
       /* ---------- profil, bahasa, tema, kode verifikasi ---------- */
-      .home-head { display: flex; align-items: center; gap: 12px; padding: 4px 2px 14px; }
+      /* Area sapaan Beranda dibingkai kartu berborder, sejajar dengan kartu di bawahnya. */
+      .home-head {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+      }
       .home-head .acc-info { flex: 1; min-width: 0; }
       .avatar { overflow: hidden; }
       .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -649,11 +656,11 @@
   </head>
   <body>
     <!-- Layar pembuka singkat selagi sesi masuk diperiksa -->
-    <div class="app-splash" id="appSplash" role="status" aria-label="Memuat aplikasi">
+    <div class="app-splash" id="appSplash" role="status" aria-label="Memuat Aplikasi">
       <div class="brand" style="margin:0">
         <div class="brand-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
         <div class="brand-name">Pencatatan Keuangan</div>
-        <p class="splash-status">Memeriksa sesi masuk…</p>
+        <p class="splash-status">Memeriksa Sesi Masuk…</p>
       </div>
     </div>
 
@@ -662,7 +669,7 @@
          melanjutkan tanpa akun. -->
     <div class="auth-gate" id="authGate" hidden>
       <div class="auth-card">
-        <button class="theme-btn gate-theme" type="button" data-theme-btn aria-label="Mode terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg></button>
+        <button class="theme-btn gate-theme" type="button" data-theme-btn aria-label="Mode Terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg></button>
         <div class="brand">
           <div class="brand-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="21" width="44" height="31" rx="8" fill="#ffffff"/><path d="M5 29.5h44" stroke="#d9e2d8" stroke-width="2"/><rect x="36" y="34" width="17" height="13" rx="4.5" fill="#3ecf8e"/><circle cx="41.5" cy="40.5" r="2.4" fill="#0b3d2a"/><circle cx="46" cy="15" r="11.5" fill="#f2c14e" stroke="#ffffff" stroke-width="3"/><text x="46" y="19.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0b3d2a">Rp</text></svg></div>
           <div class="brand-name">Pencatatan Keuangan</div>
@@ -670,7 +677,7 @@
 
         <div class="auth-err" id="gateErr" hidden></div>
         <div class="dup-action" id="gateDupAction" hidden>
-          <button class="btn-dup-login" type="button" id="btnGateDupLogin">Masuk sekarang</button>
+          <button class="btn-dup-login" type="button" id="btnGateDupLogin">Masuk Sekarang</button>
         </div>
         <div class="gate-ok" id="gateOk" hidden></div>
 
@@ -687,13 +694,13 @@
               <input id="gRgEmail" type="email" autocomplete="email" placeholder="nama@email.com" />
             </div>
             <div class="field">
-              <label for="gRgPass">Kata sandi</label>
-              <input id="gRgPass" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" />
+              <label for="gRgPass">Kata Sandi</label>
+              <input id="gRgPass" type="password" autocomplete="new-password" placeholder="Minimal 6 Karakter" />
             </div>
             <button class="btn-save btn-gate" type="submit" id="btnGateRegister">Daftar</button>
           </form>
           <p class="gate-switch">Sudah punya akun? <button class="text-link" type="button" id="linkToLogin">Masuk</button></p>
-          <button class="guest-link" type="button" id="btnGuest1">Lanjutkan tanpa akun</button>
+          <button class="guest-link" type="button" id="btnGuest1">Lanjutkan Tanpa Akun</button>
         </section>
 
         <section id="gateLoginView" hidden aria-labelledby="gateLoginTitle">
@@ -705,18 +712,18 @@
               <input id="gLiEmail" type="email" autocomplete="email" placeholder="nama@email.com" />
             </div>
             <div class="field">
-              <label for="gLiPass">Kata sandi</label>
-              <input id="gLiPass" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" />
+              <label for="gLiPass">Kata Sandi</label>
+              <input id="gLiPass" type="password" autocomplete="current-password" placeholder="Masukkan Kata Sandi" />
             </div>
-            <div class="forgot-row"><button class="text-link" type="button" id="linkForgot">Lupa kata sandi?</button></div>
+            <div class="forgot-row"><button class="text-link" type="button" id="linkForgot">Lupa Kata Sandi?</button></div>
             <button class="btn-save btn-gate" type="submit" id="btnGateLogin">Masuk</button>
           </form>
           <p class="gate-switch">Belum punya akun? <button class="text-link" type="button" id="linkToRegister">Daftar</button></p>
-          <button class="guest-link" type="button" id="btnGuest2">Lanjutkan tanpa akun</button>
+          <button class="guest-link" type="button" id="btnGuest2">Lanjutkan Tanpa Akun</button>
         </section>
 
         <section id="gateForgotView" hidden aria-labelledby="gateForgotTitle">
-          <h1 class="gate-title" id="gateForgotTitle">Lupa kata sandi</h1>
+          <h1 class="gate-title" id="gateForgotTitle">Lupa Kata Sandi</h1>
           <p class="gate-sub">Tautan reset akan dikirim ke email.</p>
           <form id="gateForgotForm" novalidate>
             <div class="field">
@@ -729,36 +736,36 @@
         </section>
 
         <section id="gateResetView" hidden aria-labelledby="gateResetTitle">
-          <h1 class="gate-title" id="gateResetTitle">Kata sandi baru</h1>
+          <h1 class="gate-title" id="gateResetTitle">Kata Sandi Baru</h1>
           <p class="gate-sub">Buat kata sandi baru untuk akun ini.</p>
           <form id="gateResetForm" novalidate>
             <div class="field">
-              <label for="gRsPass">Kata sandi baru</label>
-              <input id="gRsPass" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" />
+              <label for="gRsPass">Kata Sandi Baru</label>
+              <input id="gRsPass" type="password" autocomplete="new-password" placeholder="Minimal 6 Karakter" />
             </div>
             <div class="field">
-              <label for="gRsPass2">Ulangi kata sandi baru</label>
-              <input id="gRsPass2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi baru" />
+              <label for="gRsPass2">Ulangi Kata Sandi Baru</label>
+              <input id="gRsPass2" type="password" autocomplete="new-password" placeholder="Ulangi Kata Sandi Baru" />
             </div>
             <button class="btn-save btn-gate" type="submit" id="btnGateReset">Simpan</button>
           </form>
         </section>
 
         <section id="gateOtpView" hidden aria-labelledby="gateOtpTitle">
-          <h1 class="gate-title" id="gateOtpTitle">Kode verifikasi</h1>
+          <h1 class="gate-title" id="gateOtpTitle">Kode Verifikasi</h1>
           <p class="gate-sub">Kode 6 digit telah dikirim ke <b id="otpEmailText"></b>.</p>
           <form id="gateOtpForm" novalidate>
             <div class="field">
-              <label for="otpCode">Kode verifikasi</label>
+              <label for="otpCode">Kode Verifikasi</label>
               <input class="otp-input" id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
             </div>
             <button class="btn-save btn-gate" type="submit" id="btnGateOtp">Verifikasi</button>
           </form>
-          <p class="gate-switch">Belum menerima kode? <button class="text-link" type="button" id="btnResendOtp">Kirim ulang kode</button></p>
+          <p class="gate-switch">Belum menerima kode? <button class="text-link" type="button" id="btnResendOtp">Kirim Ulang Kode</button></p>
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">v8</p>
+        <p class="app-version">v9</p>
       </div>
     </div>
 
@@ -768,23 +775,23 @@
       <div class="home-head" id="accountBar">
         <div class="avatar home-avatar" id="homeAvatar" aria-hidden="true">?</div>
         <div class="acc-info">
-          <div class="acc-title" id="accTitle">Belum masuk</div>
+          <div class="acc-title" id="accTitle">Belum Masuk</div>
           <div class="acc-sub" id="accSub">Masuk untuk menyinkronkan catatan.</div>
         </div>
         <button class="tool-btn acc-btn" id="btnAccount" type="button">Masuk</button>
-        <button class="theme-btn" type="button" data-theme-btn aria-label="Mode terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg></button>
+        <button class="theme-btn" type="button" data-theme-btn aria-label="Mode Terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg></button>
       </div>
 
       <div id="billReminders"></div>
 
-      <section class="summary" aria-label="Ringkasan keuangan">
+      <section class="summary" aria-label="Ringkasan Keuangan">
         <div class="summary-head">
           <div class="label">Saldo</div>
-          <button class="eye-btn" type="button" id="btnEye" aria-label="Sembunyikan saldo" aria-pressed="false"></button>
+          <button class="eye-btn" type="button" id="btnEye" aria-label="Sembunyikan Saldo" aria-pressed="false"></button>
         </div>
         <div class="saldo" id="saldoVal">Rp 0</div>
-        <div class="saldo-sub" id="saldoSub">Belum ada catatan</div>
-        <div class="io-head">Total keseluruhan <span>semua bulan</span></div>
+        <div class="saldo-sub" id="saldoSub">Belum Ada Catatan</div>
+        <div class="io-head">Total Keseluruhan <span>· Semua Bulan</span></div>
         <div class="io-row overall">
           <div class="io-box">
             <div class="io-label"><span class="dot in"></span>Pemasukan</div>
@@ -797,17 +804,17 @@
         </div>
       </section>
 
-      <section class="month-card" aria-label="Total per bulan">
+      <section class="month-card" aria-label="Total Per Bulan">
         <div class="month-nav">
-          <button class="mnav-btn" id="monthPrev" type="button" aria-label="Bulan sebelumnya">
+          <button class="mnav-btn" id="monthPrev" type="button" aria-label="Bulan Sebelumnya">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
           </button>
           <span class="mname" id="monthName">—</span>
-          <button class="mnav-btn" id="monthNext" type="button" aria-label="Bulan berikutnya">
+          <button class="mnav-btn" id="monthNext" type="button" aria-label="Bulan Berikutnya">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
         </div>
-        <div class="io-head" id="monthTotalTitle">Total bulan ini</div>
+        <div class="io-head" id="monthTotalTitle">Total Bulan Ini</div>
         <div class="io-row monthly">
           <div class="io-box">
             <div class="io-label"><span class="dot in"></span>Pemasukan</div>
@@ -825,32 +832,32 @@
       <div class="actions">
         <label class="btn-scan" id="btnScan">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M3.5 12h17"/></svg>
-          Scan resi
-          <input type="file" id="fileInput" accept="image/*" aria-label="Pilih foto resi" />
+          Scan Resi
+          <input type="file" id="fileInput" accept="image/*" aria-label="Pilih Foto Resi" />
         </label>
         <button class="btn-manual" id="btnManual" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          Catat manual
+          Catat Manual
         </button>
       </div>
 
         <div class="sec-head">
-          <h2 class="sec">Target tabungan</h2>
+          <h2 class="sec">Target Tabungan</h2>
           <button class="mini-btn" id="btnGoalAdd" type="button">+ Tambah</button>
         </div>
         <div class="card" id="goalCard"></div>
         <div class="sec-head">
-          <h2 class="sec">Utang &amp; piutang</h2>
+          <h2 class="sec">Utang &amp; Piutang</h2>
           <button class="mini-btn" id="btnDebtAdd" type="button">+ Tambah</button>
         </div>
         <div class="card" id="debtCard"></div>
         <div class="sec-head">
-          <h2 class="sec">Pengeluaran terbesar</h2>
+          <h2 class="sec">Pengeluaran Terbesar</h2>
         </div>
         <div id="topOutCard"></div>
         <div class="sec-head">
-          <h2 class="sec">Transaksi terakhir</h2>
-          <button class="mini-btn" id="btnSeeAll" type="button">Lihat semua</button>
+          <h2 class="sec">Transaksi Terakhir</h2>
+          <button class="mini-btn" id="btnSeeAll" type="button">Lihat Semua</button>
         </div>
         <div id="recentCard"></div>
       </section>
@@ -859,19 +866,19 @@
       <section class="page" id="page-riwayat" hidden>
         <h2 class="page-title" id="historySec">Riwayat</h2>
         <div class="month-nav-plain">
-          <button class="mnav-btn plain" id="monthPrev2" type="button" aria-label="Bulan sebelumnya">
+          <button class="mnav-btn plain" id="monthPrev2" type="button" aria-label="Bulan Sebelumnya">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
           </button>
           <span class="mname" id="monthName2">—</span>
-          <button class="mnav-btn plain" id="monthNext2" type="button" aria-label="Bulan berikutnya">
+          <button class="mnav-btn plain" id="monthNext2" type="button" aria-label="Bulan Berikutnya">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
         </div>
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
-          <input id="searchInput" type="search" placeholder="Cari keterangan atau kategori…" aria-label="Cari catatan" autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="Cari Keterangan Atau Kategori…" aria-label="Cari Catatan" autocomplete="off" />
         </div>
-        <div class="chips" role="group" aria-label="Filter catatan">
+        <div class="chips" role="group" aria-label="Filter Catatan">
           <button class="chip on" type="button" data-filter="all">Semua</button>
           <button class="chip" type="button" data-filter="in">Masuk</button>
           <button class="chip" type="button" data-filter="out">Keluar</button>
@@ -883,7 +890,7 @@
       <section class="page" id="page-statistik" hidden>
         <h2 class="page-title">Statistik</h2>
         <div class="card" id="chartCard"></div>
-        <h2 class="sec">Total per bulan</h2>
+        <h2 class="sec">Total Per Bulan</h2>
         <div class="card monthly-card" id="monthlyCard"></div>
       </section>
 
@@ -894,21 +901,21 @@
           <div class="profile-head">
             <div class="avatar" id="profAvatar" aria-hidden="true">?</div>
             <div class="prof-info">
-              <div class="prof-name" id="profName">Belum masuk</div>
+              <div class="prof-name" id="profName">Belum Masuk</div>
               <div class="prof-email" id="profEmail">Catatan tersimpan di perangkat ini.</div>
             </div>
           </div>
           <div class="photo-actions">
             <button class="btn-photo" type="button" id="btnPhoto" aria-haspopup="dialog">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
-              <span id="photoBtnLabel">Tambah foto profil</span>
+              <span id="photoBtnLabel">Tambah Foto Profil</span>
             </button>
           </div>
           <div class="setting-row">
             <div>
               <div class="setting-label">Bahasa</div>
             </div>
-            <div class="lang-seg" role="group" aria-label="Pilih bahasa">
+            <div class="lang-seg" role="group" aria-label="Pilih Bahasa">
               <button type="button" id="langIdBtn" aria-pressed="true">Bahasa Indonesia</button>
               <button type="button" id="langEnBtn" aria-pressed="false">English</button>
             </div>
@@ -917,18 +924,18 @@
             <div>
               <div class="setting-label">Tampilan</div>
             </div>
-            <button class="theme-btn" type="button" data-theme-btn aria-label="Mode terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg></button>
+            <button class="theme-btn" type="button" data-theme-btn aria-label="Mode Terang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg></button>
           </div>
         </div>
         <div class="account-bar" style="margin-top:12px">
           <div class="acc-info">
-            <div class="acc-title" id="accTitle2">Belum masuk</div>
+            <div class="acc-title" id="accTitle2">Belum Masuk</div>
             <div class="acc-sub" id="accSub2">Masuk untuk menyinkronkan catatan.</div>
           </div>
           <button class="tool-btn acc-btn" id="btnAccount2" type="button">Masuk / Daftar</button>
         </div>
         <div class="sec-head">
-          <h2 class="sec">Catatan berulang</h2>
+          <h2 class="sec">Catatan Berulang</h2>
           <button class="mini-btn" id="btnRecAdd" type="button">+ Tambah</button>
         </div>
         <div class="card" id="recCard"></div>
@@ -941,10 +948,10 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">v8</p>
+        <p class="app-version">v9</p>
       </section>
 
-      <nav class="bottom-nav" aria-label="Navigasi utama">
+      <nav class="bottom-nav" aria-label="Navigasi Utama">
         <button class="nav-btn on" type="button" data-page="beranda">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg>
           Beranda
@@ -970,14 +977,14 @@
         <h3 id="formTitle">Catatan Baru</h3>
         <p class="sub" id="formSub">Isi jumlah dan keterangannya, lalu simpan.</p>
         <div class="banner" id="formBanner" hidden></div>
-        <div class="seg" role="group" aria-label="Jenis catatan">
+        <div class="seg" role="group" aria-label="Jenis Catatan">
           <button type="button" id="segOut">Pengeluaran</button>
           <button type="button" id="segIn">Pemasukan</button>
         </div>
         <div class="receipt-preview" id="receiptPreview" hidden>
-          <img id="receiptImg" alt="Foto resi terlampir" />
+          <img id="receiptImg" alt="Foto Resi Terlampir" />
           <div>
-            <div class="rp-t">Foto resi terlampir</div>
+            <div class="rp-t">Foto Resi Terlampir</div>
             <div class="rp-s">Foto ini tersimpan bersama catatan ini.</div>
           </div>
         </div>
@@ -999,17 +1006,17 @@
             <input id="fNote" type="text" placeholder="cth. Indomaret, Gaji bulan ini" maxlength="80" />
           </div>
           <div class="field">
-            <label for="fDetail">Rincian barang (boleh kosong)</label>
-            <textarea id="fDetail" rows="3" placeholder="Rincian dari resi akan muncul di sini" maxlength="600"></textarea>
+            <label for="fDetail">Rincian Barang (Boleh Kosong)</label>
+            <textarea id="fDetail" rows="3" placeholder="Rincian Dari Resi Akan Muncul Di Sini" maxlength="600"></textarea>
           </div>
           <div class="sheet-actions">
             <button class="btn-cancel" type="button" id="btnFormCancel">Batal</button>
             <button class="btn-save" type="submit" id="btnFormSave">Simpan</button>
           </div>
-          <button class="btn-del" type="button" id="btnDelete" hidden>Hapus catatan ini</button>
+          <button class="btn-del" type="button" id="btnDelete" hidden>Hapus Catatan Ini</button>
         </form>
         <details class="raw" id="rawBox" hidden>
-          <summary>Lihat teks hasil scan</summary>
+          <summary>Lihat Teks Hasil Scan</summary>
           <pre id="rawText"></pre>
         </details>
       </div>
@@ -1017,11 +1024,11 @@
 
     <!-- Scan progress sheet -->
     <div class="overlay" id="scanOverlay">
-      <div class="sheet" role="dialog" aria-modal="true" aria-label="Memindai resi">
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Memindai Resi">
         <h3>Membaca Resi…</h3>
         <p class="sub">Foto sedang dibaca otomatis. Total, tanggal, dan nama toko akan diisikan ke formulir.</p>
         <div class="scan-box">
-          <img id="scanImg" alt="Foto resi yang sedang dipindai" />
+          <img id="scanImg" alt="Foto Resi Yang Sedang Dipindai" />
           <div class="progress"><i id="scanBar"></i></div>
           <div class="scan-status" id="scanStatus">Menyiapkan…</div>
         </div>
@@ -1033,9 +1040,9 @@
 
     <!-- Photo viewer sheet -->
     <div class="overlay" id="photoOverlay">
-      <div class="sheet" role="dialog" aria-modal="true" aria-label="Foto resi">
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Foto Resi">
         <div class="viewer">
-          <img id="photoImg" alt="Foto resi" />
+          <img id="photoImg" alt="Foto Resi" />
           <div class="cap"><b id="photoTitle"></b><span id="photoSub"></span></div>
         </div>
         <div class="sheet-actions">
@@ -1047,16 +1054,16 @@
     <!-- Pilihan foto profil: dari galeri atau hapus foto -->
     <div class="overlay" id="profilePhotoOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="profilePhotoTitle">
-        <h3 id="profilePhotoTitle">Foto profil</h3>
+        <h3 id="profilePhotoTitle">Foto Profil</h3>
         <div class="photo-menu">
           <label class="photo-menu-btn" id="btnPhotoGallery">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17.5 4.5-4.5 3 3L16 12.5l3 3"/></svg>
-            Pilih dari galeri
-            <input type="file" id="photoInput" accept="image/*" aria-label="Pilih foto profil" />
+            Pilih Dari Galeri
+            <input type="file" id="photoInput" accept="image/*" aria-label="Pilih Foto Profil" />
           </label>
           <button class="photo-menu-btn danger" type="button" id="btnPhotoRemove" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2"/><path d="M6.5 7l1 12a1.5 1.5 0 0 0 1.5 1.4h6A1.5 1.5 0 0 0 16.5 19l1-12"/><path d="M10 11v5M14 11v5"/></svg>
-            Hapus foto
+            Hapus Foto
           </button>
         </div>
         <div class="sheet-actions">
@@ -1074,13 +1081,13 @@
         </div>
         <h3 id="authTitle">Akun</h3>
         <p class="sub">Masuk untuk menyinkronkan catatan. Foto resi tersimpan di perangkat ini.</p>
-        <div class="seg" role="group" aria-label="Masuk atau daftar">
+        <div class="seg" role="group" aria-label="Masuk Atau Daftar">
           <button type="button" id="tabLogin" class="on-tab">Masuk</button>
           <button type="button" id="tabRegister">Daftar</button>
         </div>
         <div class="auth-err" id="authErr" hidden></div>
         <div class="dup-action" id="sheetDupAction" hidden>
-          <button class="btn-dup-login" type="button" id="btnSheetDupLogin">Masuk sekarang</button>
+          <button class="btn-dup-login" type="button" id="btnSheetDupLogin">Masuk Sekarang</button>
         </div>
         <form id="loginForm">
           <div class="field">
@@ -1088,10 +1095,10 @@
             <input id="liEmail" type="email" autocomplete="email" placeholder="nama@email.com" />
           </div>
           <div class="field">
-            <label for="liPass">Kata sandi</label>
-            <input id="liPass" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" />
+            <label for="liPass">Kata Sandi</label>
+            <input id="liPass" type="password" autocomplete="current-password" placeholder="Masukkan Kata Sandi" />
           </div>
-          <div class="forgot-row"><button class="text-link" type="button" id="linkForgot2">Lupa kata sandi?</button></div>
+          <div class="forgot-row"><button class="text-link" type="button" id="linkForgot2">Lupa Kata Sandi?</button></div>
           <div class="sheet-actions">
             <button class="btn-cancel" type="button" id="btnAuthCancel1">Nanti Saja</button>
             <button class="btn-save" type="submit" id="btnLogin">Masuk</button>
@@ -1107,8 +1114,8 @@
             <input id="rgEmail" type="email" autocomplete="email" placeholder="nama@email.com" />
           </div>
           <div class="field">
-            <label for="rgPass">Kata sandi</label>
-            <input id="rgPass" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" />
+            <label for="rgPass">Kata Sandi</label>
+            <input id="rgPass" type="password" autocomplete="new-password" placeholder="Minimal 6 Karakter" />
           </div>
           <div class="sheet-actions">
             <button class="btn-cancel" type="button" id="btnAuthCancel2">Nanti Saja</button>
@@ -1121,9 +1128,9 @@
     <!-- Catatan berulang -->
     <div class="overlay" id="recOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="recTitle">
-        <h3 id="recTitle">Catatan berulang</h3>
+        <h3 id="recTitle">Catatan Berulang</h3>
         <p class="sub">Pengeluaran berulang diingatkan saat jatuh tempo; pemasukan berulang dibuat otomatis tiap bulan.</p>
-        <div class="seg" role="group" aria-label="Jenis catatan berulang">
+        <div class="seg" role="group" aria-label="Jenis Catatan Berulang">
           <button type="button" id="rSegOut">Pengeluaran</button>
           <button type="button" id="rSegIn">Pemasukan</button>
         </div>
@@ -1141,7 +1148,7 @@
             <input id="rNote" type="text" placeholder="cth. Gaji, Listrik, Langganan internet" maxlength="80" />
           </div>
           <div class="field">
-            <label for="rDay">Tanggal tiap bulan (1–31)</label>
+            <label for="rDay">Tanggal Tiap Bulan (1–31)</label>
             <input id="rDay" type="number" inputmode="numeric" min="1" max="31" placeholder="cth. 1" />
           </div>
           <div class="field">
@@ -1152,7 +1159,7 @@
             <button class="btn-cancel" type="button" id="btnRecCancel">Batal</button>
             <button class="btn-save" type="submit" id="btnRecSave">Simpan</button>
           </div>
-          <button class="btn-del" type="button" id="btnRecDelete" hidden>Hapus catatan berulang ini</button>
+          <button class="btn-del" type="button" id="btnRecDelete" hidden>Hapus Catatan Berulang Ini</button>
         </form>
       </div>
     </div>
@@ -1161,26 +1168,26 @@
     <!-- Target tabungan -->
     <div class="overlay" id="goalOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
-        <h3 id="goalTitle">Target tabungan baru</h3>
+        <h3 id="goalTitle">Target Tabungan Baru</h3>
         <p class="sub">Hanya catatan kemajuan, tidak mengubah saldo.</p>
         <form id="goalForm">
           <div class="field">
-            <label for="gName">Nama target</label>
+            <label for="gName">Nama Target</label>
             <input id="gName" type="text" placeholder="cth. Liburan, Motor baru" maxlength="60" />
           </div>
           <div class="field">
-            <label for="gTarget">Jumlah target</label>
+            <label for="gTarget">Jumlah Target</label>
             <div class="rp"><span>Rp</span><input id="gTarget" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
           </div>
           <div class="field">
-            <label for="gSaved">Sudah terkumpul</label>
+            <label for="gSaved">Sudah Terkumpul</label>
             <div class="rp"><span>Rp</span><input id="gSaved" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
           </div>
           <div class="sheet-actions">
             <button class="btn-cancel" type="button" id="btnGoalCancel">Batal</button>
             <button class="btn-save" type="submit" id="btnGoalSave">Simpan</button>
           </div>
-          <button class="btn-del" type="button" id="btnGoalDelete" hidden>Hapus target ini</button>
+          <button class="btn-del" type="button" id="btnGoalDelete" hidden>Hapus Target Ini</button>
         </form>
       </div>
     </div>
@@ -1188,11 +1195,11 @@
     <!-- Tambah tabungan -->
     <div class="overlay" id="goalSaveOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="goalSaveTitle">
-        <h3 id="goalSaveTitle">Tambah tabungan</h3>
+        <h3 id="goalSaveTitle">Tambah Tabungan</h3>
         <p class="sub goal-name" id="goalSaveName"></p>
         <form id="goalSaveForm">
           <div class="field">
-            <label for="gsAmount">Jumlah tabungan</label>
+            <label for="gsAmount">Jumlah Tabungan</label>
             <div class="rp"><span>Rp</span><input id="gsAmount" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
           </div>
           <div class="sheet-actions">
@@ -1206,15 +1213,15 @@
     <!-- Utang & piutang -->
     <div class="overlay" id="debtOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="debtTitle">
-        <h3 id="debtTitle">Utang / piutang baru</h3>
+        <h3 id="debtTitle">Utang / Piutang Baru</h3>
         <p class="sub">Piutang: orang lain berutang kepadamu. Utang: kamu berutang ke orang lain. Hanya catatan, tidak mengubah saldo.</p>
-        <div class="seg" role="group" aria-label="Jenis utang piutang">
+        <div class="seg" role="group" aria-label="Jenis Utang Piutang">
           <button type="button" id="dSegPiutang">Piutang</button>
           <button type="button" id="dSegUtang">Utang</button>
         </div>
         <form id="debtForm">
           <div class="field">
-            <label for="dName">Nama orang</label>
+            <label for="dName">Nama Orang</label>
             <input id="dName" type="text" placeholder="cth. Budi" maxlength="60" />
           </div>
           <div class="field">
@@ -1222,22 +1229,22 @@
             <div class="rp"><span>Rp</span><input id="dAmount" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
           </div>
           <div class="field">
-            <label for="dPaid">Sudah dibayar</label>
+            <label for="dPaid">Sudah Dibayar</label>
             <div class="rp"><span>Rp</span><input id="dPaid" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
           </div>
           <div class="field">
-            <label for="dDue">Jatuh tempo (boleh kosong)</label>
+            <label for="dDue">Jatuh Tempo (Boleh Kosong)</label>
             <input id="dDue" type="date" />
           </div>
           <div class="field">
-            <label for="dNote">Keterangan (boleh kosong)</label>
+            <label for="dNote">Keterangan (Boleh Kosong)</label>
             <input id="dNote" type="text" placeholder="cth. Pinjam untuk modal" maxlength="80" />
           </div>
           <div class="sheet-actions">
             <button class="btn-cancel" type="button" id="btnDebtCancel">Batal</button>
             <button class="btn-save" type="submit" id="btnDebtSave">Simpan</button>
           </div>
-          <button class="btn-del" type="button" id="btnDebtDelete" hidden>Hapus catatan ini</button>
+          <button class="btn-del" type="button" id="btnDebtDelete" hidden>Hapus Catatan Ini</button>
         </form>
       </div>
     </div>
@@ -1245,11 +1252,11 @@
     <!-- Catat pembayaran utang/piutang -->
     <div class="overlay" id="debtPayOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="debtPayTitle">
-        <h3 id="debtPayTitle">Catat pembayaran</h3>
+        <h3 id="debtPayTitle">Catat Pembayaran</h3>
         <p class="sub debt-name" id="debtPayName"></p>
         <form id="debtPayForm">
           <div class="field">
-            <label for="dpAmount">Jumlah pembayaran</label>
+            <label for="dpAmount">Jumlah Pembayaran</label>
             <div class="rp"><span>Rp</span><input id="dpAmount" class="amt-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
           </div>
           <div class="sheet-actions">
@@ -1343,145 +1350,145 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       };
       function catEn(name) { return CAT_EN[name] || name; }
       var I18N = {
-        "Memuat aplikasi": "Loading app",
-        "Memeriksa sesi masuk…": "Checking your session…",
+        "Memuat Aplikasi": "Loading App",
+        "Memeriksa Sesi Masuk…": "Checking Your Session…",
         "Pencatatan Keuangan": "Finance Tracker",
         "Kode verifikasi akan dikirim ke email.": "A verification code will be sent to your email.",
-        "Kata sandi": "Password",
+        "Kata Sandi": "Password",
         "cth. faris": "e.g. faris",
-        "Minimal 6 karakter": "At least 6 characters",
-        "Daftar": "Sign up",
+        "Minimal 6 Karakter": "At Least 6 Characters",
+        "Daftar": "Sign Up",
         "Sudah punya akun?": "Already have an account?",
-        "Masuk": "Log in",
+        "Masuk": "Log In",
         "Keluar": "Expenses",
-        "Lanjutkan tanpa akun": "Continue without an account",
+        "Lanjutkan Tanpa Akun": "Continue Without An Account",
         "Masuk dengan email dan kata sandi.": "Log in with your email and password.",
-        "Masukkan kata sandi": "Enter your password",
-        "Lupa kata sandi?": "Forgot password?",
+        "Masukkan Kata Sandi": "Enter Your Password",
+        "Lupa Kata Sandi?": "Forgot Password?",
         "Belum punya akun?": "Don't have an account?",
-        "Lupa kata sandi": "Forgot password",
+        "Lupa Kata Sandi": "Forgot Password",
         "Tautan reset akan dikirim ke email.": "A reset link will be sent to your email.",
-        "Kirim Tautan Reset": "Send reset link",
+        "Kirim Tautan Reset": "Send Reset Link",
         "Sudah ingat kata sandi?": "Remember your password?",
-        "Kata sandi baru": "New password",
+        "Kata Sandi Baru": "New Password",
         "Buat kata sandi baru untuk akun ini.": "Create a new password for this account.",
-        "Ulangi kata sandi baru": "Repeat new password",
+        "Ulangi Kata Sandi Baru": "Repeat New Password",
         "Kode 6 digit telah dikirim ke": "A 6-digit code has been sent to",
-        "Kode verifikasi": "Verification code",
+        "Kode Verifikasi": "Verification Code",
         "Verifikasi": "Verify",
         "Belum menerima kode?": "Didn't receive the code?",
-        "Kirim ulang kode": "Resend code",
+        "Kirim Ulang Kode": "Resend Code",
         "Kembali": "Back",
-        "Masuk sekarang": "Log in now",
+        "Masuk Sekarang": "Log In Now",
         "Email ini sudah terdaftar. Silakan masuk.": "This email is already registered. Please log in.",
         "Masukkan kode 6 digit dari email.": "Enter the 6-digit code from your email.",
         "Kode salah atau sudah kedaluwarsa.": "That code is wrong or has expired.",
         "Email belum terverifikasi. Masukkan kode verifikasi atau kirim ulang kode.": "Your email isn't verified yet. Enter the verification code or resend the code.",
         "Memverifikasi…": "Verifying…",
-        "Mengirim ulang…": "Resending…",
-        "Belum masuk": "Not signed in",
+        "Mengirim Ulang…": "Resending…",
+        "Belum Masuk": "Not Signed In",
         "Masuk untuk menyinkronkan catatan.": "Log in to sync your records.",
-        "Masuk / Daftar": "Log in / Sign up",
-        "Ringkasan keuangan": "Financial summary",
+        "Masuk / Daftar": "Log In / Sign Up",
+        "Ringkasan Keuangan": "Financial Summary",
         "Saldo": "Balance",
-        "Total keseluruhan": "Overall total",
-        "semua bulan": "all months",
-        "Bulan sebelumnya": "Previous month",
-        "Bulan berikutnya": "Next month",
-        "Total bulan ini": "This Month's Total",
-        "Scan resi": "Scan receipt",
-        "Pilih foto resi": "Choose receipt photo",
-        "Catat manual": "Add manually",
-        "Pengeluaran terbesar": "Biggest expenses",
-        "Transaksi terakhir": "Latest transactions",
-        "Lihat semua": "See all",
-        "Cari keterangan atau kategori…": "Search description or category…",
-        "Cari catatan": "Search records",
-        "Filter catatan": "Filter records",
+        "Total Keseluruhan": "Overall Total",
+        "· Semua Bulan": "· All Months",
+        "Bulan Sebelumnya": "Previous Month",
+        "Bulan Berikutnya": "Next Month",
+        "Total Bulan Ini": "This Month's Total",
+        "Scan Resi": "Scan Receipt",
+        "Pilih Foto Resi": "Choose Receipt Photo",
+        "Catat Manual": "Add Manually",
+        "Pengeluaran Terbesar": "Biggest Expenses",
+        "Transaksi Terakhir": "Latest Transactions",
+        "Lihat Semua": "See All",
+        "Cari Keterangan Atau Kategori…": "Search Description Or Category…",
+        "Cari Catatan": "Search Records",
+        "Filter Catatan": "Filter Records",
         "Semua": "All",
         "Statistik": "Statistics",
-        "Total per bulan": "Totals by month",
-        "Catatan berulang": "Recurring records",
+        "Total Per Bulan": "Totals By Month",
+        "Catatan Berulang": "Recurring Records",
         "+ Tambah": "+ Add",
         "Unduh CSV": "Download CSV",
         "Unduh catatan dalam format CSV.": "Download records as CSV.",
         "Beranda": "Home",
         "Riwayat": "History",
-        "Navigasi utama": "Main navigation",
+        "Navigasi Utama": "Main Navigation",
         "Profil": "Profile",
         "Bahasa": "Language",
-        "Pilih bahasa": "Choose language",
+        "Pilih Bahasa": "Choose Language",
         "Tampilan": "Appearance",
-        "Mode terang": "Light mode",
-        "Mode gelap": "Dark mode",
+        "Mode Terang": "Light Mode",
+        "Mode Gelap": "Dark Mode",
         "Catatan tersimpan di perangkat ini.": "Records are saved on this device.",
-        "Tambah foto profil": "Add profile photo",
-        "Ubah foto profil": "Change profile photo",
-        "Foto profil": "Profile photo",
-        "Pilih dari galeri": "Choose from gallery",
-        "Hapus foto": "Remove photo",
-        "Pilih foto profil": "Choose profile photo",
+        "Tambah Foto Profil": "Add Profile Photo",
+        "Ubah Foto Profil": "Change Profile Photo",
+        "Foto Profil": "Profile Photo",
+        "Pilih Dari Galeri": "Choose From Gallery",
+        "Hapus Foto": "Remove Photo",
+        "Pilih Foto Profil": "Choose Profile Photo",
         "Foto profil tersimpan.": "Profile photo saved.",
         "Foto profil dihapus.": "Profile photo removed.",
         "Catatan Baru": "New Record",
         "Isi jumlah dan keterangannya, lalu simpan.": "Enter the amount and description, then save.",
-        "Jenis catatan": "Record type",
+        "Jenis Catatan": "Record Type",
         "Pengeluaran": "Expense",
         "Pemasukan": "Income",
-        "Foto resi terlampir": "Receipt photo attached",
+        "Foto Resi Terlampir": "Receipt Photo Attached",
         "Foto ini tersimpan bersama catatan ini.": "This photo is saved with this record.",
-        "Foto resi": "Receipt photo",
+        "Foto Resi": "Receipt Photo",
         "Jumlah": "Amount",
         "Kategori": "Category",
         "Tanggal": "Date",
         "Keterangan": "Description",
         "cth. Indomaret, Gaji bulan ini": "e.g. Indomaret, This month's salary",
-        "Rincian barang (boleh kosong)": "Item details (optional)",
-        "Rincian dari resi akan muncul di sini": "Receipt details will appear here",
+        "Rincian Barang (Boleh Kosong)": "Item Details (Optional)",
+        "Rincian Dari Resi Akan Muncul Di Sini": "Receipt Details Will Appear Here",
         "Batal": "Cancel",
         "Simpan": "Save",
-        "Hapus catatan ini": "Delete this record",
-        "Lihat teks hasil scan": "View scanned text",
-        "Memindai resi": "Scanning receipt",
+        "Hapus Catatan Ini": "Delete This Record",
+        "Lihat Teks Hasil Scan": "View Scanned Text",
+        "Memindai Resi": "Scanning Receipt",
         "Membaca Resi…": "Reading Receipt…",
         "Foto sedang dibaca otomatis. Total, tanggal, dan nama toko akan diisikan ke formulir.": "The photo is being read automatically. Total, date, and store name will be filled into the form.",
-        "Foto resi yang sedang dipindai": "Receipt photo being scanned",
+        "Foto Resi Yang Sedang Dipindai": "Receipt Photo Being Scanned",
         "Menyiapkan…": "Preparing…",
         "Batalkan": "Cancel",
         "Tutup": "Close",
         "Akun": "Account",
         "Masuk untuk menyinkronkan catatan. Foto resi tersimpan di perangkat ini.": "Log in to sync your records. Receipt photos stay on this device.",
-        "Masuk atau daftar": "Log in or sign up",
+        "Masuk Atau Daftar": "Log In Or Sign Up",
         "Nanti Saja": "Maybe Later",
         "Pengeluaran berulang diingatkan saat jatuh tempo; pemasukan berulang dibuat otomatis tiap bulan.": "Recurring expenses remind you when due; recurring income is created automatically every month.",
-        "Jenis catatan berulang": "Recurring record type",
+        "Jenis Catatan Berulang": "Recurring Record Type",
         "cth. Gaji, Listrik, Langganan internet": "e.g. Salary, Electricity, Internet subscription",
-        "Tanggal tiap bulan (1–31)": "Day of month (1–31)",
+        "Tanggal Tiap Bulan (1–31)": "Day Of Month (1–31)",
         "cth. 1": "e.g. 1",
         "Status": "Status",
         "Aktif": "Active",
         "Nonaktif": "Inactive",
-        "Hapus catatan berulang ini": "Delete this recurring record",
+        "Hapus Catatan Berulang Ini": "Delete This Recurring Record",
         "Belum ada catatan. Total tiap bulan akan muncul di sini.": "No records yet. Monthly totals will appear here.",
-        "· ditampilkan": "· shown",
+        "· Ditampilkan": "· Shown",
         "Selisih": "Difference",
-        "dari": "of",
-        "Belum ada catatan": "No records yet",
+        "Dari": "Of",
+        "Belum Ada Catatan": "No Records Yet",
         "Ketuk": "Tap",
         "untuk membaca struk belanja, atau": "to read a shopping receipt, or",
         "untuk mencatat sendiri.": "to add one yourself.",
         "Arus Kas 6 Bulan Terakhir": "Cash Flow, Last 6 Months",
         "Pengeluaran 6 Bulan Terakhir": "Expenses, Last 6 Months",
-        "total keluar": "total expenses",
-        "Grafik batang pengeluaran 6 bulan terakhir": "Bar chart of expenses for the last 6 months",
-        "Grafik arus kas masuk dan keluar 6 bulan terakhir": "Cash flow chart of income and expenses for the last 6 months",
-        "Tidak ketemu": "Not found",
+        "Total Keluar": "Total Expenses",
+        "Grafik Batang Pengeluaran 6 Bulan Terakhir": "Bar Chart Of Expenses For The Last 6 Months",
+        "Grafik Arus Kas Masuk Dan Keluar 6 Bulan Terakhir": "Cash Flow Chart Of Income And Expenses For The Last 6 Months",
+        "Tidak Ketemu": "Not Found",
         "Ada 1 catatan di": "There is 1 record in",
         "— saldo & total keseluruhan di atas menghitung semua bulan.": "— the balance & grand total above count all months.",
         "Tidak ada catatan pemasukan di bulan ini. Coba filter": "No income records this month. Try the",
         "Tidak ada catatan pengeluaran di bulan ini. Coba filter": "No expense records this month. Try the",
         "di atas.": "filter above.",
-        "Hari ini": "Today",
+        "Hari Ini": "Today",
         "Penyimpanan penuh — catatan baru mungkin tidak tersimpan.": "Storage is full — new records may not be saved.",
         "Ubah Catatan": "Edit Record",
         "Perbarui isian di bawah, lalu simpan.": "Update the fields below, then save.",
@@ -1492,12 +1499,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Catatan diperbarui.": "Record updated.",
         "Pemasukan tersimpan.": "Income saved.",
         "Pengeluaran tersimpan.": "Expense saved.",
-        "Ketuk sekali lagi untuk menghapus": "Tap once more to delete",
+        "Ketuk Sekali Lagi Untuk Menghapus": "Tap Once More To Delete",
         "Catatan dihapus.": "Record deleted.",
         "Belum ada catatan berulang. Ketuk": "No recurring records yet. Tap",
         "untuk gaji, tagihan, atau langganan yang rutin tiap bulan.": "for salary, bills, or subscriptions that repeat every month.",
-        "Ubah catatan berulang": "Edit recurring record",
-        "Catatan berulang baru": "New recurring record",
+        "Ubah Catatan Berulang": "Edit Recurring Record",
+        "Catatan Berulang Baru": "New Recurring Record",
         "Tanggal harus 1 sampai 31.": "The day must be between 1 and 31.",
         "Catatan berulang diperbarui.": "Recurring record updated.",
         "Catatan berulang tersimpan.": "Recurring record saved.",
@@ -1506,21 +1513,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Catatan berulang dinonaktifkan.": "Recurring record deactivated.",
         "Kategori Pengeluaran": "Expense Categories",
         "Kategori Pemasukan": "Income Categories",
-        "Nama kategori baru": "New category name",
+        "Nama Kategori Baru": "New Category Name",
         "Tambah": "Add",
         "Kategori bawaan tidak bisa dihapus. Menghapus kategori buatanmu tidak menghapus catatan yang sudah memakai kategori itu.": "Built-in categories can't be deleted. Deleting your own category doesn't delete records that already use it.",
         "Isi nama kategorinya dulu, ya.": "Enter the category name first.",
         "Kategori itu sudah ada.": "That category already exists.",
         "Belum ada catatan untuk diunduh.": "No records to download yet.",
         "File CSV diunduh.": "CSV file downloaded.",
-        "Menyiapkan mesin pembaca…": "Preparing the reader engine…",
-        "Menyiapkan data bahasa…": "Preparing language data…",
+        "Menyiapkan Mesin Pembaca…": "Preparing The Reader Engine…",
+        "Menyiapkan Data Bahasa…": "Preparing Language Data…",
         "Tulisan di resi kurang jelas terbaca. Isi jumlahnya secara manual, ya — foto resinya tetap terlampir.": "The receipt text wasn't clear enough. Enter the amount manually — the receipt photo is still attached.",
         "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "Automatic scanning couldn't read this receipt. Enter the amount manually — the receipt photo is attached.",
         "Foto tidak bisa dibuka. Coba foto lain.": "That photo couldn't be opened. Try another photo.",
         "Tersinkron": "Synced",
-        "Mode tanpa akun": "No-account mode",
-        "Ketuk lagi untuk keluar": "Tap again to log out",
+        "Mode Tanpa Akun": "No-Account Mode",
+        "Ketuk Lagi Untuk Keluar": "Tap Again To Log Out",
         "Menyinkronkan…": "Syncing…",
         "Sebagian catatan belum tersinkron.": "Some records haven't synced yet.",
         "Belum tersinkron. Catatan tersimpan di perangkat ini.": "Not synced yet. Records are saved on this device.",
@@ -1545,49 +1552,49 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Memproses…": "Processing…",
         "Kata sandi baru tersimpan.": "New password saved.",
         "Kata sandi baru tersimpan. Silakan masuk.": "New password saved. Please log in.",
-        "Sembunyikan saldo": "Hide balance",
-        "Tampilkan saldo": "Show balance",
-        "Pengingat tagihan": "Bill reminder",
-        "Sudah bayar": "Paid",
-        "Ingatkan besok": "Remind me tomorrow",
+        "Sembunyikan Saldo": "Hide Balance",
+        "Tampilkan Saldo": "Show Balance",
+        "Pengingat Tagihan": "Bill Reminder",
+        "Sudah Bayar": "Paid",
+        "Ingatkan Besok": "Remind Me Tomorrow",
         "Pembayaran tercatat.": "Payment recorded.",
         "Baik, diingatkan besok.": "Okay, I'll remind you tomorrow.",
-        "Target tabungan": "Savings goals",
-        "Utang & piutang": "Debts & receivables",
+        "Target Tabungan": "Savings Goals",
+        "Utang & Piutang": "Debts & Receivables",
         "Belum ada target tabungan. Ketuk": "No savings goals yet. Tap",
         "untuk membuat target, misalnya Rp 1.000.000.": "to create a goal, e.g. Rp 1,000,000.",
         "Belum ada utang atau piutang. Ketuk": "No debts or receivables yet. Tap",
         "untuk mencatat siapa berutang kepadamu atau sebaliknya.": "to record who owes you or the other way around.",
         "Nabung": "Save",
-        "Target tercapai": "Goal reached",
+        "Target Tercapai": "Goal Reached",
         "Piutang": "Receivable",
         "Utang": "Debt",
         "Lunas": "Settled",
-        "Catat bayar": "Record payment",
-        "Total piutang": "Total receivable",
-        "Total utang": "Total debt",
-        "Target tabungan baru": "New savings goal",
-        "Ubah target tabungan": "Edit savings goal",
+        "Catat Bayar": "Record Payment",
+        "Total Piutang": "Total Receivable",
+        "Total Utang": "Total Debt",
+        "Target Tabungan Baru": "New Savings Goal",
+        "Ubah Target Tabungan": "Edit Savings Goal",
         "Hanya catatan kemajuan, tidak mengubah saldo.": "Progress tracking only; it doesn't change your balance.",
-        "Nama target": "Goal name",
+        "Nama Target": "Goal Name",
         "cth. Liburan, Motor baru": "e.g. Vacation, New motorbike",
-        "Jumlah target": "Target amount",
-        "Sudah terkumpul": "Already saved",
-        "Hapus target ini": "Delete this goal",
-        "Tambah tabungan": "Add savings",
-        "Jumlah tabungan": "Savings amount",
-        "Utang / piutang baru": "New debt / receivable",
-        "Ubah utang / piutang": "Edit debt / receivable",
+        "Jumlah Target": "Target Amount",
+        "Sudah Terkumpul": "Already Saved",
+        "Hapus Target Ini": "Delete This Goal",
+        "Tambah Tabungan": "Add Savings",
+        "Jumlah Tabungan": "Savings Amount",
+        "Utang / Piutang Baru": "New Debt / Receivable",
+        "Ubah Utang / Piutang": "Edit Debt / Receivable",
         "Piutang: orang lain berutang kepadamu. Utang: kamu berutang ke orang lain. Hanya catatan, tidak mengubah saldo.": "Receivable: someone owes you. Debt: you owe someone. Tracking only; it doesn't change your balance.",
-        "Jenis utang piutang": "Debt or receivable type",
-        "Nama orang": "Person's name",
+        "Jenis Utang Piutang": "Debt Or Receivable Type",
+        "Nama Orang": "Person's Name",
         "cth. Budi": "e.g. Budi",
-        "Sudah dibayar": "Already paid",
-        "Jatuh tempo (boleh kosong)": "Due date (optional)",
-        "Keterangan (boleh kosong)": "Description (optional)",
+        "Sudah Dibayar": "Already Paid",
+        "Jatuh Tempo (Boleh Kosong)": "Due Date (Optional)",
+        "Keterangan (Boleh Kosong)": "Description (Optional)",
         "cth. Pinjam untuk modal": "e.g. Borrowed for capital",
-        "Catat pembayaran": "Record payment",
-        "Jumlah pembayaran": "Payment amount",
+        "Catat Pembayaran": "Record Payment",
+        "Jumlah Pembayaran": "Payment Amount",
         "Target tabungan tersimpan.": "Savings goal saved.",
         "Target tabungan diperbarui.": "Savings goal updated.",
         "Target tabungan dihapus.": "Savings goal deleted.",
@@ -1598,17 +1605,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Isi nama targetnya dulu, ya.": "Enter the goal name first.",
         "Isi nama orangnya dulu, ya.": "Enter the person's name first.",
         "Jumlah target harus lebih dari 0.": "The target amount must be more than 0.",
-        "Pembayaran tagihan": "Bill payment"
+        "Pembayaran Tagihan": "Bill Payment"
       };
       var I18N_PATTERNS = [
-        [/^Lihat riwayat (.+)$/, "View history for $1"],
-        [/^Diagram lingkaran pengeluaran per kategori (.+)$/, "Spending by category pie chart for $1"],
-        [/^Hallo (.+), selamat datang kembali$/, "Hello $1, welcome back"],
-        [/^Hallo (.+), selamat datang$/, "Hello $1, welcome"],
-        [/^(\d+) catatan$/, "$1 records"],
-        [/^· (\d+) catatan$/, "· $1 records"],
+        [/^Lihat Riwayat (.+)$/, "View History For $1"],
+        [/^Diagram Lingkaran Pengeluaran Per Kategori (.+)$/, "Spending By Category Pie Chart For $1"],
+        [/^Hallo (.+), Selamat Datang Kembali$/, "Hello $1, Welcome Back"],
+        [/^Hallo (.+), Selamat Datang$/, "Hello $1, Welcome"],
+        [/^(\d+) Catatan$/, "$1 Records"],
+        [/^· (\d+) Catatan$/, "· $1 Records"],
         [/^Lihat (.+)$/, "View $1"],
-        [/^Tidak ada catatan di (.+)$/, "No records in $1"],
+        [/^Tidak Ada Catatan Di (.+)$/, "No Records In $1"],
         [/^Belum ada pengeluaran di (.+) untuk diagram kategori\.$/, "No expenses in $1 for the category chart."],
         [/^Belum ada pengeluaran di (.+)\. Ketuk$/, "No expenses in $1. Tap"],
         [/^Belum ada pengeluaran di (.+)\.$/, "No expenses in $1."],
@@ -1617,39 +1624,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         [/^Total (Rp [\d.,]+) · batang hijau tua = (.+)$/, "Total $1 · dark green bar = $2"],
         [/^Kategori “(.+)” ditambahkan\.$/, "Category “$1” added."],
         [/^Kategori “(.+)” dihapus\.$/, "Category “$1” deleted."],
-        [/^Hapus kategori (.+)$/, function (m) { return "Delete category " + catEn(m[1]); }],
-        [/^Nama kategori baru kategori pengeluaran$/, "New expense category name"],
-        [/^Nama kategori baru kategori pemasukan$/, "New income category name"],
+        [/^Hapus Kategori (.+)$/, function (m) { return "Delete Category " + catEn(m[1]); }],
+        [/^Nama Kategori Baru Kategori Pengeluaran$/, "New Expense Category Name"],
+        [/^Nama Kategori Baru Kategori Pemasukan$/, "New Income Category Name"],
         [/^Ubah (.+)$/, "Edit $1"],
         [/^(\d+) catatan berulang dibuat otomatis\.$/, "$1 recurring records created automatically."],
-        [/^Membaca tulisan di resi… (\d+)%$/, "Reading the receipt text… $1%"],
+        [/^Membaca Tulisan Di Resi… (\d+)%$/, "Reading The Receipt Text… $1%"],
         [/^Resi terbaca: total (Rp [\d.,]+)\. Periksa dulu — ubah kalau ada yang salah, lalu simpan\.$/, "Receipt read: total $1. Please check first — fix anything wrong, then save."],
         [/^Tautan reset telah dikirim ke (.+)\.$/, "A reset link has been sent to $1."],
         [/^Kode verifikasi telah dikirim ke (.+)\.$/, "A verification code has been sent to $1."],
         [/^Kode baru telah dikirim ke (.+)\.$/, "A new code has been sent to $1."],
-        [/^Kirim ulang kode \((\d+) dtk\)$/, "Resend code ($1s)"],
+        [/^Kirim Ulang Kode \((\d+) dtk\)$/, "Resend Code ($1s)"],
         [/^Halo, tagihan (.+) sebesar (Rp [\d.,]+|Rp •+) jatuh tempo hari ini\. Jangan lupa dibayar ya\.$/, "Hi, your $1 bill of $2 is due today. Don't forget to pay it."],
         [/^Halo, tagihan (.+) sebesar (Rp [\d.,]+|Rp •+) jatuh tempo (\d+) hari lalu\. Jangan lupa dibayar ya\.$/, function (m) {
           return "Hi, your " + m[1] + " bill of " + m[2] + " was due " + m[3] + (m[3] === "1" ? " day" : " days") + " ago. Don't forget to pay it.";
         }],
-        [/^Terlambat (\d+) hari$/, function (m) { return m[1] + (m[1] === "1" ? " day late" : " days late"); }],
-        [/^Kurang (Rp [\d.,]+|Rp •+)$/, "$1 to go"],
-        [/^(Rp [\d.,]+|Rp •+) dari (Rp [\d.,]+|Rp •+)$/, "$1 of $2"],
-        [/^Sisa (Rp [\d.,]+|Rp •+)$/, "$1 left"],
-        [/^Jatuh tempo (.+)$/, "Due $1"],
-        [/^(.+?) · tiap tanggal (\d+)( · nonaktif)?( · belum dibayar)?( · berikutnya (.+))?$/, function (m) {
+        [/^Terlambat (\d+) Hari$/, function (m) { return m[1] + (m[1] === "1" ? " Day Late" : " Days Late"); }],
+        [/^Kurang (Rp [\d.,]+|Rp •+)$/, "$1 To Go"],
+        [/^(Rp [\d.,]+|Rp •+) Dari (Rp [\d.,]+|Rp •+)$/, "$1 Of $2"],
+        [/^Sisa (Rp [\d.,]+|Rp •+)$/, "$1 Left"],
+        [/^Jatuh Tempo (.+)$/, "Due $1"],
+        [/^(.+?) · Tiap Tanggal (\d+)( · Nonaktif)?( · Belum Dibayar)?( · Berikutnya (.+))?$/, function (m) {
           if (!(m[1] in CAT_EN)) return null;
-          return CAT_EN[m[1]] + " · on day " + m[2] + " every month" + (m[3] ? " · inactive" : "") +
-            (m[4] ? " · unpaid" : "") + (m[6] ? " · next " + m[6] : "");
+          return CAT_EN[m[1]] + " · On Day " + m[2] + " Every Month" + (m[3] ? " · Inactive" : "") +
+            (m[4] ? " · Unpaid" : "") + (m[6] ? " · Next " + m[6] : "");
         }],
         [/^(.+?) · (.+)$/, function (m) {
           if (!(m[1] in CAT_EN)) return null;
-          return CAT_EN[m[1]] + " · " + (m[2] === "Catatan berulang" ? "Recurring record" : m[2]);
+          return CAT_EN[m[1]] + " · " + (m[2] === "Catatan Berulang" ? "Recurring Record" : m[2]);
         }]
       ];
       function translateCore(core, el) {
         if (el && el.closest) {
-          if (core === "Keluar" && el.closest("#btnAccount2")) return "Log out";
+          if (core === "Keluar" && el.closest("#btnAccount2")) return "Log Out";
           if (core === "Masuk" && el.closest(".chip, .mr-io, .legend-inline")) return "Income";
         }
         if (core in I18N) return I18N[core];
@@ -1897,7 +1904,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
         var saldo = totalIn - totalOut;
         $("saldoVal").textContent = hideBalance ? money(saldo) : (saldo < 0 ? "− " : "") + fmtRp(saldo);
-        $("saldoSub").textContent = txs.length ? txs.length + " catatan" : "Belum ada catatan";
+        $("saldoSub").textContent = txs.length ? txs.length + " Catatan" : "Belum Ada Catatan";
         $("allInVal").textContent = money(totalIn);
         $("allOutVal").textContent = money(totalOut);
         $("inVal").textContent = money(mIn);
@@ -1906,7 +1913,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         $("outSub").textContent = monthFmt.format(viewMonth);
         $("monthName").textContent = monthFmt.format(viewMonth);
         var mn2 = $("monthName2"); if (mn2) mn2.textContent = monthFmt.format(viewMonth);
-        $("monthTotalTitle").textContent = "Total " + monthFmt.format(viewMonth);
+        var nowD = new Date();
+        $("monthTotalTitle").textContent =
+          (viewMonth.getFullYear() === nowD.getFullYear() && viewMonth.getMonth() === nowD.getMonth())
+            ? "Total Bulan Ini"
+            : "Total " + monthFmt.format(viewMonth);
         renderBills();
         renderGoals();
         renderDebts();
@@ -1950,10 +1961,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var net = m.inSum - m.outSum;
           var active = m.key === viewKey;
           return '<button class="month-row' + (active ? " active" : "") + '" type="button" data-month="' + m.key + '"' +
-            ' aria-label="Lihat riwayat ' + esc(monthFmt.format(m.date)) + '">' +
+            ' aria-label="Lihat Riwayat ' + esc(monthFmt.format(m.date)) + '">' +
             '<span class="mr-top"><span class="mr-name">' + esc(monthFmt.format(m.date)) +
-            ' <span class="mr-count">· ' + m.count + ' catatan</span>' +
-            (active ? ' <span class="mr-active-tag">· ditampilkan</span>' : "") + '</span>' +
+            ' <span class="mr-count">· ' + m.count + ' Catatan</span>' +
+            (active ? ' <span class="mr-active-tag">· Ditampilkan</span>' : "") + '</span>' +
             '<span class="mr-net ' + (net > 0 ? "pos" : net < 0 ? "neg" : "") + '">' +
             (net > 0 ? "+ " : net < 0 ? "− " : "") + fmtRp(net) +
             '<span class="mr-chev" aria-hidden="true"> ›</span></span></span>' +
@@ -1985,7 +1996,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           '<span class="tx-meta" style="display:block">' + esc(t.category) +
           (showDate ? " · " + esc(shortFmt.format(new Date(t.date + "T00:00:00"))) : "") + '</span></span>' +
           '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
-          (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto resi" data-photo="' + t.id + '" />' : '') +
+          (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto Resi" data-photo="' + t.id + '" />' : '') +
           '</button>';
       }
       function bindTxRows(container) {
@@ -2012,8 +2023,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }).slice(0, 5);
         recent.innerHTML = last.length
           ? '<div class="tx-list">' + last.map(function (t) { return txRowHtml(t, true); }).join("") + '</div>'
-          : '<div class="card big-empty"><div class="t">Belum ada catatan</div>' +
-            '<div class="s">Ketuk <b>Scan resi</b> untuk membaca struk belanja, atau <b>Catat manual</b> untuk mencatat sendiri.</div></div>';
+          : '<div class="card big-empty"><div class="t">Belum Ada Catatan</div>' +
+            '<div class="s">Ketuk <b>Scan Resi</b> untuk membaca struk belanja, atau <b>Catat Manual</b> untuk mencatat sendiri.</div></div>';
         bindTxRows(top); bindTxRows(recent);
       }
 
@@ -2051,7 +2062,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             (isView ? "800" : "600") + '" fill="' + (isView ? "var(--ink)" : "var(--muted)") + '">' +
             esc(shortMonth.format(m.date)) + '</text>';
         }).join("");
-        var barSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik batang pengeluaran 6 bulan terakhir">' +
+        var barSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik Batang Pengeluaran 6 Bulan Terakhir">' +
           '<line x1="6" y1="' + base + '" x2="' + (W - 6) + '" y2="' + base + '" stroke="var(--line)" stroke-width="1.5"></line>' + bars + '</svg>';
         var total6 = months.reduce(function (a, m) { return a + m.out; }, 0);
         /* Arus kas: batang berpasangan masuk (hijau) vs keluar (merah). */
@@ -2068,7 +2079,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             (idx === 5 ? "800" : "600") + '" fill="' + (idx === 5 ? "var(--ink)" : "var(--muted)") + '">' +
             esc(shortMonth.format(m.date)) + '</text>';
         }).join("");
-        var cfSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik arus kas masuk dan keluar 6 bulan terakhir">' +
+        var cfSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik Arus Kas Masuk Dan Keluar 6 Bulan Terakhir">' +
           '<line x1="6" y1="' + base + '" x2="' + (W - 6) + '" y2="' + base + '" stroke="var(--line)" stroke-width="1.5"></line>' + cfBars + '</svg>';
         var html = '<div class="chart-title">Arus Kas 6 Bulan Terakhir</div>' +
           '<div class="legend-inline"><span><span class="dot in"></span>Masuk</span><span><span class="dot out"></span>Keluar</span></div>' +
@@ -2100,10 +2111,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               '<span class="legend-val">' + fmtRp(row.val) + '</span>' +
               '<span class="legend-pct">' + Math.round(row.val / mOut * 100) + '%</span></div>';
           }).join("");
-          html += '<div class="donut-wrap"><svg viewBox="0 0 132 132" role="img" aria-label="Diagram lingkaran pengeluaran per kategori ' +
+          html += '<div class="donut-wrap"><svg viewBox="0 0 132 132" role="img" aria-label="Diagram Lingkaran Pengeluaran Per Kategori ' +
             esc(monthFmt.format(viewMonth)) + '">' + segs +
             '<text x="66" y="63" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">' + fmtCompact(mOut) + '</text>' +
-            '<text x="66" y="79" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">total keluar</text></svg>' +
+            '<text x="66" y="79" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">Total Keluar</text></svg>' +
             '<div class="donut-legend">' + legend + '</div></div>';
         } else {
           html += '<div class="empty-note">Belum ada pengeluaran di ' + monthFmt.format(viewMonth) + ' untuk diagram kategori.</div>';
@@ -2148,14 +2159,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var otherMonths = Object.keys(others).sort().reverse().map(function (k) { return others[k]; });
           var title, sub, jumps = "";
           if (searchQuery) {
-            title = "Tidak ketemu";
+            title = "Tidak Ketemu";
             sub = "Tidak ada catatan yang cocok dengan pencarianmu di " + monthLabel + ". Coba kata lain atau ganti bulan.";
           } else if (!txs.length) {
-            title = "Belum ada catatan";
+            title = "Belum Ada Catatan";
             sub = "Ketuk <b>Scan Resi</b> untuk membaca struk belanja, atau <b>Catat Manual</b> untuk mencatat sendiri.";
           } else if (otherMonths.length) {
             var totalOther = otherMonths.reduce(function (a, m) { return a + m.count; }, 0);
-            title = "Tidak ada catatan di " + monthLabel;
+            title = "Tidak Ada Catatan Di " + monthLabel;
             sub = (totalOther === 1 && otherMonths.length === 1)
               ? "Ada 1 catatan di <b>" + monthFmt.format(otherMonths[0].date) + "</b> — saldo &amp; total keseluruhan di atas menghitung semua bulan."
               : "Ada " + totalOther + " catatan di bulan lain — saldo & total keseluruhan di atas menghitung semua bulan.";
@@ -2164,7 +2175,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                 monthFmt.format(m.date) + (m.count > 1 ? " (" + m.count + ")" : "") + "</button>";
             }).join("") + "</div>";
           } else {
-            title = "Tidak ada catatan di " + monthLabel;
+            title = "Tidak Ada Catatan Di " + monthLabel;
             sub = "Tidak ada catatan " + (filter === "in" ? "pemasukan" : "pengeluaran") +
               " di bulan ini. Coba filter <b>Semua</b> di atas.";
           }
@@ -2185,7 +2196,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var net = 0;
           group.forEach(function (t) { net += t.type === "in" ? t.amount : -t.amount; });
           var d = new Date(lastDay + "T00:00:00");
-          var label = lastDay === todayIso() ? "Hari ini" : dayFmt.format(d);
+          var label = lastDay === todayIso() ? "Hari Ini" : dayFmt.format(d);
           html += '<div class="day-head"><span class="d">' + esc(label) + '</span><span class="net">' +
             (net >= 0 ? "+ " : "− ") + fmtRp(net) + '</span></div><div class="tx-list">';
           group.forEach(function (t) {
@@ -2195,7 +2206,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               '<span class="tx-meta" style="display:block">' + esc(t.category) +
               (t.detail ? " · " + esc(t.detail.split("\n")[0]) : "") + '</span></span>' +
               '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
-              (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto resi" data-photo="' + t.id + '" />' : '') +
+              (t.receipt ? '<img class="tx-thumb" src="' + t.receipt + '" alt="Foto Resi" data-photo="' + t.id + '" />' : '') +
               '</button>';
           });
           html += '</div>';
@@ -2267,7 +2278,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         opts = opts || {};
         deleteArmed = false;
         var del = $("btnDelete");
-        del.hidden = true; del.classList.remove("confirm"); del.textContent = "Hapus catatan ini";
+        del.hidden = true; del.classList.remove("confirm"); del.textContent = "Hapus Catatan Ini";
         $("rawBox").hidden = true;
         $("formBanner").hidden = true;
         formReceipt = null;
@@ -2360,7 +2371,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!deleteArmed) {
           deleteArmed = true;
           this.classList.add("confirm");
-          this.textContent = "Ketuk sekali lagi untuk menghapus";
+          this.textContent = "Ketuk Sekali Lagi Untuk Menghapus";
           return;
         }
         var deletedId = editingId;
@@ -2417,8 +2428,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           return '<div class="rec-row' + (r.active ? "" : " off") + '">' +
             '<button class="rec-main" type="button" data-rec="' + r.id + '" aria-label="Ubah ' + esc(r.note || r.category) + '">' +
             '<span class="rec-note" style="display:block">' + esc(r.note || r.category) + '</span>' +
-            '<span class="rec-meta" style="display:block">' + esc(r.category) + ' · tiap tanggal ' + r.day +
-            (r.active ? "" : " · nonaktif") + recBillMeta(r) + '</span></button>' +
+            '<span class="rec-meta" style="display:block">' + esc(r.category) + ' · Tiap Tanggal ' + r.day +
+            (r.active ? "" : " · Nonaktif") + recBillMeta(r) + '</span></button>' +
             '<span class="rec-amt ' + r.type + '">' + (r.type === "in" ? "+ " : "− ") + fmtRp(r.amount) + '</span>' +
             '<button class="toggle-btn' + (r.active ? " on" : "") + '" type="button" data-rec-toggle="' + r.id +
             '" aria-pressed="' + (r.active ? "true" : "false") + '">' + (r.active ? "Aktif" : "Nonaktif") + '</button></div>';
@@ -2465,9 +2476,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function openRecForm(r) {
         recDeleteArmed = false;
         var del = $("btnRecDelete");
-        del.hidden = !r; del.classList.remove("confirm"); del.textContent = "Hapus catatan berulang ini";
+        del.hidden = !r; del.classList.remove("confirm"); del.textContent = "Hapus Catatan Berulang Ini";
         recEditingId = r ? r.id : null;
-        $("recTitle").textContent = r ? "Ubah catatan berulang" : "Catatan berulang baru";
+        $("recTitle").textContent = r ? "Ubah Catatan Berulang" : "Catatan Berulang Baru";
         setRecType(r ? r.type : "out");
         $("rAmount").value = r && r.amount ? r.amount.toLocaleString(numLocale()) : "";
         fillCategories($("rCategory"), recType, r ? r.category : undefined);
@@ -2519,7 +2530,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!recDeleteArmed) {
           recDeleteArmed = true;
           this.classList.add("confirm");
-          this.textContent = "Ketuk sekali lagi untuk menghapus";
+          this.textContent = "Ketuk Sekali Lagi Untuk Menghapus";
           return;
         }
         var id = recEditingId;
@@ -2535,7 +2546,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* Buat catatan pemasukan bulan ini yang sudah jatuh tempo dan
          belum dibuat. Pengeluaran berulang (tagihan) TIDAK dibuat
          otomatis: pengguna diingatkan saat jatuh tempo dan
-         pengeluarannya tercatat setelah mengetuk "Sudah bayar"
+         pengeluarannya tercatat setelah mengetuk "Sudah Bayar"
          (lihat renderBills), supaya tidak tercatat dua kali.
          Tanggal 29–31 di bulan pendek jatuh di hari terakhir bulan itu.
          Catatan yang sama persis (tanggal, jenis, jumlah, kategori,
@@ -2561,7 +2572,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           if (exists) { cloudSaveRecurring(r); return; }
           var tx = {
             id: newUuid(), type: r.type, amount: r.amount, category: r.category,
-            date: dueIso, note: r.note || r.category, detail: "Catatan berulang",
+            date: dueIso, note: r.note || r.category, detail: "Catatan Berulang",
             receipt: null, createdAt: Date.now()
           };
           txs.push(tx);
@@ -2582,7 +2593,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!b) return;
         b.innerHTML = hideBalance ? ICON_EYE_OFF : ICON_EYE;
         b.setAttribute("aria-pressed", hideBalance ? "true" : "false");
-        b.setAttribute("aria-label", hideBalance ? "Tampilkan saldo" : "Sembunyikan saldo");
+        b.setAttribute("aria-label", hideBalance ? "Tampilkan Saldo" : "Sembunyikan Saldo");
         document.body.classList.toggle("saldo-hidden", hideBalance);
       }
       $("btnEye").addEventListener("click", function () {
@@ -2595,9 +2606,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* ---------------- pengingat tagihan ----------------
          Dari catatan berulang pengeluaran yang aktif. Saat aplikasi
          dibuka di hari jatuh tempo (atau sesudahnya, bila belum
-         dibayar) muncul pengingat di Beranda. "Sudah bayar" mencatat
+         dibayar) muncul pengingat di Beranda. "Sudah Bayar" mencatat
          pengeluarannya hari ini dan jatuh tempo berikutnya pindah ke
-         bulan depan; "Ingatkan besok" menunda pengingatnya sehari. */
+         bulan depan; "Ingatkan Besok" menunda pengingatnya sehari. */
       function dueDateFor(r, year, monthIndex) {
         var lastDay = new Date(year, monthIndex + 1, 0).getDate();
         return new Date(year, monthIndex, Math.min(r.day, lastDay));
@@ -2644,8 +2655,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       function recBillMeta(r) {
         if (!r.active || r.type !== "out") return "";
-        if (outstandingDue(r)) return " · belum dibayar";
-        return " · berikutnya " + shortFmt.format(nextDueDate(r));
+        if (outstandingDue(r)) return " · Belum Dibayar";
+        return " · Berikutnya " + shortFmt.format(nextDueDate(r));
       }
       var ICON_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 22a2.2 2.2 0 0 0 4 0"/></svg>';
       function renderBills() {
@@ -2663,12 +2674,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             : "Halo, tagihan " + name + " sebesar " + money(r.amount) + " jatuh tempo hari ini. Jangan lupa dibayar ya.";
           return '<div class="bill-card" role="alert">' +
             '<div class="bill-top"><span class="bill-ic">' + ICON_BELL + '</span>' +
-            '<span class="bill-title">Pengingat tagihan</span>' +
-            (o.lateDays > 0 ? '<span class="late-badge">Terlambat ' + o.lateDays + ' hari</span>' : "") +
+            '<span class="bill-title">Pengingat Tagihan</span>' +
+            (o.lateDays > 0 ? '<span class="late-badge">Terlambat ' + o.lateDays + ' Hari</span>' : "") +
             '</div><p class="bill-text">' + esc(text) + '</p>' +
             '<div class="bill-actions">' +
-            '<button class="btn-paid" type="button" data-bill-paid="' + r.id + '">Sudah bayar</button>' +
-            '<button class="btn-snooze" type="button" data-bill-snooze="' + r.id + '">Ingatkan besok</button>' +
+            '<button class="btn-paid" type="button" data-bill-paid="' + r.id + '">Sudah Bayar</button>' +
+            '<button class="btn-snooze" type="button" data-bill-snooze="' + r.id + '">Ingatkan Besok</button>' +
             '</div></div>';
         }).join("");
         box.querySelectorAll("[data-bill-paid]").forEach(function (btn) {
@@ -2678,7 +2689,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             var o = outstandingDue(r);
             var tx = {
               id: newUuid(), type: "out", amount: r.amount, category: r.category,
-              date: todayIso(), note: r.note || r.category, detail: "Pembayaran tagihan",
+              date: todayIso(), note: r.note || r.category, detail: "Pembayaran Tagihan",
               receipt: null, createdAt: Date.now()
             };
             txs.push(tx);
@@ -2739,12 +2750,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             '<button class="goal-main" type="button" data-goal="' + g.id + '" aria-label="Ubah ' + esc(g.name) + '">' +
             '<span class="goal-top"><span class="goal-name">' + esc(g.name) + '</span>' +
             '<span class="goal-pct">' + pct + '%</span></span>' +
-            '<span class="goal-meta" style="display:block">' + money(saved) + ' dari ' + money(target) + '</span>' +
+            '<span class="goal-meta" style="display:block">' + money(saved) + ' Dari ' + money(target) + '</span>' +
             '<span class="goal-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" style="display:block"><i style="width:' + pct + '%"></i></span>' +
             '</button>' +
             '<div class="goal-foot">' +
             (done
-              ? '<span class="goal-left done">Target tercapai</span>'
+              ? '<span class="goal-left done">Target Tercapai</span>'
               : '<span class="goal-left">Kurang ' + money(target - saved) + '</span>') +
             '<button class="small-btn" type="button" data-goal-save="' + g.id + '">Nabung</button>' +
             '</div></div>';
@@ -2770,9 +2781,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function openGoalForm(g) {
         goalDeleteArmed = false;
         var del = $("btnGoalDelete");
-        del.hidden = !g; del.classList.remove("confirm"); del.textContent = "Hapus target ini";
+        del.hidden = !g; del.classList.remove("confirm"); del.textContent = "Hapus Target Ini";
         goalEditingId = g ? g.id : null;
-        $("goalTitle").textContent = g ? "Ubah target tabungan" : "Target tabungan baru";
+        $("goalTitle").textContent = g ? "Ubah Target Tabungan" : "Target Tabungan Baru";
         $("gName").value = g ? (g.name || "") : "";
         $("gTarget").value = g ? amtText(g.target) : "";
         $("gSaved").value = g ? amtText(g.saved) : "";
@@ -2809,7 +2820,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!goalDeleteArmed) {
           goalDeleteArmed = true;
           this.classList.add("confirm");
-          this.textContent = "Ketuk sekali lagi untuk menghapus";
+          this.textContent = "Ketuk Sekali Lagi Untuk Menghapus";
           return;
         }
         var deletedGoalId = goalEditingId;
@@ -2868,8 +2879,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var today = todayIso();
         card.innerHTML =
           '<div class="debt-summary">' +
-          '<div class="debt-sum-box"><div class="io-label">Total piutang</div><div class="io-val">' + money(totalPiutang) + '</div></div>' +
-          '<div class="debt-sum-box"><div class="io-label">Total utang</div><div class="io-val">' + money(totalUtang) + '</div></div>' +
+          '<div class="debt-sum-box"><div class="io-label">Total Piutang</div><div class="io-val">' + money(totalPiutang) + '</div></div>' +
+          '<div class="debt-sum-box"><div class="io-label">Total Utang</div><div class="io-val">' + money(totalUtang) + '</div></div>' +
           '</div>' +
           sorted.map(function (d) {
             var rem = debtRemaining(d);
@@ -2878,7 +2889,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             var lateDays = (!lunas && d.dueDate && d.dueDate < today)
               ? Math.round((todayStart() - new Date(d.dueDate + "T00:00:00")) / 86400000) : 0;
             var meta = [];
-            if (d.dueDate) meta.push("Jatuh tempo " + shortFmt.format(new Date(d.dueDate + "T00:00:00")));
+            if (d.dueDate) meta.push("Jatuh Tempo " + shortFmt.format(new Date(d.dueDate + "T00:00:00")));
             if (d.note) meta.push(d.note);
             return '<div class="debt-row' + (lunas ? " lunas" : "") + '">' +
               '<button class="debt-main" type="button" data-debt="' + d.id + '" aria-label="Ubah ' + esc(d.name) + '">' +
@@ -2887,7 +2898,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               '<span class="debt-meta" style="display:block">' +
               '<span class="kind-badge ' + (lunas ? "lunas" : d.kind) + '">' + (lunas ? "Lunas" : d.kind === "piutang" ? "Piutang" : "Utang") + '</span>' +
               (meta.length ? " " + esc(meta.join(" · ")) : "") +
-              (lateDays > 0 ? ' <span class="debt-late">Terlambat ' + lateDays + ' hari</span>' : "") +
+              (lateDays > 0 ? ' <span class="debt-late">Terlambat ' + lateDays + ' Hari</span>' : "") +
               '</span>' +
               (!lunas && Number(d.paid) > 0
                 ? '<span class="debt-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" style="display:block"><i style="width:' + pct + '%"></i></span>'
@@ -2895,7 +2906,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               '</button>' +
               (lunas ? "" :
                 '<div class="debt-foot"><span class="goal-left">Sisa ' + money(rem) + '</span>' +
-                '<button class="small-btn" type="button" data-debt-pay="' + d.id + '">Catat bayar</button></div>') +
+                '<button class="small-btn" type="button" data-debt-pay="' + d.id + '">Catat Bayar</button></div>') +
               '</div>';
           }).join("");
         card.querySelectorAll("[data-debt]").forEach(function (btn) {
@@ -2926,9 +2937,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function openDebtForm(d) {
         debtDeleteArmed = false;
         var del = $("btnDebtDelete");
-        del.hidden = !d; del.classList.remove("confirm"); del.textContent = "Hapus catatan ini";
+        del.hidden = !d; del.classList.remove("confirm"); del.textContent = "Hapus Catatan Ini";
         debtEditingId = d ? d.id : null;
-        $("debtTitle").textContent = d ? "Ubah utang / piutang" : "Utang / piutang baru";
+        $("debtTitle").textContent = d ? "Ubah Utang / Piutang" : "Utang / Piutang Baru";
         setDebtKind(d ? d.kind : "piutang");
         $("dName").value = d ? (d.name || "") : "";
         $("dAmount").value = d ? amtText(d.amount) : "";
@@ -2972,7 +2983,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!debtDeleteArmed) {
           debtDeleteArmed = true;
           this.classList.add("confirm");
-          this.textContent = "Ketuk sekali lagi untuk menghapus";
+          this.textContent = "Ketuk Sekali Lagi Untuk Menghapus";
           return;
         }
         var deletedDebtId = debtEditingId;
@@ -3036,11 +3047,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }).join("") + (customCats[type] || []).map(function (c) {
             return '<span class="cat-chip">' + esc(c) +
               '<button type="button" data-del-cat="' + esc(c) + '" data-cat-type="' + type +
-              '" aria-label="Hapus kategori ' + esc(c) + '">×</button></span>';
+              '" aria-label="Hapus Kategori ' + esc(c) + '">×</button></span>';
           }).join("");
           return '<div class="cat-manage-group"><p class="cat-manage-title">' + title + '</p>' +
             '<div class="cat-chips">' + chips + '</div>' +
-            '<div class="cat-add"><input id="newCat-' + type + '" type="text" maxlength="30" placeholder="Nama kategori baru" aria-label="Nama kategori baru ' + title.toLowerCase() + '" />' +
+            '<div class="cat-add"><input id="newCat-' + type + '" type="text" maxlength="30" placeholder="Nama Kategori Baru" aria-label="Nama Kategori Baru ' + title + '" />' +
             '<button type="button" data-add-cat="' + type + '">Tambah</button></div></div>';
         }
         card.innerHTML = group("out", "Kategori Pengeluaran") + group("in", "Kategori Pemasukan") +
@@ -3420,13 +3431,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (m.status === "recognizing text") {
           var pct = Math.round(10 + m.progress * 86);
           $("scanBar").style.width = pct + "%";
-          $("scanStatus").textContent = "Membaca tulisan di resi… " + pct + "%";
+          $("scanStatus").textContent = "Membaca Tulisan Di Resi… " + pct + "%";
         } else if (m.status === "loading tesseract core" || m.status === "initializing tesseract" || m.status === "initializing api") {
           $("scanBar").style.width = "6%";
-          $("scanStatus").textContent = "Menyiapkan mesin pembaca…";
+          $("scanStatus").textContent = "Menyiapkan Mesin Pembaca…";
         } else if (m.status && m.status.indexOf("loading language") === 0) {
           $("scanBar").style.width = "8%";
-          $("scanStatus").textContent = "Menyiapkan data bahasa…";
+          $("scanStatus").textContent = "Menyiapkan Data Bahasa…";
         }
       }
       function buildOcrWorker(assets) {
@@ -3489,7 +3500,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var thumb = resizeImage(img, 720, 0.7);
           $("scanImg").src = thumb;
           $("scanBar").style.width = "4%";
-          $("scanStatus").textContent = "Menyiapkan mesin pembaca…";
+          $("scanStatus").textContent = "Menyiapkan Mesin Pembaca…";
           openOverlay("scanOverlay");
           scanUiActive = true;
           return runOcr(full).then(function (result) { return { text: result.data.text, thumb: thumb }; });
@@ -3549,7 +3560,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var logoutArmed = false;
       /* Gerbang akun: aplikasi membuka halaman pendaftaran dulu.
          Home hanya tampil setelah masuk/daftar, atau setelah pengguna
-         memilih "Lanjutkan tanpa akun" (mode tamu, khusus sesi ini —
+         memilih "Lanjutkan Tanpa Akun" (mode tamu, khusus sesi ini —
          pilihan tamu disimpan di sessionStorage, jadi membuka aplikasi
          di sesi baru tetap menampilkan halaman pendaftaran lagi). */
       var guestMode = false;
@@ -3694,20 +3705,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (btn2) btn2.classList.remove("armed");
         loadProfilePhoto();
         if (sbUser) {
+          var greetName = displayName();
+          greetName = greetName.charAt(0).toUpperCase() + greetName.slice(1);
           $("accTitle").textContent = justRegistered
-            ? "Hallo " + displayName() + ", selamat datang"
-            : "Hallo " + displayName() + ", selamat datang kembali";
+            ? "Hallo " + greetName + ", Selamat Datang"
+            : "Hallo " + greetName + ", Selamat Datang Kembali";
           $("accSub").textContent = "Tersinkron";
           /* Keluar tidak ada di Beranda (hanya di Profil); tempatnya
              di kanan atas Beranda ditempati ikon gelap/terang. */
           btn.hidden = true;
         } else if (guestMode) {
-          $("accTitle").textContent = "Mode tanpa akun";
+          $("accTitle").textContent = "Mode Tanpa Akun";
           $("accSub").textContent = "Tersimpan di perangkat ini.";
           btn.hidden = false;
           btn.textContent = "Masuk";
         } else {
-          $("accTitle").textContent = "Belum masuk";
+          $("accTitle").textContent = "Belum Masuk";
           $("accSub").textContent = "Masuk untuk menyinkronkan catatan.";
           btn.hidden = false;
           btn.textContent = "Masuk";
@@ -4440,7 +4453,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           if (!logoutArmed) {
             logoutArmed = true;
             var b2 = $("btnAccount2");
-            if (b2) { b2.classList.add("armed"); b2.textContent = "Ketuk lagi untuk keluar"; }
+            if (b2) { b2.classList.add("armed"); b2.textContent = "Ketuk Lagi Untuk Keluar"; }
             setTimeout(function () { if (sbUser) updateAccountBar(); }, 3000);
             return;
           }
@@ -4506,7 +4519,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>';
       function updateThemeButtons() {
         var icon = appTheme === "dark" ? ICON_SUN : ICON_MOON;
-        var label = appTheme === "dark" ? "Mode terang" : "Mode gelap";
+        var label = appTheme === "dark" ? "Mode Terang" : "Mode Gelap";
         document.querySelectorAll("[data-theme-btn]").forEach(function (b) {
           b.innerHTML = icon;
           b.setAttribute("aria-label", label);
@@ -4536,16 +4549,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           emailEl.textContent = sbUser.email || "";
           initial = (name || "?").charAt(0).toUpperCase();
         } else if (guestMode) {
-          nameEl.textContent = "Mode tanpa akun";
+          nameEl.textContent = "Mode Tanpa Akun";
           emailEl.textContent = "Catatan tersimpan di perangkat ini.";
         } else {
-          nameEl.textContent = "Belum masuk";
+          nameEl.textContent = "Belum Masuk";
           emailEl.textContent = "Catatan tersimpan di perangkat ini.";
         }
         renderAvatar(avEl, initial);
         renderAvatar($("homeAvatar"), initial);
         var lbl = $("photoBtnLabel");
-        if (lbl) lbl.textContent = profilePhoto ? "Ubah foto profil" : "Tambah foto profil";
+        if (lbl) lbl.textContent = profilePhoto ? "Ubah Foto Profil" : "Tambah Foto Profil";
         var rm = $("btnPhotoRemove");
         if (rm) rm.hidden = !profilePhoto;
       }
@@ -4671,7 +4684,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var b = $("btnResendOtp");
         if (!b) return;
         b.disabled = resendLeft > 0;
-        b.textContent = resendLeft > 0 ? "Kirim ulang kode (" + resendLeft + " dtk)" : "Kirim ulang kode";
+        b.textContent = resendLeft > 0 ? "Kirim Ulang Kode (" + resendLeft + " dtk)" : "Kirim Ulang Kode";
       }
       function startResendCooldown(sec) {
         if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
@@ -4758,7 +4771,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       $("btnResendOtp").addEventListener("click", function () {
         if (!pendingOtpEmail || resendLeft > 0) return;
         var btn = $("btnResendOtp");
-        btn.disabled = true; btn.textContent = "Mengirim ulang…";
+        btn.disabled = true; btn.textContent = "Mengirim Ulang…";
         gateError(null); gateOk(null);
         ensureClient().then(function () {
           return sb.auth.resend({ type: "signup", email: pendingOtpEmail });
