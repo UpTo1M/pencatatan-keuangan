@@ -47,10 +47,6 @@
         --shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
         --shadow-head: 0 8px 20px rgba(0, 0, 0, 0.38);
         --bg-grad: linear-gradient(180deg, #0e2117 0%, #0c1410 360px, #0a120e 100%);
-        /* Latar solid penutup celah di sekeliling kartu sapaan yang
-           menempel: warnanya mengikuti gradasi atas latar halaman,
-           jadi tepinya menyatu dan isi di belakangnya tidak mengintip. */
-        --header-cover: linear-gradient(180deg, #0e2117 0%, #0c1711 100%);
         color-scheme: dark;
       }
       html[data-theme="light"] {
@@ -71,7 +67,6 @@
         --shadow: 0 6px 18px rgba(11, 61, 42, 0.12);
         --shadow-head: 0 8px 20px rgba(11, 61, 42, 0.14);
         --bg-grad: linear-gradient(180deg, #dcebe0 0%, #eef3ee 340px, #e9f0ea 100%);
-        --header-cover: linear-gradient(180deg, #dcebe0 0%, #e7f0e9 100%);
         color-scheme: light;
       }
       * { box-sizing: border-box; }
@@ -516,32 +511,30 @@
       .home-head {
         position: sticky; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 25;
         margin-bottom: 12px;
-        /* Lapisan gambar sendiri: area yang menempel digeser perangkat
-           sebagai satu lapisan utuh, jadi guliran tetap halus. */
-        transform: translateZ(0);
+        /* Sengaja tanpa transform di wadah ini: transform membuat wadah
+           jadi "backdrop root", sehingga buram latar kartu di dalamnya
+           tidak lagi memburamkan isi halaman di belakang kartu. */
       }
-      /* Kartu sapaannya sendiri, di dalam wadah yang menempel dan di atas
-         penutup solidnya, jadi latar & border kartu tetap terlihat utuh. */
+      /* Kartu sapaannya sendiri: bordernya tetap, tetapi kotak di
+         belakang border dibuat transparan — latarnya hanya tint tipis
+         warna permukaan dengan buram (frosted glass), dan tidak ada lagi
+         bidang penutup solid di sekeliling kartu. Jadi latar halaman
+         terlihat menembus kartu, sementara isi yang bergulir di
+         belakangnya terburamkan dan sapaan tetap terbaca jelas. */
       .home-head-card {
         position: relative;
         display: flex; align-items: center; gap: 12px;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        background: var(--surface);
+        background: color-mix(in srgb, var(--surface) 78%, transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(1.25);
+        backdrop-filter: blur(14px) saturate(1.25);
+        border: 1px solid var(--line); border-radius: 18px;
         padding: 12px 14px; box-shadow: var(--shadow-head);
       }
-      /* Penutup solid di sekeliling kartu sapaan saat menempel. Bidang ini
-         menutup penuh selebar area konten (kartu + bantalan 16px kiri-
-         kanan), dari tepi atas layar sampai tepat di bawah celah margin
-         12px di bawah kartu. Jadi isi halaman yang bergulir di belakang
-         kartu — termasuk yang lewat di celah bawah dan di sudut lengkung
-         kartu — tidak pernah mengintip setengah tertutup; isi halaman
-         muncul bersih dari bawah tepi penutup ini. */
-      .home-head::before {
-        content: ""; position: absolute; z-index: -1; pointer-events: none;
-        left: -16px; right: -16px;
-        top: calc(-12px - env(safe-area-inset-top, 0px));
-        bottom: -12px;
-        background: var(--header-cover);
-      }
+      /* Tombol di dalam kartu sapaan ikut transparan, supaya tidak ada
+         lingkaran/kotak solid yang menonjol di atas latar tembusnya;
+         border tombolnya tetap terlihat. */
+      .home-head .theme-btn, .home-head .tool-btn { background: transparent; }
       .home-head .acc-info { flex: 1; min-width: 0; }
       .avatar { overflow: hidden; }
       .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -873,7 +866,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">Versi 14</p>
+        <p class="app-version">Versi 15</p>
       </div>
     </div>
 
@@ -1066,7 +1059,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 14</p>
+        <p class="app-version">Versi 15</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1225,7 +1218,7 @@
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
             <h3 id="whatsNewTitle">Apa Yang Baru</h3>
-            <span class="wn-badge" id="whatsNewBadge">Versi 14</span>
+            <span class="wn-badge" id="whatsNewBadge">Versi 15</span>
           </div>
         </div>
         <p class="sub">Aplikasi ini baru saja diperbarui. Berikut perubahan terbarunya:</p>
@@ -1481,9 +1474,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          perubahan singkatnya di WHATS_NEW. Tulisan "Versi N" di bawah
          Profil dan di layar masuk mengikuti APP_VERSION otomatis, dan
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
-         saat membuka aplikasi versi baru. */
-      var APP_VERSION = "v14";
+         saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
+         pendek dan simpel: satu baris, langsung ke intinya. */
+      var APP_VERSION = "v15";
       var WHATS_NEW = {
+        "v15": [
+          "Sapaan Beranda — latar kotaknya kini transparan, bordernya tetap."
+        ],
         "v14": [
           "Kirim Masukan — menu ini kini berada tepat di atas tombol Unduh CSV di Profil."
         ],
@@ -1666,6 +1663,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Tampilan Beranda": "Home Display",
         "— kartu sapaan kini menempel lebih rapi saat halaman digulir, tanpa celah yang memperlihatkan isi di belakangnya, dan gerakan gulirnya lebih halus.": "— the greeting card now sticks more neatly as you scroll, with no gaps showing the content behind it, and scrolling feels smoother.",
         "Sapaan Beranda": "Home Greeting",
+        "— latar kotaknya kini transparan, bordernya tetap.": "— its background is now transparent, border unchanged.",
         "— area sapaan di Beranda kini tetap terlihat di atas saat halaman digulir ke bawah.": "— the greeting area on Home now stays visible at the top as you scroll down.",
         "Mengerti": "Got It",
         "Catatan Baru": "New Record",
