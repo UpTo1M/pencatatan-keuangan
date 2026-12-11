@@ -1975,8 +1975,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v31";
+      var APP_VERSION = "v32";
       var WHATS_NEW = {
+        "v32": [
+          "Scan Resi — mesin pembaca diperbaiki, tidak macet lagi saat menyiapkan."
+        ],
         "v31": [
           "Notifikasi Tagihan — pengingat tagihan kini muncul di HP walau aplikasi tertutup."
         ],
@@ -4742,20 +4745,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return URL.createObjectURL(new Blob([b64ToBytes(b64)], { type: type }));
       }
 
+      /* Mesin inti yang dipakai dipilih di sini dengan uji SIMD yang
+         sama persis dengan yang dipakai worker, lalu hanya inti itu
+         yang dibuka (satu berkas ±3,9 MB) — membuka dua-duanya hanya
+         membebani memori HP dan bisa membuat worker gagal menyala. */
+      function ocrSimdSupported() {
+        try {
+          return typeof WebAssembly === "object" &&
+            WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
+        } catch (e) { return false; }
+      }
+
       var ocrAssetsPromise = null;
       function getOcrAssets() {
         if (!ocrAssetsPromise) {
           ocrAssetsPromise = Promise.resolve().then(function () {
-            var coreSimd = b64BlobUrl(OCR_EMBED.coreSimdLstm, "text/javascript");
-            var corePlain = b64BlobUrl(OCR_EMBED.coreLstm, "text/javascript");
+            var core = b64BlobUrl(ocrSimdSupported() ? OCR_EMBED.coreSimdLstm : OCR_EMBED.coreLstm, "text/javascript");
             var langInd = b64BlobUrl(OCR_EMBED.langInd, "application/octet-stream");
             var langEng = b64BlobUrl(OCR_EMBED.langEng, "application/octet-stream");
             var shim =
               "var __ocrCoreMap=" + JSON.stringify({
-                "tesseract-core-simd-lstm.wasm.js": coreSimd,
-                "tesseract-core-simd.wasm.js": coreSimd,
-                "tesseract-core-lstm.wasm.js": corePlain,
-                "tesseract-core.wasm.js": corePlain
+                "tesseract-core-simd-lstm.wasm.js": core,
+                "tesseract-core-simd.wasm.js": core,
+                "tesseract-core-lstm.wasm.js": core,
+                "tesseract-core.wasm.js": core
               }) + ";" +
               "var __ocrLangMap=" + JSON.stringify({ ind: langInd, eng: langEng }) + ";" +
               "var __ocrRealFetch=self.fetch;" +
@@ -4764,7 +4777,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               "self.importScripts=function(url){var name=String(url).split('/').pop();if(__ocrCoreMap[name])return __ocrRealImport(__ocrCoreMap[name]);return __ocrRealImport(url);};";
             var workerText = new TextDecoder("utf-8").decode(b64ToBytes(OCR_EMBED.worker));
             var workerUrl = URL.createObjectURL(new Blob([shim + "\n" + workerText], { type: "text/javascript" }));
-            return { workerUrl: workerUrl };
+            return { workerUrl: workerUrl, urls: [core, langInd, langEng, workerUrl] };
           }).catch(function (e) { ocrAssetsPromise = null; throw e; });
         }
         return ocrAssetsPromise;
@@ -4786,13 +4799,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
       }
       function buildOcrWorker(assets) {
-        return Tesseract.createWorker("ind+eng", 1, {
+        var creationError = null;
+        var workerPromise = Tesseract.createWorker("ind+eng", 1, {
           logger: ocrLogger,
+          errorHandler: function (e) { creationError = e; },
           workerPath: assets.workerUrl,
           workerBlobURL: false,
           corePath: "embedded",
           langPath: "embedded",
           cacheMethod: "none"
+        });
+        /* Worker yang gagal menyala (mis. kehabisan memori di HP)
+           bisa menggantung tanpa pernah selesai atau gagal, dan
+           scan berhenti selamanya di "Menyiapkan Mesin Pembaca…".
+           Beri batas waktu: lewat batas, pembuatan dianggap gagal,
+           worker yang telat jadi dibuang, dan scan dicoba sekali
+           lagi dengan worker baru (lihat runOcr). */
+        var timeout = new Promise(function (resolve, reject) {
+          setTimeout(function () { reject(new Error("ocr-worker-timeout")); }, 60000);
+        });
+        return Promise.race([workerPromise, timeout]).catch(function (e) {
+          workerPromise.then(function (w) { if (w && w.terminate) w.terminate(); }, function () {});
+          throw creationError || e;
         });
       }
       /* One shared worker for the whole session: created by the warm-up
@@ -4808,7 +4836,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function resetOcrWorker() {
         var p = ocrWorkerPromise;
         ocrWorkerPromise = null;
+        var a = ocrAssetsPromise;
+        ocrAssetsPromise = null;
         if (p) p.then(function (w) { if (w && w.terminate) w.terminate(); }, function () {});
+        if (a) a.then(function (assets) {
+          (assets.urls || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+        }, function () {});
       }
       /* Warm the engine up in the background once the app is open, so
          it is ready the moment a scan starts. Skipped when the phone's
@@ -4816,6 +4849,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function warmUpOcr() {
         var conn = navigator.connection;
         if (conn && conn.saveData) return;
+        /* HP memori kecil: jangan panaskan mesin di latar belakang,
+           biarkan menyala saat scan saja supaya tidak berebut memori
+           dengan pemuatan awal aplikasi. */
+        if (navigator.deviceMemory && navigator.deviceMemory <= 2) return;
         getOcrWorker().catch(function () {});
       }
       function recognizeWithTimeout(imageData) {
@@ -6554,7 +6591,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       initCloud();
       /* Prepare the embedded OCR engine in the background now, while
          the user is just looking at the app — by scan time it is ready. */
-      if (window.requestIdleCallback) requestIdleCallback(warmUpOcr, { timeout: 4000 });
+      if (window.requestIdleCallback) requestIdleCallback(warmUpOcr, { timeout: 10000 });
       else setTimeout(warmUpOcr, 2500);
     </script>
   </body>
