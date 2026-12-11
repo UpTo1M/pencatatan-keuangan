@@ -1673,8 +1673,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pengguna lama melihat pemberitahuan "Apa Yang Baru" sekali
          saat membuka aplikasi versi baru. Poin "Apa Yang Baru" ditulis
          pendek dan simpel: satu baris, langsung ke intinya. */
-      var APP_VERSION = "v23";
+      var APP_VERSION = "v24";
       var WHATS_NEW = {
+        "v24": [
+          "Layar Pembuka — animasi logo saat memuat sesi kini tampil sedikit lebih lama."
+        ],
         "v23": [
           "Layar Pembuka — animasi logo kini tampil sedikit lebih lama agar lebih sempat terlihat."
         ],
@@ -1793,6 +1796,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var I18N = {
         "Memuat Aplikasi": "Loading App",
         "Memeriksa Sesi Masuk…": "Checking Your Session…",
+        "Layar Pembuka — animasi logo saat memuat sesi kini tampil sedikit lebih lama.": "Opening Screen — the logo animation while loading your session now stays a little longer.",
         "Layar Pembuka — animasi logo kini tampil sedikit lebih lama agar lebih sempat terlihat.": "Opening Screen — the logo animation now stays a little longer so it is easier to enjoy.",
         "Layar Pembuka — logo Kaspeng kini tampil 3D dengan animasi kilau saat aplikasi dibuka.": "Opening Screen — the Kaspeng logo now appears in 3D with a shine animation when the app opens.",
         "Nama Baru — aplikasi kini bernama Kaspeng.": "New Name — the app is now called Kaspeng.",
@@ -5146,12 +5150,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return m || "Terjadi kesalahan. Coba lagi.";
       }
       /* ---------------- gerbang akun: pendaftaran sebagai layar pertama ---------------- */
-      /* Layar pembuka 3D diberi waktu tampil singkat (sekitar 1,6 detik
+      /* Layar pembuka 3D diberi waktu tampil singkat (sekitar 3,6 detik
          sejak halaman mulai dimuat, bisa dilewati dengan ketukan) hanya
          untuk keputusan layar pertama; perpindahan berikutnya (masuk,
          keluar, daftar) langsung tanpa menunggu. Pemeriksaan sesi tetap
          berjalan di belakangnya, jadi di koneksi lambat tidak ada waktu
-         tambahan: bila muat halaman saja sudah lewat 2,6 detik, layar
+         tambahan: bila muat halaman saja sudah lewat 3,6 detik, layar
          pembuka langsung berakhir, dan bila sesi belum beres ia tetap
          tampil sebagai penanda memuat sampai keputusan tiba. */
       var splashStart = Date.now() - ((window.performance && performance.now) ? performance.now() : 0);
@@ -5159,7 +5163,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var splashPending = null;
       var splashTimer = null;
       var splashSkipped = false;
-      var SPLASH_MIN_MS = 2600;
+      var SPLASH_MIN_MS = 3600;
       try {
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) SPLASH_MIN_MS = 0;
       } catch (e) {}
