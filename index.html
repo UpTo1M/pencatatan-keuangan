@@ -2456,8 +2456,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.17";
+      var APP_VERSION = "1.18";
       var WHATS_NEW = {
+        "1.18": [
+          "Keamanan — tautan kode verifikasi dan keluar akun kini lebih aman."
+        ],
         "1.17": [
           "Pembaruan Wajib — APK lama kini diarahkan memperbarui ke versi terbaru."
         ],
@@ -2629,6 +2632,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
       function uid() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+      /* Nilai type/kind dari penyimpanan/awan tidak pernah masuk
+         atribut class apa adanya: hanya nilai daftar-putih yang
+         lolos, sisanya jatuh ke nilai bawaan yang aman. Ini menutup
+         celah suntikan class/atribut lewat data yang diubah. */
+      function typeClass(type) { return type === "in" ? "in" : "out"; }
+      function kindClass(kind) { return kind === "piutang" ? "piutang" : "utang"; }
       /* Foto (profil & resi) hanya boleh berupa data-URL gambar base64
          yang ketat — format yang dihasilkan canvas aplikasi ini.
          Nilai lain (mis. dari penyimpanan/metadata yang diubah) tidak
@@ -2986,6 +2995,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Mode tanpa akun.": "No-account mode.",
         "Tersimpan di perangkat ini.": "Saved on this device.",
         "Sudah keluar.": "You have logged out.",
+        "Keamanan — tautan kode verifikasi dan keluar akun kini lebih aman.": "Security — verification code links and logging out are now safer.",
+        "Tautan kode hanya bisa dipakai di perangkat yang mendaftar. Masukkan kode dari email secara manual, atau daftar/masuk seperti biasa.": "A code link can only be used on the device that registered. Enter the code from your email manually, or register/log in as usual.",
+        "Sudah keluar. Data akun di perangkat ini telah dihapus.": "You have logged out. This account's data on this device has been deleted.",
+        "Sudah keluar. Data yang belum tersinkron tetap tersimpan di perangkat ini.": "You have logged out. Data that hasn't synced yet is still saved on this device.",
+        "Sudah keluar di perangkat ini. Data akun tetap tersimpan karena keluar belum terkonfirmasi server.": "You have logged out on this device. Account data is kept because the server didn't confirm the logout.",
+        "Keluar…": "Logging Out…",
         "Email atau kata sandi salah.": "Wrong email or password.",
         "Kata sandi minimal 6 karakter.": "Password must be at least 6 characters.",
         "Format email tidak valid.": "That email format doesn't look valid.",
@@ -3410,6 +3425,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           OWNER_BASES.forEach(function (b) { localStorage.removeItem(ownerKey(b, "guest")); });
         } catch (e) {}
       }
+      /* Keluar tuntas: hapus seluruh data lokal milik satu akun di
+         perangkat ini — semua kunci "@<user_id>" (transaksi beserta
+         foto resinya, catatan berulang, kategori, target, utang,
+         status tagihan, sembunyi saldo, antrean unggah, izin
+         notifikasi) dan foto profil akun itu. Data tamu dan akun
+         lain tidak disentuh. Hanya dipanggil setelah keluar
+         terkonfirmasi dan tidak ada data belum tersinkron. */
+      function wipeAccountLocalData(userId) {
+        if (!userId || userId === "guest") return;
+        try {
+          OWNER_BASES.concat([LS_NATIVE_NOTIF]).forEach(function (b) {
+            localStorage.removeItem(ownerKey(b, userId));
+          });
+        } catch (e) {}
+        try {
+          var store = avatarStore();
+          if (store && Object.prototype.hasOwnProperty.call(store, userId)) {
+            delete store[userId];
+            localStorage.setItem(LS_AVATAR, JSON.stringify(store));
+          }
+        } catch (e) {}
+      }
       function mergeById(target, extra) {
         var ids = {};
         target.forEach(function (x) { if (x && x.id != null) ids[x.id] = true; });
@@ -3634,12 +3671,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* ---------------- beranda: terbesar & terakhir ---------------- */
       function txRowHtml(t, showDate) {
         return '<button class="tx" type="button" data-id="' + esc(t.id) + '">' +
-          '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
+          '<span class="tx-ic ' + typeClass(t.type) + '">' + arrowSvg(t.type) + '</span>' +
           '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
           '<span class="tx-meta" style="display:block">' + esc(t.category) +
           (showDate ? " · " + esc(shortFmt.format(new Date(t.date + "T00:00:00"))) : "") +
           (receiptBackupPending(t.id) ? " · Foto Belum Tercadangkan" : "") + '</span></span>' +
-          '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
+          '<span class="tx-amt ' + typeClass(t.type) + '">' + signedRp(t) + '</span>' +
           (safeImgSrc(t.receipt) ? '<img class="tx-thumb" src="' + esc(safeImgSrc(t.receipt)) + '" alt="Foto Resi" data-photo="' + esc(t.id) + '" />' : (hasPhotoMarker(t.detail) ? '<span class="tx-thumb tx-thumb-missing" data-photo="' + esc(t.id) + '" role="img" aria-label="Foto Resi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L6 21"/></svg></span>' : '')) +
           '</button>';
       }
@@ -3809,8 +3846,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             var pct = row.val / mTotal * 100;
             return '<div class="legend-row"><span class="legend-dot" style="background:' + row.color + '"></span>' +
               '<span class="legend-name">' + esc(row.name) + '</span>' +
-              '<span class="legend-tag ' + row.type + '">' + (row.type === "in" ? "Masuk" : "Keluar") + '</span>' +
-              '<span class="legend-val ' + row.type + '">' + (row.type === "in" ? "+ " : "\u2212 ") + fmtRp(row.val) + '</span>' +
+              '<span class="legend-tag ' + typeClass(row.type) + '">' + (row.type === "in" ? "Masuk" : "Keluar") + '</span>' +
+              '<span class="legend-val ' + typeClass(row.type) + '">' + (row.type === "in" ? "+ " : "\u2212 ") + fmtRp(row.val) + '</span>' +
               '<span class="legend-pct">' + (pct > 0 && pct < 1 ? "&lt;1%" : Math.round(pct) + "%") + '</span></div>';
           }).join("");
           html += '<div class="card chart-card"><div class="chart-title">Pemasukan &amp; Pengeluaran Per Kategori</div>' +
@@ -3915,12 +3952,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             (net >= 0 ? "+ " : "− ") + fmtRp(net) + '</span></div><div class="tx-list">';
           group.forEach(function (t) {
             html += '<button class="tx" type="button" data-id="' + esc(t.id) + '">' +
-              '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
+              '<span class="tx-ic ' + typeClass(t.type) + '">' + arrowSvg(t.type) + '</span>' +
               '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
               '<span class="tx-meta" style="display:block">' + esc(t.category) +
               (stripDebtMarker(t.detail) ? " · " + esc(stripDebtMarker(t.detail).split("\n")[0]) : "") +
               (receiptBackupPending(t.id) ? " · Foto Belum Tercadangkan" : "") + '</span></span>' +
-              '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
+              '<span class="tx-amt ' + typeClass(t.type) + '">' + signedRp(t) + '</span>' +
               (safeImgSrc(t.receipt) ? '<img class="tx-thumb" src="' + esc(safeImgSrc(t.receipt)) + '" alt="Foto Resi" data-photo="' + esc(t.id) + '" />' : (hasPhotoMarker(t.detail) ? '<span class="tx-thumb tx-thumb-missing" data-photo="' + esc(t.id) + '" role="img" aria-label="Foto Resi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L6 21"/></svg></span>' : '')) +
               '</button>';
           });
@@ -4512,7 +4549,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             '<span class="rec-note" style="display:block">' + esc(r.note || r.category) + '</span>' +
             '<span class="rec-meta" style="display:block">' + esc(r.category) + ' · Tiap Tanggal ' + r.day +
             (r.active ? "" : " · Nonaktif") + recBillMeta(r) + '</span></button>' +
-            '<span class="rec-amt ' + r.type + '">' + (r.type === "in" ? "+ " : "− ") + fmtRp(r.amount) + '</span>' +
+            '<span class="rec-amt ' + typeClass(r.type) + '">' + (r.type === "in" ? "+ " : "− ") + fmtRp(r.amount) + '</span>' +
             '<button class="toggle-btn' + (r.active ? " on" : "") + '" type="button" data-rec-toggle="' + esc(r.id) +
             '" aria-pressed="' + (r.active ? "true" : "false") + '">' + (r.active ? "Aktif" : "Nonaktif") + '</button></div>';
         }).join("");
@@ -5105,9 +5142,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             return '<div class="debt-row' + (lunas ? " lunas" : "") + '">' +
               '<button class="debt-main" type="button" data-debt="' + esc(d.id) + '" aria-label="Ubah ' + esc(d.name) + '">' +
               '<span class="debt-top"><span class="debt-name">' + esc(d.name) + '</span>' +
-              '<span class="debt-amt ' + d.kind + '">' + money(rem) + '</span></span>' +
+              '<span class="debt-amt ' + kindClass(d.kind) + '">' + money(rem) + '</span></span>' +
               '<span class="debt-meta" style="display:block">' +
-              '<span class="kind-badge ' + (lunas ? "lunas" : d.kind) + '">' + (lunas ? "Lunas" : d.kind === "piutang" ? "Piutang" : "Utang") + '</span>' +
+              '<span class="kind-badge ' + (lunas ? "lunas" : kindClass(d.kind)) + '">' + (lunas ? "Lunas" : d.kind === "piutang" ? "Piutang" : "Utang") + '</span>' +
               (meta.length ? " " + esc(meta.join(" · ")) : "") +
               (lateDays > 0 ? ' <span class="debt-late">Terlambat ' + lateDays + ' Hari</span>' : "") +
               '</span>' +
@@ -6691,7 +6728,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          di sini, lalu parameter langsung dibersihkan dari alamat
          supaya kode tidak tertinggal di riwayat browser. Kode yang
          bukan 6 digit angka, atau email yang tidak masuk akal,
-         diabaikan dan aplikasi tampil seperti biasa. */
+         diabaikan dan aplikasi tampil seperti biasa.
+         KEAMANAN (login CSRF): tautan ini HANYA diterima bila
+         perangkat ini punya pendaftaran tertunda (pending OTP)
+         dengan email yang SAMA — pemeriksaannya di bawah setelah
+         readPendingOtp() terdefinisi. Tanpa itu, penyerang bisa
+         mengirim tautan berisi kode+email akunnya sendiri agar
+         korban masuk sebagai penyerang dan data tamu korban
+         terunggah ke akun penyerang. */
       var otpLink = (function () {
         try {
           var q = new URLSearchParams(window.location.search || "");
@@ -6762,6 +6806,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           restored: true, sentAt: pending.sentAt
         });
         return true;
+      }
+      /* Pemeriksaan tautan kode (lihat catatan login CSRF di atas):
+         kode dari tautan hanya boleh pra-terisi bila ada pendaftaran
+         tertunda di perangkat ini dengan email yang sama persis
+         (tidak peka huruf besar/kecil). Bila tidak ada atau emailnya
+         berbeda, parameter tautan diabaikan sepenuhnya — kode tidak
+         pra-terisi, email tautan tidak dipakai — dan pengguna hanya
+         melihat pesan netral; layar kode kosong milik pendaftaran
+         tertundanya sendiri (bila ada) tetap tampil seperti biasa. */
+      var otpLinkRejected = false;
+      if (otpLink) {
+        var pendingForLink = readPendingOtp();
+        if (!pendingForLink ||
+            pendingForLink.email.toLowerCase() !== otpLink.email.toLowerCase()) {
+          otpLink = null;
+          otpLinkRejected = true;
+        } else {
+          otpLink.email = pendingForLink.email;
+          otpLink.username = pendingForLink.username || "";
+        }
+      }
+      function otpLinkRejectedNotice() {
+        gateError("Tautan kode hanya bisa dipakai di perangkat yang mendaftar. Masukkan kode dari email secara manual, atau daftar/masuk seperti biasa.");
       }
       /* Antrean unggahan (pending) dideklarasikan dan dimuat per
          pemilik di bagian state di atas. */
@@ -6892,7 +6959,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         setTimeout(function () {
           if (!gateDecided && !sbUser) {
             if (recoveryMode) showGate("reset");
-            else if (guestMode) showHome(); else showGate("register");
+            else if (otpLink || pendingOtpRestored) { /* Layar kode tetap tampil. */ }
+            else if (guestMode) showHome();
+            else if (otpLinkRejected) showGate("register", otpLinkRejectedNotice);
+            else showGate("register");
           }
         }, 5000);
         ensureClient().then(function () {
@@ -6904,13 +6974,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             updateAccountBar();
             if (recoveryMode) showGate("reset");
             else if (otpLink || pendingOtpRestored) { /* Layar kode tetap tampil. */ }
-            else if (guestMode) showHome(); else showGate("register");
+            else if (guestMode) showHome();
+            else if (otpLinkRejected) showGate("register", otpLinkRejectedNotice);
+            else showGate("register");
           }
         }).catch(function () {
           updateAccountBar();
           if (recoveryMode) showGate("reset");
           else if (otpLink || pendingOtpRestored) { /* Layar kode tetap tampil. */ }
-          else if (guestMode) showHome(); else showGate("register");
+          else if (guestMode) showHome();
+          else if (otpLinkRejected) showGate("register", otpLinkRejectedNotice);
+          else showGate("register");
           scheduleSyncRetry();
         });
       }
@@ -8053,23 +8127,61 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       $("btnAuthCancel1").addEventListener("click", function () { closeOverlay("authOverlay"); });
       $("btnAuthCancel2").addEventListener("click", function () { closeOverlay("authOverlay"); });
 
+      var logoutInFlight = false;
       function accountAction() {
         if (sbUser) {
+          if (logoutInFlight) return;
           if (!logoutArmed) {
             logoutArmed = true;
             var b2 = $("btnAccount2");
             if (b2) { b2.classList.add("armed"); b2.textContent = "Ketuk Lagi Untuk Keluar"; }
-            setTimeout(function () { if (sbUser) updateAccountBar(); }, 3000);
+            setTimeout(function () { if (sbUser && !logoutInFlight) updateAccountBar(); }, 3000);
             return;
           }
-          if (sb) sb.auth.signOut().catch(function () {});
-          sbUser = null; syncedForUser = null; justRegistered = false;
-          guestMode = false;
-          try { sessionStorage.removeItem("pk-guest-v1"); } catch (e) {}
-          switchToGuest();
-          updateAccountBar();
-          showGate("register");
-          toast("Sudah keluar.");
+          /* Keluar tuntas: signOut DITUNGGU sampai selesai sebelum
+             sesi lokal dibersihkan, supaya sesi tidak hidup lagi
+             sesudahnya. Setelah keluar terkonfirmasi, data lokal
+             akun ini dihapus dari perangkat HANYA bila antrean
+             unggah kosong dan tidak ada sinkronisasi berjalan
+             (semua sudah tersinkron). Bila masih ada data belum
+             terkirim, data itu dipertahankan dan pengguna diberi
+             tahu. Data tamu tidak terpengaruh. */
+          logoutInFlight = true;
+          var leavingUserId = sbUser.id;
+          var unsyncedAtLogout = syncBusy || pendingCount() > 0;
+          var btnOut = $("btnAccount2");
+          if (btnOut) { btnOut.disabled = true; btnOut.textContent = "Keluar…"; }
+          var signOutPromise;
+          try {
+            signOutPromise = (sb && sb.auth && sb.auth.signOut)
+              ? sb.auth.signOut()
+              : Promise.resolve({ error: null });
+          } catch (e) { signOutPromise = Promise.reject(e); }
+          Promise.resolve(signOutPromise).then(function (res) {
+            return !(res && res.error);
+          }, function () { return false; }).then(function (confirmed) {
+            logoutInFlight = false;
+            if (btnOut) btnOut.disabled = false;
+            sbUser = null; syncedForUser = null; justRegistered = false;
+            guestMode = false;
+            try { sessionStorage.removeItem("pk-guest-v1"); } catch (e) {}
+            clearPendingOtp();
+            switchToGuest();
+            if (confirmed && !unsyncedAtLogout) {
+              wipeAccountLocalData(leavingUserId);
+              updateAccountBar();
+              showGate("register");
+              toast("Sudah keluar. Data akun di perangkat ini telah dihapus.");
+            } else if (confirmed) {
+              updateAccountBar();
+              showGate("register");
+              toast("Sudah keluar. Data yang belum tersinkron tetap tersimpan di perangkat ini.");
+            } else {
+              updateAccountBar();
+              showGate("register");
+              toast("Sudah keluar di perangkat ini. Data akun tetap tersimpan karena keluar belum terkonfirmasi server.");
+            }
+          });
           return;
         }
         showGate("login", null, true);
@@ -8970,12 +9082,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var cooldownSec = 0;
         var showMsg = null;
         if (prefillCode) {
-          /* Dibuka dari tautan email: kode sudah terisi, pengguna
-             tinggal ketuk Verifikasi. Kirim ulang langsung tersedia
-             kalau kode ternyata sudah kedaluwarsa. Tautan ini menang
-             atas status tertunda lama: status diganti email tautan
-             ini (waktu kirim dimundurkan semenit supaya kirim ulang
-             langsung tersedia) agar muat ulang tetap di layar kode. */
+          /* Dibuka dari tautan email yang lolos pemeriksaan
+             pendaftaran tertunda (email sama): kode sudah terisi,
+             pengguna tinggal ketuk Verifikasi. Kirim ulang langsung
+             tersedia kalau kode ternyata sudah kedaluwarsa. Status
+             tertunda ditulis ulang dengan email yang sama (waktu
+             kirim dimundurkan semenit supaya kirim ulang langsung
+             tersedia) agar muat ulang tetap di layar kode. */
           savePendingOtp(email, username, Date.now() - OTP_RESEND_COOLDOWN_MS);
           showMsg = function () { gateOk("Kode dari email sudah terisi. Ketuk Verifikasi."); };
         } else if (codeSent) {
@@ -8989,7 +9102,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
              tidak ditulis ulang, sisa kirim ulang dihitung dari
              waktu kirim aslinya. */
           cooldownSec = resendCooldownLeft(opts.sentAt || 0);
-          showMsg = function () { gateOk("Kode verifikasi telah dikirim ke " + email + "."); };
+          if (otpLinkRejected) {
+            /* Tautan kode yang ditolak tidak mengubah apa pun:
+               layar kode pendaftaran tertunda ini tampil kosong
+               dengan pesan netral. */
+            showMsg = otpLinkRejectedNotice;
+          } else {
+            showMsg = function () { gateOk("Kode verifikasi telah dikirim ke " + email + "."); };
+          }
         } else {
           /* Email belum terverifikasi (mis. dari percobaan masuk):
              simpan juga sebagai tertunda, kirim ulang langsung
@@ -9107,9 +9227,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       render();
       applyI18n(document.body);
       if (recoveryMode) showGate("reset");
-      else if (otpLink) openOtpView(otpLink.email, "", false, otpLink.kode);
+      else if (otpLink) openOtpView(otpLink.email, otpLink.username || "", false, otpLink.kode);
       else if (restorePendingOtp()) { /* Tetap di layar kode verifikasi. */ }
       else if (guestMode) showHome();
+      else if (otpLinkRejected) showGate("register", otpLinkRejectedNotice);
       initCloud();
       /* Prepare the embedded OCR engine in the background now, while
          the user is just looking at the app — by scan time it is ready. */
