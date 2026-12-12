@@ -1411,7 +1411,7 @@
         <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
         <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
-        <p class="app-version">Versi 1.6</p>
+        <p class="app-version">Versi 1.8</p>
       </div>
     </div>
 
@@ -1516,7 +1516,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">Versi 1.6</p>
+        <p class="app-version">Versi 1.8</p>
       </div>
     </div>
 
@@ -1702,7 +1702,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 1.6</p>
+        <p class="app-version">Versi 1.8</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1893,7 +1893,7 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Pembaruan Versi 1.6</h3>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.8</h3>
             <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
@@ -2171,8 +2171,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.7";
+      var APP_VERSION = "1.8";
       var WHATS_NEW = {
+        "1.8": [
+          "Scan Resi — tidak macet lagi; bila gagal, form manual langsung terbuka."
+        ],
         "1.7": [
           "Scan Resi — jumlah resi BSI kini terisi otomatis."
         ],
@@ -2598,6 +2601,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Belum ada catatan untuk diunduh.": "No records to download yet.",
         "File CSV diunduh.": "CSV file downloaded.",
         "Menyiapkan Mesin Pembaca…": "Preparing The Reader Engine…",
+        "Menyiapkan Foto…": "Preparing The Photo…",
+        "Memeriksa Mesin Pembaca…": "Checking The Reader Engine…",
+        "Membaca Teks Resi…": "Reading The Receipt Text…",
+        "Scan otomatis terlalu lama. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "Automatic scanning took too long. Enter the amount manually — the receipt photo is attached.",
+        "Scan otomatis tidak tersedia di aplikasi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "Automatic scanning isn't available in this app. Enter the amount manually — the receipt photo is attached.",
         "Menyiapkan Data Bahasa…": "Preparing Language Data…",
         "Tulisan di resi kurang jelas terbaca. Isi jumlahnya secara manual, ya — foto resinya tetap terlampir.": "The receipt text wasn't clear enough. Enter the amount manually — the receipt photo is still attached.",
         "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "Automatic scanning couldn't read this receipt. Enter the amount manually — the receipt photo is attached.",
@@ -4701,10 +4709,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
       /* ---------------- receipt scanning (OCR) ---------------- */
       var scanCancelled = false;
+      /* Nomor urut scan: naik tiap scan baru dan tiap Batalkan,
+         supaya hasil scan lama yang baru selesai belakangan tidak
+         pernah membuka formulir setelah dibatalkan/diganti scan
+         baru. scanMode menandai jalur scan yang sedang tampil
+         ("native"/"web") agar laporan progres mesin web tidak
+         menimpa teks progres jalur native. */
+      var scanSeq = 0;
+      var scanMode = null;
       /* The Scan button is a <label> wrapping #fileInput, so tapping it opens
          the phone's photo picker natively — no script-driven click() that a
          WebView could swallow. Picking a photo fires "change" below. */
-      $("btnScanCancel").addEventListener("click", function () { scanCancelled = true; closeOverlay("scanOverlay"); });
+      $("btnScanCancel").addEventListener("click", function () {
+        scanCancelled = true;
+        scanSeq++;
+        scanMode = null;
+        scanUiActive = false;
+        closeOverlay("scanOverlay");
+      });
       ["fileInput", "fileInput2"].forEach(function (id) {
         var inp = $(id);
         if (!inp) return;
@@ -5172,7 +5194,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
       var scanUiActive = false;
       function ocrLogger(m) {
-        if (!scanUiActive || scanCancelled) return;
+        if (!scanUiActive || scanCancelled || scanMode !== "web") return;
         if (m.status === "recognizing text") {
           var pct = Math.round(10 + m.progress * 86);
           $("scanBar").style.width = pct + "%";
@@ -5232,16 +5254,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          it is ready the moment a scan starts. Skipped when the phone's
          data saver is on. */
       function warmUpOcr() {
-        /* Di aplikasi native scan memakai ML Kit bawaan HP; mesin
-           web tidak disentuh sama sekali. */
-        if (isNativeApp()) return;
         var conn = navigator.connection;
         if (conn && conn.saveData) return;
         /* HP memori kecil: jangan panaskan mesin di latar belakang,
            biarkan menyala saat scan saja supaya tidak berebut memori
            dengan pemuatan awal aplikasi. */
         if (navigator.deviceMemory && navigator.deviceMemory < 4) return;
-        getOcrWorker().catch(function () {});
+        /* Di aplikasi native/WebView scan memakai ML Kit bawaan HP
+           (atau form manual bila pluginnya tidak ada); mesin web
+           tidak disentuh sama sekali karena di WebView ia macet.
+           Deteksi ditunggu sebentar dulu: bridge Capacitor bisa
+           baru siap sesaat setelah halaman terbuka, dan memanaskan
+           mesin web sebelum bridge terdeteksi ikut membuat scan
+           native macet. */
+        detectNativeShell(2500).then(function (sig) {
+          if (sig.native || sig.webview) return;
+          getOcrWorker().catch(function () {});
+        });
       }
       function recognizeWithTimeout(imageData) {
         return getOcrWorker().then(function (worker) {
@@ -5276,29 +5305,94 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          menerima path berkas lokal, jadi foto ditulis dulu ke cache
          lewat plugin Filesystem (@capacitor/filesystem), dibaca,
          lalu berkasnya dihapus. Hasil teksnya masuk parser resi
-         yang sama seperti jalur web. */
-      function isNativeApp() {
-        var cap = window.Capacitor;
-        if (!cap) return false;
-        if (typeof cap.isNativePlatform === "function") {
-          try { return !!cap.isNativePlatform(); } catch (e) { return false; }
+         yang sama seperti jalur web.
+
+         Deteksi native memakai beberapa sinyal sekaligus, karena
+         satu sinyal saja pernah gagal sesaat (bridge belum siap
+         saat halaman dari jaringan selesai dimuat) dan scan jatuh
+         ke mesin web lalu macet: window.Capacitor,
+         isNativePlatform(), getPlatform(), plugin yang terdaftar
+         (isPluginAvailable — Plugins adalah proxy yang selalu
+         tampak ada walau pluginnya tidak terpasang), penanda
+         "pernah native" di penyimpanan lokal aplikasi ini, dan
+         tanda WebView Android di user agent. Bila ada petunjuk
+         native/WebView tapi bridge/plugin belum siap, deteksi
+         ditunggu sampai 3 detik. Di native/WebView mesin web
+         TIDAK PERNAH dijalankan: tanpa plugin ML Kit scan langsung
+         membuka form manual dengan foto terlampir, dan panggilan
+         ML Kit dibatasi 15 detik — lewat itu form manual juga yang
+         terbuka. Scan tidak pernah macet. */
+      var LS_NATIVE_SHELL = "pencatatan-keuangan-install-native-shell-v1";
+      function capPluginAvailable(cap, name) {
+        try {
+          if (cap && typeof cap.isPluginAvailable === "function") {
+            return !!cap.isPluginAvailable(name);
+          }
+        } catch (e) {}
+        return !!(cap && cap.Plugins && cap.Plugins[name]);
+      }
+      function nativeShellSignals() {
+        var cap = window.Capacitor || null;
+        var sig = { cap: !!cap, native: false, plugin: false, webview: false, hint: false };
+        if (cap) {
+          sig.hint = true;
+          try {
+            if (typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) sig.native = true;
+          } catch (e) {}
+          try {
+            var plat = typeof cap.getPlatform === "function" ? cap.getPlatform() : "";
+            if (plat && plat !== "web") sig.native = true;
+          } catch (e) {}
+          if (capPluginAvailable(cap, "TextRecognition")) { sig.plugin = true; sig.native = true; }
+          if (capPluginAvailable(cap, "LocalNotifications") || capPluginAvailable(cap, "Filesystem")) sig.native = true;
         }
-        var p = cap.Plugins || {};
-        return !!(p.TextRecognition || p.LocalNotifications || p.Filesystem);
+        try {
+          if (localStorage.getItem(LS_NATIVE_SHELL) === "1") { sig.hint = true; sig.native = true; }
+        } catch (e) {}
+        if (/;\s*wv\)/.test(navigator.userAgent || "")) { sig.hint = true; sig.webview = true; }
+        if (sig.native) {
+          try { localStorage.setItem(LS_NATIVE_SHELL, "1"); } catch (e) {}
+        }
+        return sig;
+      }
+      function isNativeApp() { return nativeShellSignals().native; }
+      /* Tunggu bridge/plugin siap sebentar bila ada petunjuk
+         native/WebView; di web biasa (tanpa petunjuk apa pun)
+         langsung selesai tanpa menunggu. */
+      function detectNativeShell(waitMs) {
+        var sig = nativeShellSignals();
+        if (sig.plugin || !sig.hint) return Promise.resolve(sig);
+        return new Promise(function (resolve) {
+          var t0 = Date.now();
+          (function poll() {
+            sig = nativeShellSignals();
+            if (sig.plugin || Date.now() - t0 >= waitMs) { resolve(sig); return; }
+            setTimeout(poll, 100);
+          })();
+        });
       }
       function nativeTextPlugin() {
         var cap = window.Capacitor;
-        var p = cap && cap.Plugins && cap.Plugins.TextRecognition;
+        if (!cap || !capPluginAvailable(cap, "TextRecognition")) return null;
+        var p = cap.Plugins && cap.Plugins.TextRecognition;
         return p && p.processImage ? p : null;
       }
       function runNativeOcr(dataUrl) {
         var plugin = nativeTextPlugin();
         if (!plugin) return Promise.reject(new Error("mlkit-tidak-ada"));
         var cap = window.Capacitor;
-        var fs = cap && cap.Plugins && cap.Plugins.Filesystem;
+        var fs = cap && capPluginAvailable(cap, "Filesystem") && cap.Plugins && cap.Plugins.Filesystem;
         var work;
         if (fs && fs.writeFile) {
-          var path = "kaspeng-scan-resi.jpg";
+          /* Nama berkas unik per scan: scan yang dibatalkan/timeout
+             bisa saja masih berjalan di native, dan scan berikutnya
+             tidak boleh menimpa berkasnya. */
+          var path = "kaspeng-scan-resi-" + Date.now() + ".jpg";
+          var cleanup = function () {
+            if (fs.deleteFile) {
+              fs.deleteFile({ path: path, directory: "CACHE" }).then(function () {}, function () {});
+            }
+          };
           work = fs.writeFile({
             path: path,
             data: String(dataUrl).split(",")[1] || "",
@@ -5306,14 +5400,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }).then(function (res) {
             var uri = (res && res.uri) || path;
             return plugin.processImage({ path: uri }).then(function (out) {
-              if (fs.deleteFile) {
-                fs.deleteFile({ path: path, directory: "CACHE" }).then(function () {}, function () {});
-              }
+              cleanup();
               return out;
             }, function (e) {
-              if (fs.deleteFile) {
-                fs.deleteFile({ path: path, directory: "CACHE" }).then(function () {}, function () {});
-              }
+              cleanup();
               throw e;
             });
           });
@@ -5323,8 +5413,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
              scan jatuh ke form manual. */
           work = plugin.processImage({ path: dataUrl });
         }
+        /* Batas keras 15 detik untuk seluruh panggilan native
+           (tulis berkas + baca teks): panggilan yang tidak pernah
+           kembali tidak boleh membuat scan macet — lewat batas,
+           form manual terbuka dengan foto terlampir. */
         var timeout = new Promise(function (resolve, reject) {
-          setTimeout(function () { reject(new Error("mlkit-timeout")); }, 30000);
+          setTimeout(function () { reject(new Error("mlkit-timeout")); }, 15000);
         });
         return Promise.race([work, timeout]).then(function (res) {
           var text = (res && res.text) || "";
@@ -5336,35 +5430,62 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
 
       function processReceipt(file) {
+        var mySeq = ++scanSeq;
         scanCancelled = false;
-        fileToDataUrl(file).then(loadImage).then(function (img) {
+        scanMode = null;
+        var thumb = null;
+        function stale() { return scanCancelled || mySeq !== scanSeq; }
+        /* Lembar progres dibuka sejak awal supaya tombol Batalkan
+           bekerja di semua tahap, termasuk saat foto disiapkan dan
+           saat bridge native ditunggu. Teks progres selalu menyebut
+           tahap yang sebenarnya berjalan. */
+        $("scanImg").removeAttribute("src");
+        $("scanBar").style.width = "4%";
+        $("scanStatus").textContent = "Menyiapkan Foto…";
+        openOverlay("scanOverlay");
+        scanUiActive = true;
+        var prep = fileToDataUrl(file).then(loadImage);
+        var prepTimeout = new Promise(function (resolve, reject) {
+          setTimeout(function () { reject(new Error("foto-timeout")); }, 20000);
+        });
+        Promise.race([prep, prepTimeout]).then(function (img) {
+          if (stale()) return null;
           var full = resizeImage(img, 1600, 0.85);
-          var thumb = resizeImage(img, 720, 0.7);
+          thumb = resizeImage(img, 720, 0.7);
           $("scanImg").src = thumb;
-          $("scanBar").style.width = "4%";
-          $("scanStatus").textContent = "Menyiapkan Mesin Pembaca…";
-          openOverlay("scanOverlay");
-          scanUiActive = true;
-          var reading;
-          if (isNativeApp()) {
-            /* Native: ML Kit saja. Tanpa pluginnya (APK lama) scan
-               langsung jatuh ke form manual — mesin web tidak
-               disentuh, karena di WebView ia macet. */
-            $("scanBar").style.width = "45%";
-            $("scanStatus").textContent = "Membaca Tulisan Di Resi…";
-            reading = runNativeOcr(full);
-          } else {
-            /* Batas keseluruhan: apa pun yang terjadi di mesin web,
-               lewat 75 detik scan berhenti dan form manual muncul. */
-            var deadline = new Promise(function (resolve, reject) {
-              setTimeout(function () { reject(new Error("ocr-deadline")); }, 75000);
-            });
-            reading = Promise.race([runOcr(full), deadline]);
-          }
-          return reading.then(function (result) { return { text: result.data.text, thumb: thumb }; });
+          $("scanBar").style.width = "10%";
+          var pre = nativeShellSignals();
+          if (pre.hint && !pre.plugin) $("scanStatus").textContent = "Memeriksa Mesin Pembaca…";
+          return detectNativeShell(3000).then(function (sig) {
+            if (stale()) return null;
+            var reading;
+            if (sig.native || sig.webview) {
+              /* Native/WebView: ML Kit saja. Tanpa pluginnya scan
+                 langsung jatuh ke form manual — mesin web tidak
+                 disentuh, karena di WebView ia macet. */
+              scanMode = "native";
+              $("scanBar").style.width = "45%";
+              $("scanStatus").textContent = "Membaca Teks Resi…";
+              reading = nativeTextPlugin()
+                ? runNativeOcr(full)
+                : Promise.reject(new Error("mlkit-tidak-ada"));
+            } else {
+              /* Web biasa: mesin Tesseract tertanam, dengan batas
+                 keseluruhan 75 detik sebelum form manual muncul. */
+              scanMode = "web";
+              $("scanBar").style.width = "6%";
+              $("scanStatus").textContent = "Menyiapkan Mesin Pembaca…";
+              var deadline = new Promise(function (resolve, reject) {
+                setTimeout(function () { reject(new Error("ocr-deadline")); }, 75000);
+              });
+              reading = Promise.race([runOcr(full), deadline]);
+            }
+            return reading.then(function (result) { return { text: result.data.text, thumb: thumb }; });
+          });
         }).then(function (out) {
+          if (!out || stale()) return;
           scanUiActive = false;
-          if (scanCancelled) return;
+          scanMode = null;
           closeOverlay("scanOverlay");
           var p = parseReceipt(out.text || "");
           openForm({
@@ -5377,16 +5498,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               ? "Resi terbaca: total " + fmtRp(p.amount) + ". Periksa dulu — ubah kalau ada yang salah, lalu simpan."
               : "Tulisan di resi kurang jelas terbaca. Isi jumlahnya secara manual, ya — foto resinya tetap terlampir."
           });
-        }).catch(function () {
+        }).catch(function (err) {
+          if (stale()) return;
           scanUiActive = false;
-          if (scanCancelled) return;
+          scanMode = null;
           closeOverlay("scanOverlay");
-          fileToDataUrl(file).then(loadImage).then(function (img) {
-            var thumb = resizeImage(img, 720, 0.7);
+          var banner = "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          if (err && err.message === "mlkit-timeout") {
+            banner = "Scan otomatis terlalu lama. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          } else if (err && err.message === "mlkit-tidak-ada") {
+            banner = "Scan otomatis tidak tersedia di aplikasi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          }
+          function manualForm(photo) {
             openForm({
-              draft: { type: "out", amount: 0, date: todayIso(), note: "", detail: "", category: "Belanja", receipt: thumb },
-              banner: "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir."
+              draft: { type: "out", amount: 0, date: todayIso(), note: "", detail: "", category: "Belanja", receipt: photo },
+              banner: banner
             });
+          }
+          if (thumb) { manualForm(thumb); return; }
+          fileToDataUrl(file).then(loadImage).then(function (img) {
+            if (stale()) return;
+            manualForm(resizeImage(img, 720, 0.7));
           }).catch(function () { toast("Foto tidak bisa dibuka. Coba foto lain."); });
         });
       }
