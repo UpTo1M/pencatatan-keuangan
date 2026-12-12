@@ -21,6 +21,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;opac
 <div id="dash" style="display:none">
 <div class="row"><span class="badge" id="updated">Memuat…</span><span class="sp"></span><button class="ghost" onclick="load()">Muat Ulang</button><button class="ghost" onclick="logout()">Keluar</button></div>
 <p id="msg2"></p><div class="grid" id="cards"></div>
+<div class="card"><h3 style="margin-top:0">Pertumbuhan User · 14 Hari</h3><div id="chart" style="display:flex;align-items:flex-end;gap:6px;height:120px"></div><div id="chartlbl" style="display:flex;gap:6px;font-size:10px;opacity:.7"></div></div>
+<div class="card"><h3 style="margin-top:0">Cari User</h3><input id="q" placeholder="Ketik email atau username" oninput="renderUsers()"><div style="overflow-x:auto"><table><thead><tr><th>Username</th><th>Email</th><th>Daftar</th><th>Terakhir Masuk</th></tr></thead><tbody id="urows"></tbody></table></div></div>
+<div class="card"><h3 style="margin-top:0">Masukan User</h3><div id="fb"></div></div>
 <div class="card"><h3 style="margin-top:0">User Terbaru</h3><div style="overflow-x:auto"><table><thead><tr><th>Username</th><th>Email</th><th>Daftar</th><th>Terakhir Masuk</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 </div></div>
 <script>
@@ -34,6 +37,12 @@ async function load(){document.getElementById("updated").textContent="Memuat…"
 document.getElementById("updated").textContent="Terakhir dimuat "+new Date().toLocaleTimeString("id-ID");
 var items=[["👥 Total User",d.total_users],["🌱 User Baru 7 Hari",d.new_users_7d],["📈 User Baru 30 Hari",d.new_users_30d],["🧾 Total Transaksi",d.transactions],["🎯 Target Tabungan",d.goals],["🤝 Utang dan Piutang",d.debts],["🔔 Tagihan Rutin",d.recurring],["💬 Masukan Masuk",d.feedback],["📲 Notifikasi Aktif",d.push_subscriptions]];
 document.getElementById("cards").innerHTML=items.map(function(x){return '<div class="card stat"><div class="num">'+x[1]+'</div><div class="lbl">'+x[0]+'</div></div>';}).join("");
+window._users=d.all_users||d.recent_users||[];renderUsers();
+var mx=Math.max.apply(null,(d.growth||[]).map(function(g){return g.count;}).concat([1]));
+document.getElementById("chart").innerHTML=(d.growth||[]).map(function(g){return '<div title="'+g.date+': '+g.count+'" style="flex:1;background:linear-gradient(180deg,#4ade80,#16a34a);border-radius:6px 6px 0 0;height:'+Math.max(4,g.count/mx*110)+'px"></div>';}).join("");
+document.getElementById("chartlbl").innerHTML=(d.growth||[]).map(function(g){return '<div style="flex:1;text-align:center">'+g.date.slice(8)+'</div>';}).join("");
+document.getElementById("fb").innerHTML=(d.feedback_list||[]).map(function(f){return '<div style="border-bottom:1px solid #ffffff18;padding:10px 0"><span class="badge">'+esc(f.type)+'</span> <b>'+esc(f.email||"-")+'</b> <span style="opacity:.7">'+fmt(f.created_at)+' · v'+esc(f.app_version||"-")+'</span><div style="margin-top:5px">'+esc(f.message)+'</div></div>';}).join("")||"Belum ada masukan.";
 document.getElementById("rows").innerHTML=(d.recent_users||[]).map(function(u){return "<tr><td><b>"+esc(u.username||"-")+"</b></td><td>"+esc(u.email)+"</td><td>"+fmt(u.created_at)+"</td><td>"+fmt(u.last_sign_in_at)+"</td></tr>";}).join("")||'<tr><td colspan="4">Belum ada user.</td></tr>';}
+function renderUsers(){var q=(document.getElementById("q").value||"").toLowerCase();var list=(window._users||[]).filter(function(u){return !q||(u.email||"").toLowerCase().indexOf(q)>=0||(u.username||"").toLowerCase().indexOf(q)>=0;});document.getElementById("urows").innerHTML=list.map(function(u){return "<tr><td><b>"+esc(u.username||"-")+"</b></td><td>"+esc(u.email)+"</td><td>"+fmt(u.created_at)+"</td><td>"+fmt(u.last_sign_in_at)+"</td></tr>";}).join("")||'<tr><td colspan="4">Tidak ditemukan.</td></tr>';}
 if(token)show();setInterval(function(){if(token&&document.visibilityState==="visible")load();},30000);
 </script></body></html>
