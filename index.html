@@ -2172,8 +2172,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.11";
+      var APP_VERSION = "1.12";
       var WHATS_NEW = {
+        "1.12": [
+          "Saldo Tersembunyi — kini tampil bintang, bukan titik."
+        ],
         "1.11": [
           "Statistik — grafik kedua kini Arus Kas Per Minggu."
         ],
@@ -2721,16 +2724,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Pembayaran Tagihan": "Bill Payment"
       };
       var I18N_PATTERNS = [
-        [/^Sisa (Rp [\d.,•]+)$/, "Remaining $1"],
-        [/^Lunas · (Rp [\d.,•]+)$/, "Settle In Full · $1"],
+        [/^Sisa (Rp [\d.,*]+)$/, "Remaining $1"],
+        [/^Lunas · (Rp [\d.,*]+)$/, "Settle In Full · $1"],
         [/^Menghapus catatan ini juga menghapus (\d+) catatan otomatisnya di Riwayat, dan saldo disesuaikan kembali\.$/, "Deleting this record also deletes its $1 automatic record(s) in History, and your balance is adjusted back."],
-        [/^Piutang tersimpan\. Saldo berkurang (Rp [\d.,•]+)\.$/, "Receivable saved. Your balance went down by $1."],
-        [/^Utang tersimpan\. Saldo bertambah (Rp [\d.,•]+)\.$/, "Debt saved. Your balance went up by $1."],
-        [/^Pembayaran (Rp [\d.,•]+) diterima\. Saldo bertambah\.$/, "Payment of $1 received. Your balance went up."],
-        [/^Bayar utang (Rp [\d.,•]+)\. Saldo berkurang\.$/, "Debt payment of $1. Your balance went down."],
-        [/^Lunas (Rp [\d.,•]+)\. Saldo bertambah\.$/, "Settled $1. Your balance went up."],
-        [/^Lunas (Rp [\d.,•]+)\. Saldo berkurang\.$/, "Settled $1. Your balance went down."],
-        [/^Jumlah melebihi sisa (Rp [\d.,•]+)\. Ketik maksimal sisa, atau ketuk Lunas\.$/, "That is more than the remaining $1. Type at most the remaining amount, or tap Settle."],
+        [/^Piutang tersimpan\. Saldo berkurang (Rp [\d.,*]+)\.$/, "Receivable saved. Your balance went down by $1."],
+        [/^Utang tersimpan\. Saldo bertambah (Rp [\d.,*]+)\.$/, "Debt saved. Your balance went up by $1."],
+        [/^Pembayaran (Rp [\d.,*]+) diterima\. Saldo bertambah\.$/, "Payment of $1 received. Your balance went up."],
+        [/^Bayar utang (Rp [\d.,*]+)\. Saldo berkurang\.$/, "Debt payment of $1. Your balance went down."],
+        [/^Lunas (Rp [\d.,*]+)\. Saldo bertambah\.$/, "Settled $1. Your balance went up."],
+        [/^Lunas (Rp [\d.,*]+)\. Saldo berkurang\.$/, "Settled $1. Your balance went down."],
+        [/^Jumlah melebihi sisa (Rp [\d.,*]+)\. Ketik maksimal sisa, atau ketuk Lunas\.$/, "That is more than the remaining $1. Type at most the remaining amount, or tap Settle."],
         [/^Versi ([\d.]+)$/, "Version $1"],
         [/^Pembaruan Versi ([\d.]+)$/, "Version $1 Update"],
         [/^Lihat Riwayat (.+)$/, "View History For $1"],
@@ -2759,14 +2762,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         [/^Kode verifikasi telah dikirim ke (.+)\.$/, "A verification code has been sent to $1."],
         [/^Kode baru telah dikirim ke (.+)\.$/, "A new code has been sent to $1."],
         [/^Kirim Ulang Kode \((\d+) dtk\)$/, "Resend Code ($1s)"],
-        [/^Halo, tagihan (.+) sebesar (Rp [\d.,]+|Rp •+) jatuh tempo hari ini\. Jangan lupa dibayar ya\.$/, "Hi, your $1 bill of $2 is due today. Don't forget to pay it."],
-        [/^Halo, tagihan (.+) sebesar (Rp [\d.,]+|Rp •+) jatuh tempo (\d+) hari lalu\. Jangan lupa dibayar ya\.$/, function (m) {
+        [/^Halo, tagihan (.+) sebesar (Rp [\d.,]+|Rp \*+) jatuh tempo hari ini\. Jangan lupa dibayar ya\.$/, "Hi, your $1 bill of $2 is due today. Don't forget to pay it."],
+        [/^Halo, tagihan (.+) sebesar (Rp [\d.,]+|Rp \*+) jatuh tempo (\d+) hari lalu\. Jangan lupa dibayar ya\.$/, function (m) {
           return "Hi, your " + m[1] + " bill of " + m[2] + " was due " + m[3] + (m[3] === "1" ? " day" : " days") + " ago. Don't forget to pay it.";
         }],
         [/^Terlambat (\d+) Hari$/, function (m) { return m[1] + (m[1] === "1" ? " Day Late" : " Days Late"); }],
-        [/^Kurang (Rp [\d.,]+|Rp •+)$/, "$1 To Go"],
-        [/^(Rp [\d.,]+|Rp •+) Dari (Rp [\d.,]+|Rp •+)$/, "$1 Of $2"],
-        [/^Sisa (Rp [\d.,]+|Rp •+)$/, "$1 Left"],
+        [/^Kurang (Rp [\d.,]+|Rp \*+)$/, "$1 To Go"],
+        [/^(Rp [\d.,]+|Rp \*+) Dari (Rp [\d.,]+|Rp \*+)$/, "$1 Of $2"],
+        [/^Sisa (Rp [\d.,]+|Rp \*+)$/, "$1 Left"],
         [/^Jatuh Tempo (.+)$/, "Due $1"],
         [/^(.+?) · Tiap Tanggal (\d+)( · Nonaktif)?( · Belum Dibayar)?( · Berikutnya (.+))?$/, function (m) {
           if (!(m[1] in CAT_EN)) return null;
@@ -3027,7 +3030,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function persistCats() {
         try { localStorage.setItem(ownerKey(LS_CATS), JSON.stringify(customCats)); } catch (e) {}
       }
-      function money(n) { return hideBalance ? "Rp ••••••" : fmtRp(n); }
+      function money(n) { return hideBalance ? "Rp ***" : fmtRp(n); }
       function persistGoals() {
         try { localStorage.setItem(ownerKey(LS_GOALS), JSON.stringify(goals)); } catch (e) {}
       }
