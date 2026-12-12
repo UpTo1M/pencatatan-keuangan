@@ -2171,8 +2171,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.6";
+      var APP_VERSION = "1.7";
       var WHATS_NEW = {
+        "1.7": [
+          "Scan Resi — jumlah resi BSI kini terisi otomatis."
+        ],
         "1.6": [
           "Notifikasi Tagihan — menu di Profil kini diam saat notifikasi diaktifkan."
         ],
@@ -4738,31 +4741,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
 
       function parseMoneyToken(tok) {
-        var t = String(tok).replace(/[^\d.,]/g, "");
+        var t = String(tok).replace(/\s/g, "").replace(/[^\d.,]/g, "");
         if (!t) return 0;
         /* A digit string longer than 12 digits is an ID (MPAN, CPAN, RRN,
            account / struk numbers on digital payment proofs), never an
            amount a person would type into this app. */
         if (t.replace(/[.,]/g, "").length > 12) return 0;
-        if (t.indexOf(",") !== -1) {
-          var parts = t.split(",");
-          var dec = parts[1] || "";
-          t = parts[0].replace(/\./g, "");
-          if (dec && parseInt(dec, 10) !== 0 && dec.length <= 2) return parseFloat(t + "." + dec);
-          return parseInt(t, 10) || 0;
+        /* Thousand groups, optionally followed by sen: "33.525",
+           "33,525", "1.234.567", "33.525,00", "33,525.00". ML Kit often
+           reads the dot in "33.525" as a comma (and a space-grouped
+           "33 525" arrives here with the space already stripped), so a
+           separator followed by exactly three digits is grouping, not a
+           decimal point — reading "33,525" as 33 was why the amount on
+           a BYOND by BSI proof did not fill in. */
+        var m = t.match(/^(\d{1,3}(?:[.,]\d{3})+)(?:[.,](\d{1,2}))?$/);
+        if (m) {
+          var whole = parseInt(m[1].replace(/[.,]/g, ""), 10);
+          if (m[2] && parseInt(m[2], 10) !== 0) {
+            return whole + parseInt(m[2], 10) / Math.pow(10, m[2].length);
+          }
+          return whole;
         }
-        if (/^\d{1,3}(\.\d{3})+$/.test(t)) return parseInt(t.replace(/\./g, ""), 10);
-        var n = parseInt(t.replace(/\./g, ""), 10);
+        m = t.match(/^(\d+)[.,](\d{1,2})$/);
+        if (m) {
+          var w = parseInt(m[1], 10);
+          if (parseInt(m[2], 10) !== 0) {
+            return w + parseInt(m[2], 10) / Math.pow(10, m[2].length);
+          }
+          return w;
+        }
+        var n = parseInt(t.replace(/[.,]/g, ""), 10);
         return isNaN(n) ? 0 : n;
-      }
-      function moneyInLine(line) {
-        var m = line.match(/\d[\d.,]*\d|\d/g);
-        if (!m) return 0;
-        return parseMoneyToken(m[m.length - 1]);
-      }
-      function allMoney(text) {
-        var m = text.match(/\d[\d.,]*\d|\d/g) || [];
-        return m.map(parseMoneyToken).filter(function (n) { return n > 0; });
       }
 
       var MONTHS_ID = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
@@ -4798,65 +4807,168 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          from a banking / e-wallet app) these hold long ID numbers — MPAN,
          CPAN, RRN, terminal and account numbers — that must never be
          mistaken for the transaction amount. */
-      var ID_LINE = /(mpan|cpan|\brrn\b|terminal|acquirer|rekening|nomor|lokasi|referensi|ref\.?\s*no)/i;
+      var ID_LINE = /(mpan|cpan|\brrn\b|terminal|acquirer|rekening|nomor|lokasi|referensi|ref\.?\s*no|id\s*(merchant|transaksi|terminal)|merchant\s*id|sumber\s*dana|npwp|telp)/i;
 
-      /* Amount labels, most trustworthy first. Paper store receipts say
+      /* Amount labels, in two tiers. Paper store receipts say
          "TOTAL / TOTAL BAYAR"; digital payment proofs say "Total" or
-         "Nominal Transaksi" (BYOND by BSI, GoPay, DANA, OVO, m-banking),
-         so both vocabularies are covered. */
-      var AMOUNT_LABELS = [
-        /grand\s*total/i,
-        /total\s*(bayar|pembayaran|belanja|transaksi|tagihan)/i,
-        /jumlah\s*(bayar|total)/i,
-        /^total\b/i,
-        /\btotal\b/i,
-        /nominal\s*transaksi/i,
-        /nominal/i,
-        /^jumlah\b/i,
-        /\bamount\b/i,
-        /tagihan/i
-      ];
-      function labeledAmount(lines) {
-        for (var p = 0; p < AMOUNT_LABELS.length; p++) {
-          var re = AMOUNT_LABELS[p];
-          for (var i = 0; i < lines.length; i++) {
-            var l = lines[i];
-            if (/sub\s*total/i.test(l)) continue;
-            if (!re.test(l)) continue;
-            /* "Total Diskon", "Total Tunai", "Total Item" are not the
-               amount paid. */
-            if (/\btotal\b/i.test(l) && /(diskon|discount|hemat|poin|points?|item|qty|kembali|tunai|cash)/i.test(l)) continue;
-            var v = moneyInLine(l);
-            if (v > 0) return v;
-            /* Two-column proofs can split label and value onto separate
-               lines ("Total" on one line, "Rp 33.525" alone on the next). */
-            if (i + 1 < lines.length) {
-              var nx = lines[i + 1];
-              var nv = moneyInLine(nx);
-              if (nv > 0 && !/[A-Za-z]{3,}/.test(nx.replace(/rp\.?|idr/gi, ""))) return nv;
-            }
-          }
-        }
+         "Nominal Transaksi" (BYOND by BSI, GoPay, DANA, OVO, m-banking).
+         A Total label outranks a Nominal label, because when a fee is
+         added the two differ and the Total is what was paid. "Total
+         Diskon / Item / Tunai" and "Sub Total" are not the amount. */
+      function amountLabelTier(line) {
+        if (/sub\s*total/i.test(line)) return 0;
+        if (/\btotal\b/i.test(line) && /(diskon|discount|hemat|poin|points?|item|qty|kembali|tunai|cash)/i.test(line)) return 0;
+        if (/grand\s*total|total\s*(bayar|pembayaran|belanja|transaksi|tagihan)|jumlah\s*(bayar|pembayaran|total)|\btotal\b/i.test(line)) return 2;
+        if (/jumlah\s*(item|qty)/i.test(line)) return 0;
+        if (/nominal|nilai\s*transaksi|\bjumlah\b|tagihan|\bamount\b/i.test(line)) return 1;
         return 0;
       }
-      /* Every amount printed with an "Rp" prefix. On a payment proof the
-         real amount is the one that repeats ("Nominal Transaksi" and
-         "Total" both show it). */
-      function rpAmounts(text) {
-        var out = [], m, re = /rp\.?\s*(\d[\d.,]*\d|\d)/gi;
-        while ((m = re.exec(text))) {
-          var v = parseMoneyToken(m[1]);
-          if (v > 0) out.push(v);
-        }
-        return out;
+      /* Fee / discount / change lines: their numbers are never the
+         amount paid, even when they sit near an amount label. */
+      function isNegativeAmountLine(line) {
+        return amountLabelTier(line) === 0 &&
+          /sub\s*total|biaya|admin|\bfee\b|diskon|discount|hemat|kembali|change|tunai|\bcash\b|ppn|pajak|\btax\b|poin|points?/i.test(line);
       }
-      function mostCommonAmount(nums) {
-        var counts = {}, best = 0, bestCount = 0;
-        nums.forEach(function (n) {
-          counts[n] = (counts[n] || 0) + 1;
-          if (counts[n] > bestCount || (counts[n] === bestCount && n > best)) { best = n; bestCount = counts[n]; }
+      /* Dates and times are blanked out before hunting for money, so
+         "18 Okt 2026" and "14:32:05" never offer up a year or an hour
+         as a candidate amount. */
+      function maskDateTime(line) {
+        return line
+          .replace(/\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/g, " ")
+          .replace(/\d{1,2}\s+(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\.?\s+\d{4}/gi, " ")
+          .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, " ");
+      }
+
+      /* Pick the transaction amount by scoring every number on the
+         receipt instead of trusting one layout. ML Kit (the native
+         scanner) returns text in block order that differs from
+         Tesseract's: label and value may share a line, sit on adjacent
+         lines, have all labels first and all values after, or the value
+         may come before its label; the amount itself may be written
+         "Rp33.525", "Rp33,525", "Rp 33 525", "Rp33. 525", "IDR
+         33.525,00" or a bare "33.525". So: numbers near a Total /
+         Nominal / Jumlah label or carrying an Rp/IDR prefix score
+         highest, a repeated value (Nominal and Total both print it)
+         scores extra, and long plain digit strings — reference,
+         terminal and account numbers, especially on or right after an
+         ID label — are ignored. */
+      function findReceiptAmount(lines) {
+        var tokenRe = /(?:\b(rp\.?|idr)[ \t]*-?|\b-?)(\d{1,3}(?:[.,][ \t]?\d{3})+(?:[.,]\d{1,2})?|\d{1,3}(?:[ \t]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/gi;
+        var candidates = [];
+        lines.forEach(function (line, i) {
+          var masked = maskDateTime(line);
+          var re = new RegExp(tokenRe.source, "gi");
+          var m;
+          while ((m = re.exec(masked))) {
+            var before = m.index > 0 ? masked.charAt(m.index - 1) : "";
+            if (/[A-Za-z0-9]/.test(before)) continue; /* inside an ID code */
+            if (masked.charAt(m.index + m[0].length) === "%") continue;
+            var raw = m[2];
+            var v = parseMoneyToken(raw);
+            if (!(v > 0)) continue;
+            candidates.push({
+              value: v, line: i, index: m.index,
+              hasRp: !!m[1],
+              formatted: /\d[.,][ \t]?\d{3}/.test(raw) || /\d[ \t]\d{3}/.test(raw),
+              plain: /^\d+$/.test(raw),
+              digits: raw.replace(/\D/g, "").length,
+              score: 0, excluded: false
+            });
+          }
         });
-        return best;
+
+        candidates.forEach(function (c) {
+          var line = lines[c.line];
+          if (ID_LINE.test(line) && amountLabelTier(line) === 0) c.excluded = true;
+          /* A long unformatted digit string is an account / reference /
+             phone number, not money — unless it carries an Rp prefix. */
+          if (!c.hasRp && c.plain && c.digits >= 10) c.excluded = true;
+          /* Value printed alone under an ID label ("Terminal ID" then
+             "87654321"): a bare number there belongs to the label. */
+          if (c.line > 0 && !c.hasRp && !c.formatted &&
+              ID_LINE.test(lines[c.line - 1]) && amountLabelTier(lines[c.line - 1]) === 0) {
+            c.excluded = true;
+          }
+          if (!c.hasRp && !c.formatted && /tanggal|waktu/i.test(line)) c.excluded = true;
+        });
+
+        /* How many different lines print each value: on a payment proof
+           the real amount repeats (Nominal Transaksi and Total). */
+        var valueLines = {};
+        candidates.forEach(function (c) {
+          if (c.excluded) return;
+          var key = String(c.value);
+          valueLines[key] = valueLines[key] || {};
+          valueLines[key][c.line] = true;
+        });
+
+        candidates.forEach(function (c) {
+          if (c.excluded) return;
+          var line = lines[c.line];
+          var score = 0;
+          if (c.formatted) score += 30;
+          if (c.hasRp) score += 45;
+          if (c.plain && c.value >= 1000) score += 10;
+          if (c.plain && !c.hasRp && c.digits >= 7) score -= 40; /* likely an ID */
+          /* A line that is only the amount ("Rp33.525", "33.525"). */
+          var standalone = maskDateTime(line).replace(/rp\.?|idr/gi, "").replace(/[\d.,\s:|-]/g, "").length === 0;
+          if (standalone) score += 25;
+          /* "Rp" alone on the line above, value below it. */
+          if (c.line > 0 && /^(rp\.?|idr)$/i.test(lines[c.line - 1].trim())) score += 45;
+
+          var tier = amountLabelTier(line);
+          if (tier > 0) {
+            var labelAt = line.search(/grand\s*total|total|jumlah|nominal|tagihan|amount/i);
+            var onlyOnLine = candidates.filter(function (o) { return o.line === c.line && !o.excluded; }).length === 1;
+            if (c.index >= labelAt || onlyOnLine) score += tier === 2 ? 120 : 100;
+          }
+          /* Label above the value, up to three lines up: adjacent split
+             columns, or all labels first and the values after them. */
+          var labelBoost = 0;
+          for (var d = 1; d <= 3 && c.line - d >= 0; d++) {
+            var t = amountLabelTier(lines[c.line - d]);
+            if (t > 0) labelBoost = Math.max(labelBoost, (t === 2 ? 110 : 90) - 15 * (d - 1));
+          }
+          score += labelBoost;
+          /* Value above its label (right column read before the left). */
+          if (standalone) {
+            for (var d2 = 1; d2 <= 2 && c.line + d2 < lines.length; d2++) {
+              var t2 = amountLabelTier(lines[c.line + d2]);
+              if (t2 > 0) score += (t2 === 2 ? 70 : 60) - 10 * (d2 - 1);
+            }
+          }
+          if (tier === 0 && isNegativeAmountLine(line)) score -= 80;
+          if (tier === 0 && c.line > 0 && isNegativeAmountLine(lines[c.line - 1])) score -= 80;
+
+          var repeats = Object.keys(valueLines[String(c.value)] || {}).length;
+          if (repeats > 1) score += Math.min(36, (repeats - 1) * 12);
+
+          c.score = score;
+          /* Quantities and the like: a tiny number with no label or Rp
+             context is not an amount. */
+          if (c.value < 100 && score < 90) c.excluded = true;
+        });
+
+        var best = null;
+        candidates.forEach(function (c) {
+          if (c.excluded) return;
+          if (!best || c.score > best.score || (c.score === best.score && c.value > best.value)) best = c;
+        });
+        if (best && best.score >= 55) return best.value;
+
+        /* Nothing scored confidently (a garbled label, a bare amount):
+           fall back to the largest plausible money value, still keeping
+           ID numbers, years and fee/change lines out. */
+        var fallback = 0;
+        candidates.forEach(function (c) {
+          if (c.excluded) return;
+          if (amountLabelTier(lines[c.line]) === 0 && isNegativeAmountLine(lines[c.line])) return;
+          if (amountLabelTier(lines[c.line]) === 0 && c.line > 0 && isNegativeAmountLine(lines[c.line - 1])) return;
+          var plausible = (c.formatted && c.value >= 1000) ||
+            (c.plain && c.value >= 10000 && c.digits <= 6);
+          if (plausible && c.value > fallback) fallback = c.value;
+        });
+        return fallback;
       }
 
       /* Merchant labels used by payment apps: "Nama Merchant Shopee
@@ -4871,19 +4983,36 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!m) return null;
         return line.slice(m.index + m[0].length).replace(/^[\s:.\-]+/, "").trim();
       }
+      /* A field label, a date, or an amount-only line — never a merchant
+         name, however ML Kit orders the blocks. */
+      function isFieldLabelLine(line) {
+        if (amountLabelTier(line) > 0 || isNegativeAmountLine(line)) return true;
+        if (ID_LINE.test(line)) return true;
+        if (MERCHANT_LABELS.some(function (r) { return r.test(line); })) return true;
+        if (/^(tanggal|waktu|jam|sumber|jenis|metode|status|pembayaran|transaksi|qris)\b/i.test(line)) return true;
+        if (/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/.test(line)) return true;
+        if (/\b(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\.?\s+\d{4}\b/i.test(line)) return true;
+        if (maskDateTime(line).replace(/rp\.?|idr/gi, "").replace(/[\d.,\s:|-]/g, "").length === 0) return true;
+        return false;
+      }
       function labeledMerchant(lines) {
         for (var i = 0; i < lines.length; i++) {
           for (var p = 0; p < MERCHANT_LABELS.length; p++) {
             var rest = valueAfterLabel(lines[i], MERCHANT_LABELS[p]);
             if (rest === null) continue;
             if (rest && /[A-Za-z]{2,}/.test(rest)) return rest.replace(/\s+/g, " ").slice(0, 60);
-            /* Value printed alone on the next line (split columns). */
-            if (i + 1 < lines.length) {
-              var nx = lines[i + 1].trim();
-              var nxIsLabel = MERCHANT_LABELS.some(function (r) { return r.test(nx); });
-              if (nx && /[A-Za-z]{2,}/.test(nx) && !ID_LINE.test(nx) && !nxIsLabel) {
-                return nx.replace(/\s+/g, " ").slice(0, 60);
-              }
+            /* Value on a following line. Usually it is the very next
+               line (split columns), but ML Kit can return every label
+               first and every value after ("Nama Merchant", "Nominal
+               Transaksi", "Total", …, "Shopee Indonesia", "33.525"),
+               so scan past the intervening label/date/amount lines —
+               the first real name after them is the merchant, and a
+               label like "Nominal Transaksi" is never the note. */
+            for (var j = i + 1; j < lines.length && j <= i + 8; j++) {
+              var nx = lines[j].trim();
+              if (!nx || !/[A-Za-z]{2,}/.test(nx)) continue;
+              if (isFieldLabelLine(nx) || looksLikeAppHeader(nx)) continue;
+              return nx.replace(/\s+/g, " ").slice(0, 60);
             }
           }
         }
@@ -4893,6 +5022,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         for (var i = 0; i < lines.length; i++) {
           var rest = valueAfterLabel(lines[i], re);
           if (rest) return rest;
+          /* Value printed alone on the next line (split columns, as ML
+             Kit returns them): "Nama Acquirer" then "Shopeepay". */
+          if (rest !== null && i + 1 < lines.length) {
+            var nx = lines[i + 1].trim();
+            if (nx && /[A-Za-z]{2,}/.test(nx) && !ID_LINE.test(nx) && nx.indexOf(":") === -1) return nx;
+          }
         }
         return "";
       }
@@ -4912,23 +5047,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var store = labeledMerchant(lines);
         if (!store) {
           for (var i = 0; i < lines.length; i++) {
-            if (looksLikeAppHeader(lines[i])) continue;
+            if (looksLikeAppHeader(lines[i]) || isFieldLabelLine(lines[i])) continue;
             if (/[A-Za-z]{3,}/.test(lines[i]) && !/^\d+$/.test(lines[i])) { store = lines[i]; break; }
           }
           store = store.replace(/\s+/g, " ").slice(0, 60);
         }
 
-        var total = labeledAmount(lines);
-        if (!total) {
-          var rp = rpAmounts(text);
-          if (rp.length) total = mostCommonAmount(rp);
-        }
-        if (!total) {
-          var nums = [];
-          lines.forEach(function (l) { if (!ID_LINE.test(l)) nums = nums.concat(allMoney(l)); });
-          nums = nums.filter(function (n) { return n >= 1000; });
-          if (nums.length) total = Math.max.apply(null, nums);
-        }
+        var total = findReceiptAmount(lines);
 
         var items = [];
         lines.forEach(function (l) {
