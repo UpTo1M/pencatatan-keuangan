@@ -2262,8 +2262,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.13";
+      var APP_VERSION = "1.14";
       var WHATS_NEW = {
+        "1.14": [
+          "Tombol Kembali — kini kembali ke halaman sebelumnya, tidak langsung keluar."
+        ],
         "1.13": [
           "Scan Resi Aman — foto kini diproses di HP, tidak dikirim ke server.",
           "Foto Resi — ketuk foto di Riwayat untuk melihatnya lagi.",
@@ -3748,14 +3751,222 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
       }
 
+      /* ---------------- tombol kembali HP ----------------
+         Tombol kembali di HP (Android back / tombol kembali browser)
+         tidak boleh langsung keluar aplikasi. Urutannya:
+         (1) lembar/form/dialog/viewer foto yang terbuka ditutup yang
+             paling atas saja;
+         (2) halaman selain Beranda kembali ke halaman sebelumnya
+             dalam riwayat navigasi aplikasi, dan layar masuk/daftar
+             kembali ke langkah sebelumnya (Masuk <-> Daftar, lupa
+             password, kode verifikasi, atau Beranda bila dibuka dari
+             sana);
+         (3) sudah di Beranda (atau layar awal masuk/daftar) tanpa
+             lembar terbuka, barulah boleh keluar.
+         Caranya: tumpukan navigasi internal (navStack) mencatat tiap
+         langkah, dan tiap langkah juga mendorong satu entri
+         history.pushState. Di WebView APK tanpa plugin App, tombol
+         kembali Android menelusuri riwayat WebView itu, jadi
+         popstate di bawah yang menjalankan langkah mundurnya; di
+         browser perilakunya sama. Bila plugin App Capacitor tersedia,
+         listener backButton-nya didaftarkan dan keluar aplikasi
+         memakai App.exitApp hanya pada langkah (3).
+         Langkah yang ditutup lewat tombol di layar (Simpan, Batal,
+         ketuk latar) entri riwayatnya dikonsumsi diam-diam sesaat
+         kemudian (history.back yang popstate-nya ditelan), supaya
+         tidak ada langkah mati yang membuat tombol kembali terasa
+         tidak bereaksi; bila langkah berikutnya dibuka pada ketukan
+         yang sama (mis. lembar tambah -> form), entri itu dipakai
+         ulang alih-alih mendorong entri baru. */
+      var navStack = [];
+      var navScreen = "splash"; /* splash | gate | home */
+      var gateView = "register";
+      var navPendingConsume = 0;
+      var navConsumeTimer = null;
+      var navSuppressPop = 0;
+      var navRestoring = false;
+      var navCapBackRegistered = false;
+      try { history.replaceState({ pkNav: 0 }, ""); } catch (e) {}
+      function navScheduleConsume() {
+        if (navConsumeTimer) { clearTimeout(navConsumeTimer); navConsumeTimer = null; }
+        if (navPendingConsume <= 0) return;
+        navConsumeTimer = setTimeout(function () {
+          navConsumeTimer = null;
+          while (navPendingConsume > 0) {
+            navPendingConsume--;
+            navSuppressPop++;
+            try { history.back(); }
+            catch (e) { navSuppressPop--; break; }
+          }
+        }, 0);
+      }
+      function navPush(entry) {
+        navStack.push(entry);
+        try {
+          if (navPendingConsume > 0) {
+            /* Entri langkah yang baru ditutup dipakai ulang. */
+            navPendingConsume--;
+            history.replaceState({ pkNav: navStack.length }, "");
+          } else {
+            history.pushState({ pkNav: navStack.length }, "");
+          }
+        } catch (e) {}
+        navScheduleConsume();
+      }
+      /* Langkah teratas dibuang karena pengguna menutupnya lewat
+         tombol di layar; entri riwayatnya dikonsumsi diam-diam. */
+      function navDropTop() {
+        if (!navStack.length) return false;
+        navStack.pop();
+        navPendingConsume++;
+        navScheduleConsume();
+        return true;
+      }
+      function navDropGateTop(prevView) {
+        var top = navStack[navStack.length - 1];
+        if (top && top.type === "gate" && top.prevScreen === "gate" && top.prevView === prevView) {
+          return navDropTop();
+        }
+        return false;
+      }
+      /* Kembali ke akar (masuk aplikasi, keluar akun, layar awal):
+         seluruh langkah dibuang, tombol kembali berikutnya keluar. */
+      function navReset() {
+        if (navStack.length) {
+          navPendingConsume += navStack.length;
+          navStack = [];
+        }
+        navScheduleConsume();
+      }
+      /* Beranda adalah akar halaman: mengetuk menu Beranda membuang
+         riwayat halaman, jadi tombol kembali dari Beranda keluar
+         aplikasi, bukan kembali ke halaman yang barusan ditinggal. */
+      function navResetPages() {
+        var kept = [];
+        navStack.forEach(function (entry) {
+          if (entry.type === "page") navPendingConsume++;
+          else kept.push(entry);
+        });
+        navStack = kept;
+        navScheduleConsume();
+      }
+      /* Satu langkah mundur. Mengembalikan true bila langkah itu
+         ditangani di dalam aplikasi, false bila sudah di akar dan
+         tombol kembali boleh keluar aplikasi. */
+      function navBackStep() {
+        if (typeof maintenanceActive !== "undefined" && maintenanceActive) return true;
+        var entry = navStack.pop();
+        if (!entry) return false;
+        if (entry.type === "overlay") {
+          if (entry.id === "scanOverlay") {
+            /* Sama seperti tombol Batalkan: proses scan benar-benar
+               dihentikan, bukan hanya lembarnya ditutup. */
+            var btn = $("btnScanCancel");
+            if (btn) btn.click(); else closeOverlay(entry.id);
+          } else if (entry.id === "addOverlay") {
+            setAddSheet(false);
+          } else {
+            if (entry.id === "formOverlay") pendingCloudScan = null;
+            closeOverlay(entry.id);
+          }
+        } else if (entry.type === "page") {
+          navRestoring = true;
+          showPage(entry.prev);
+          navRestoring = false;
+        } else if (entry.type === "gate") {
+          if (entry.prevScreen === "home") {
+            navRestoring = true;
+            showHome();
+            navRestoring = false;
+          } else {
+            navScreen = "gate";
+            setGateView(entry.prevView);
+          }
+        }
+        return true;
+      }
+      window.addEventListener("popstate", function () {
+        if (navSuppressPop > 0) { navSuppressPop--; return; }
+        if (typeof maintenanceActive !== "undefined" && maintenanceActive) {
+          try { history.pushState({ pkNav: 0 }, ""); } catch (e) {}
+          return;
+        }
+        if (!navBackStep()) {
+          /* Sudah di akar: lanjutkan penelusuran riwayat supaya
+             benar-benar keluar (browser pindah ke halaman sebelum
+             aplikasi; WebView APK keluar pada tekanan berikutnya
+             bila plugin App tidak ada). */
+          try { history.back(); } catch (e) {}
+          return;
+        }
+        try { history.replaceState({ pkNav: navStack.length }, ""); } catch (e) {}
+      });
+      /* Plugin App Capacitor (bila terpasang di APK): tombol kembali
+         Android ditangani di sini dan aplikasi hanya keluar lewat
+         App.exitApp pada langkah akar. Bridge bisa baru siap sesaat
+         setelah halaman terbuka, jadi pendaftaran dicoba ulang
+         sebentar; tanpa plugin, jalur history/popstate di atas yang
+         mencegah keluar langsung. */
+      function navRegisterCapBack() {
+        if (navCapBackRegistered) return true;
+        var cap = window.Capacitor || null;
+        if (!cap || !cap.Plugins || !cap.Plugins.App) return false;
+        try {
+          if (typeof cap.isPluginAvailable === "function" && !cap.isPluginAvailable("App")) return false;
+        } catch (e) { return false; }
+        var app = cap.Plugins.App;
+        if (!app.addListener) return false;
+        try {
+          var p = app.addListener("backButton", function () {
+            if (!navBackStep()) {
+              try { if (app.exitApp) app.exitApp(); } catch (e) {}
+            }
+          });
+          if (p && p.catch) p.catch(function () { navCapBackRegistered = false; });
+          navCapBackRegistered = true;
+          return true;
+        } catch (e) { return false; }
+      }
+      if (!navRegisterCapBack()) {
+        var navCapHint = !!window.Capacitor || /;\s*wv\)/.test(navigator.userAgent || "");
+        if (!navCapHint) {
+          try { navCapHint = localStorage.getItem("pencatatan-keuangan-install-native-shell-v1") === "1"; } catch (e) {}
+        }
+        if (navCapHint) {
+          var navCapTries = 0;
+          var navCapTimer = setInterval(function () {
+            navCapTries++;
+            if (navRegisterCapBack() || navCapTries >= 50) clearInterval(navCapTimer);
+          }, 200);
+        }
+      }
+
       /* ---------------- overlays ---------------- */
       function openOverlay(id) {
         if (typeof maintenanceActive !== "undefined" && maintenanceActive) return;
-        $(id).classList.add("open");
+        var el = $(id);
+        if (!el || el.classList.contains("open")) return;
+        el.classList.add("open");
+        navPush({ type: "overlay", id: id });
       }
-      function closeOverlay(id) { $(id).classList.remove("open"); }
+      function closeOverlay(id) {
+        var el = $(id);
+        if (el) el.classList.remove("open");
+        for (var i = navStack.length - 1; i >= 0; i--) {
+          if (navStack[i].type === "overlay" && navStack[i].id === id) {
+            navStack.splice(i, 1);
+            navPendingConsume++;
+            navScheduleConsume();
+            break;
+          }
+        }
+      }
       document.querySelectorAll(".overlay").forEach(function (ov) {
-        ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("open"); });
+        ov.addEventListener("click", function (e) {
+          if (e.target !== ov) return;
+          if (ov.id === "addOverlay") setAddSheet(false);
+          else closeOverlay(ov.id);
+        });
       });
 
       /* ---------------- form ---------------- */
@@ -4921,6 +5132,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
         /* Arah geser mengikuti urutan menu di navigasi bawah. */
         var dir = PAGE_ORDER.indexOf(name) >= PAGE_ORDER.indexOf(currentPage) ? "from-right" : "from-left";
+        /* Catat langkah untuk tombol kembali HP: halaman selain
+           Beranda kembali ke halaman sebelumnya; Beranda adalah akar. */
+        if (!navRestoring) {
+          if (name === "beranda") navResetPages();
+          else navPush({ type: "page", prev: currentPage });
+        }
         currentPage = name;
         PAGE_ORDER.forEach(function (pg) {
           var el = $("page-" + pg);
@@ -7197,6 +7414,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function showHome() {
         if (maintenanceActive) return;
         gateDecided = true;
+        /* Masuk aplikasi adalah akar baru; panggilan ulang saat sudah
+           di dalam (mis. sesi diperbarui) tidak membuang riwayat
+           navigasi yang sedang berjalan. */
+        if (!navRestoring && navScreen !== "home") navReset();
+        navScreen = "home";
         runAfterSplash(function () {
           var sp = $("appSplash"); if (sp) sp.hidden = true;
           var gt = $("authGate"); if (gt) gt.hidden = true;
@@ -7204,9 +7426,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           maybeShowWhatsNew();
         });
       }
-      function showGate(which, after) {
+      function showGate(which, after, step) {
         if (maintenanceActive) return;
         gateDecided = true;
+        /* step: layar masuk/daftar dibuka sebagai langkah dari layar
+           sebelumnya (dari Beranda atau langkah akun sebelumnya),
+           jadi tombol kembali mundur ke sana. Tanpa step (layar awal,
+           keluar akun) ini akar: tombol kembali keluar aplikasi. */
+        if (!navRestoring) {
+          if (step && navScreen !== "splash") {
+            navPush({ type: "gate", prevScreen: navScreen, prevView: gateView });
+          } else if (navScreen !== "gate") {
+            navReset();
+          }
+        }
+        navScreen = "gate";
         runAfterSplash(function () {
           var sp = $("appSplash"); if (sp) sp.hidden = true;
           var hw = $("homeWrap"); if (hw) hw.hidden = true;
@@ -7255,6 +7489,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         document.querySelectorAll(".overlay.open").forEach(function (ov) {
           ov.classList.remove("open");
         });
+        navReset();
         var toastEl = $("toast");
         if (toastEl) toastEl.classList.remove("show");
         if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
@@ -7315,7 +7550,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!msg) { el.hidden = true; el.textContent = ""; return; }
         el.hidden = false; el.textContent = msg;
       }
-      function setGateView(which) {
+      function setGateView(which, userStep) {
+        if (userStep && which !== gateView && navScreen === "gate") {
+          navPush({ type: "gate", prevScreen: "gate", prevView: gateView });
+        }
+        gateView = which;
         $("gateRegisterView").hidden = which !== "register";
         $("gateLoginView").hidden = which !== "login";
         $("gateForgotView").hidden = which !== "forgot";
@@ -7335,19 +7574,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         showHome();
         toast("Mode tanpa akun.");
       }
-      $("linkToLogin").addEventListener("click", function () { setGateView("login"); });
-      $("linkToRegister").addEventListener("click", function () { setGateView("register"); });
+      $("linkToLogin").addEventListener("click", function () { setGateView("login", true); });
+      $("linkToRegister").addEventListener("click", function () { setGateView("register", true); });
       $("linkForgot").addEventListener("click", function () {
         var em = $("gLiEmail").value.trim();
         if (em) $("gFgEmail").value = em;
-        setGateView("forgot");
+        setGateView("forgot", true);
       });
-      $("linkBackLogin").addEventListener("click", function () { setGateView("login"); });
+      $("linkBackLogin").addEventListener("click", function () {
+        if (navDropGateTop("login")) setGateView("login");
+        else setGateView("login", true);
+      });
       $("linkForgot2").addEventListener("click", function () {
         closeOverlay("authOverlay");
         var em = $("liEmail").value.trim();
         if (em) $("gFgEmail").value = em;
-        showGate("forgot");
+        showGate("forgot", null, true);
       });
 
       /* Lupa password: Supabase mengirim email tautan reset; tautannya
@@ -7484,7 +7726,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           toast("Sudah keluar.");
           return;
         }
-        showGate("login");
+        showGate("login", null, true);
       }
       $("btnAccount").addEventListener("click", accountAction);
       $("btnAccount2").addEventListener("click", accountAction);
@@ -8288,7 +8530,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
       }
       $("btnGateDupLogin").addEventListener("click", function () {
-        setGateView("login");
+        setGateView("login", true);
         if (dupEmail) $("gLiEmail").value = dupEmail;
         gateError("Email ini sudah terdaftar. Silakan masuk.");
         $("gLiPass").focus();
@@ -8419,7 +8661,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (prefillCode) $("btnGateOtp").focus();
             else $("otpCode").focus();
           }, 80);
-        });
+        }, true);
         startResendCooldown(cooldownSec);
       }
       $("otpCode").addEventListener("input", function () {
@@ -8435,6 +8677,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         pendingOtpEmail = "";
         pendingOtpUsername = "";
         startResendCooldown(0);
+        navDropGateTop("register");
         if (username) $("gRgUser").value = username;
         if (email) $("gRgEmail").value = email;
         setGateView("register");
