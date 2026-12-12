@@ -36,41 +36,78 @@
       } catch (e) {}
     </script>
     <script>
-      /* Mode pemeliharaan: saat aplikasi dibuka lewat http/https,
-         berkas /maintenance.json di hosting yang sama dicek tanpa
-         cache (batas waktu 3 detik). Format berkas:
-         {"active": true/false, "message": "pesan opsional"}.
-         Bila active true, layar "Sedang Pemeliharaan" mengunci
-         aplikasi sampai pembaruan selesai dan berkas dimatikan.
-         Cek yang gagal (berkas tidak ada, jaringan putus, isi bukan
-         JSON) tidak pernah mengunci aplikasi — aplikasi berjalan
-         normal seperti biasa. Fungsi ceknya disimpan di
-         window.__pkCheckMaintenance supaya skrip utama bisa
-         mengecek ulang berkala selama aplikasi terbuka (pengguna
-         yang sedang di dalam aplikasi langsung terpental keluar
-         begitu pemeliharaan dinyalakan); hasil cek pertama
-         disimpan sebagai janji (promise) di window.__pkMaintenance
-         dan pengecekan dimulai sedini mungkin di sini supaya
-         jawabannya tiba sebelum layar pertama diputuskan. */
+      /* Mode pemeliharaan: ada dua sumber status, dan pemeliharaan
+         aktif bila SALAH SATU aktif.
+         1) Berkas /maintenance.json di hosting yang sama (dicek
+            tanpa cache saat aplikasi dibuka lewat http/https).
+            Format: {"active": true/false, "message": "opsional"}.
+         2) Tabel public.app_config di Supabase (key "maintenance",
+            value {"active": ..., "message": ...}), dibaca lewat
+            REST dengan SB_URL/SB_ANON yang sama seperti skrip
+            utama — dari sinilah admin menyalakan pemeliharaan
+            lewat dashboard, tanpa perlu unggah berkas.
+         Bila aktif, layar "Sedang Pemeliharaan" mengunci aplikasi
+         sampai pemeliharaan dimatikan di sumber yang menyalakannya
+         (dan sumber satunya juga mati). Pesan dari app_config
+         dipakai bila aktif dari sana. Cek yang gagal pada satu
+         sumber (berkas tidak ada, jaringan putus, isi bukan JSON,
+         batas waktu 3 detik lewat) tidak pernah mengunci aplikasi
+         dan tidak membatalkan sumber lain — sumber yang berhasil
+         tetap dihormati (fail-open per sumber). Fungsi ceknya
+         disimpan di window.__pkCheckMaintenance supaya skrip
+         utama bisa mengecek ulang berkala selama aplikasi terbuka
+         (pengguna yang sedang di dalam aplikasi langsung
+         terpental keluar begitu pemeliharaan dinyalakan); hasil
+         cek pertama disimpan sebagai janji (promise) di
+         window.__pkMaintenance dan pengecekan dimulai sedini
+         mungkin di sini supaya jawabannya tiba sebelum layar
+         pertama diputuskan. */
       window.__pkCheckMaintenance = function () {
-        try {
-          if (!/^https?:$/.test(location.protocol) || !window.fetch) return Promise.resolve(null);
-          var ctrl = ("AbortController" in window) ? new AbortController() : null;
-          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
-          function done() { if (timer) { clearTimeout(timer); timer = null; } }
-          return fetch("/maintenance.json?t=" + Date.now(), {
-            cache: "no-store",
-            credentials: "same-origin",
-            signal: ctrl ? ctrl.signal : undefined
-          }).then(function (res) {
-            if (!res.ok) return null;
-            return res.json();
-          }).then(function (data) {
-            done();
-            if (!data || data.active !== true) return null;
-            return { message: typeof data.message === "string" ? data.message.trim() : "" };
-          }).catch(function () { done(); return null; });
-        } catch (e) { return Promise.resolve(null); }
+        /* Sama dengan SB_URL/SB_ANON di skrip utama; disalin di
+           sini karena cek pertama harus jalan sebelum skrip utama
+           dimuat. Kunci anon memang publik (dilindungi RLS). */
+        var SB_URL = "https://ofcghudkvoxjgqgobaui.supabase.co";
+        var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mY2dodWRrdm94amdxZ29iYXVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjQ5MzcsImV4cCI6MjExMjU0MDkzN30.b0RTgfvYTLFtCnKqV5oA_ctTVaD7X9Ut_9S1p8unD4s";
+        function fetchJson(url, opts) {
+          try {
+            if (!window.fetch) return Promise.resolve(null);
+            var ctrl = ("AbortController" in window) ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+            function done() { if (timer) { clearTimeout(timer); timer = null; } }
+            opts = opts || {};
+            opts.cache = "no-store";
+            if (ctrl) opts.signal = ctrl.signal;
+            return fetch(url, opts).then(function (res) {
+              if (!res.ok) { done(); return null; }
+              return res.json().then(function (data) { done(); return data; },
+                                     function () { done(); return null; });
+            }).catch(function () { done(); return null; });
+          } catch (e) { return Promise.resolve(null); }
+        }
+        function asInfo(data) {
+          if (!data || data.active !== true) return null;
+          return { message: typeof data.message === "string" ? data.message.trim() : "" };
+        }
+        var fromFile = /^https?:$/.test(location.protocol)
+          ? fetchJson("/maintenance.json?t=" + Date.now(), { credentials: "same-origin" })
+              .then(asInfo)
+          : Promise.resolve(null);
+        var fromConfig = fetchJson(
+          SB_URL + "/rest/v1/app_config?key=eq.maintenance&select=value",
+          { headers: { "apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON } }
+        ).then(function (rows) {
+          var value = (rows && rows.length) ? rows[0].value : null;
+          if (typeof value === "string") {
+            try { value = JSON.parse(value); } catch (e) { value = null; }
+          }
+          return asInfo(value);
+        });
+        return Promise.all([fromFile, fromConfig]).then(function (results) {
+          var file = results[0], config = results[1];
+          if (!file && !config) return null;
+          if (config) return { message: config.message || (file ? file.message : "") };
+          return file;
+        }).catch(function () { return null; });
       };
       window.__pkMaintenance = window.__pkCheckMaintenance();
     </script>
@@ -1458,7 +1495,7 @@
         <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
         <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
-        <p class="app-version">Versi 1.10</p>
+        <p class="app-version">Versi 1.15</p>
       </div>
     </div>
 
@@ -1563,7 +1600,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Ganti Email / Daftar Ulang</button>
         </section>
 
-        <p class="app-version">Versi 1.10</p>
+        <p class="app-version">Versi 1.15</p>
       </div>
     </div>
 
@@ -1749,7 +1786,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 1.10</p>
+        <p class="app-version">Versi 1.15</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1983,7 +2020,7 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Pembaruan Versi 1.10</h3>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.15</h3>
             <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
@@ -2262,8 +2299,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.14";
+      var APP_VERSION = "1.15";
       var WHATS_NEW = {
+        "1.15": [
+          "Pemeliharaan — kini bisa dinyalakan admin dari dashboard."
+        ],
         "1.14": [
           "Tombol Kembali — kini kembali ke halaman sebelumnya, tidak langsung keluar."
         ],
@@ -7451,21 +7491,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
       /* ---------------- mode pemeliharaan ----------------
-         Hasil cek /maintenance.json (dimulai di <head>) tiba di
-         sini. Bila aktif, layar pemeliharaan ditampilkan penuh dan
+         Hasil cek pemeliharaan dua sumber (berkas
+         /maintenance.json dan app_config Supabase dari dashboard
+         admin, dimulai di <head>) tiba di sini. Bila salah satu
+         aktif, layar pemeliharaan ditampilkan penuh dan
          aplikasi dikunci: layar pembuka diakhiri tanpa menjalankan
          keputusan layar pertama yang tertunda, Beranda dan halaman
          masuk disembunyikan, semua lembar/formulir yang terbuka
          ditutup, dan showHome/showGate/openOverlay menolak membuka
          apa pun selama pemeliharaan. Selama aplikasi terbuka,
-         berkas dicek ulang tiap 30 detik dan setiap aplikasi
+         kedua sumber dicek ulang tiap 30 detik dan setiap aplikasi
          kembali terlihat/fokus, jadi pengguna yang sedang di dalam
          aplikasi langsung terpental keluar begitu pemeliharaan
-         dinyalakan — dan yang masuk kembali bertemu layar yang
-         sama dari cek pertama. Cek yang gagal (jaringan putus
-         sesaat, berkas tidak ada) selalu diabaikan: pengguna hanya
-         dikeluarkan bila berkas benar-benar menyatakan
-         active: true. Begitu pemeliharaan dimatikan, tombol
+         dinyalakan dari sumber mana pun — dan yang masuk kembali
+         bertemu layar yang sama dari cek pertama. Cek yang gagal
+         pada satu sumber (jaringan putus sesaat, berkas tidak ada)
+         selalu diabaikan tanpa membatalkan sumber lain: pengguna
+         hanya dikeluarkan bila salah satu sumber benar-benar
+         menyatakan active: true. Begitu pemeliharaan dimatikan di
+         kedua sumber, tombol
          Coba Lagi memuat ulang halaman dan aplikasi berjalan
          normal lagi. */
       var maintenanceCheckInFlight = false;
