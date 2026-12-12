@@ -372,10 +372,57 @@
       .progress { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
       .progress i { display: block; height: 100%; width: 0%; background: var(--green); transition: width 0.25s ease; }
       .scan-status { font-size: 0.85rem; color: var(--muted); margin-top: 10px; font-weight: 600; }
+      .scan-privacy {
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        color: var(--green); font-size: 0.82rem; font-weight: 700; line-height: 1.45; margin: 12px 0 0;
+      }
+      .scan-privacy svg { width: 16px; height: 16px; flex: none; }
+      .scan-fallback {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px; margin-bottom: 14px;
+      }
+      .scan-fallback .sf-diag { font-size: 0.83rem; font-weight: 600; line-height: 1.5; margin: 0; }
+      .scan-fallback .sf-note { color: var(--muted); font-size: 0.8rem; line-height: 1.5; margin: 8px 0 0; }
+      .btn-cloud {
+        width: 100%; margin-top: 10px; background: var(--green-soft); color: var(--green);
+        border: 1.5px solid var(--green); border-radius: 13px; padding: 12px;
+        font-weight: 800; font-size: 0.95rem; min-height: 3rem;
+      }
+      .btn-cloud:active { transform: scale(0.99); }
 
       /* ---------- photo viewer ---------- */
       .viewer { text-align: center; }
-      .viewer img { max-width: 100%; max-height: 62vh; border-radius: 12px; }
+      #photoOverlay .sheet { max-width: 900px; }
+      .viewer-imgwrap { overflow: auto; max-height: 76dvh; border-radius: 12px; -webkit-overflow-scrolling: touch; }
+      .viewer img { max-width: 100%; max-height: 76dvh; border-radius: 12px; cursor: zoom-in; }
+      .viewer img.zoomed { width: 220%; max-width: none; max-height: none; cursor: zoom-out; }
+      .viewer .zoom-hint { color: var(--muted); font-size: 0.78rem; font-weight: 600; margin-top: 8px; }
+      .viewer .photo-missing {
+        background: var(--surface-2); border: 1px dashed var(--line); border-radius: 14px;
+        padding: 26px 18px; color: var(--muted); font-size: 0.88rem; line-height: 1.55;
+      }
+      .viewer .photo-missing b { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 4px; }
+      .tx-thumb-missing {
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--surface-2); color: var(--muted);
+      }
+      .tx-thumb-missing svg { width: 18px; height: 18px; }
+      .receipt-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+      .receipt-actions button {
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--green);
+        border-radius: 999px; padding: 5px 13px; font-size: 0.8rem; font-weight: 700; min-height: 2.25rem;
+      }
+      .receipt-actions button.danger { color: var(--red); }
+      .receipt-attach { margin-bottom: 12px; }
+      .btn-attach-photo {
+        position: relative; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+        border: 1.5px dashed var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 999px; padding: 7px 14px; font-size: 0.83rem; font-weight: 700; min-height: 2.25rem;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn-attach-photo svg { width: 16px; height: 16px; flex: none; color: var(--green); }
+      .btn-attach-photo input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+      .receipt-attach .ra-note { color: var(--muted); font-size: 0.76rem; margin: 6px 2px 0; }
       .viewer .cap { margin-top: 12px; font-size: 0.88rem; }
       .viewer .cap b { display: block; font-size: 1rem; margin-bottom: 2px; }
       .viewer .cap span { color: var(--muted); }
@@ -1764,6 +1811,11 @@
         <h3 id="formTitle">Catatan Baru</h3>
         <p class="sub" id="formSub">Isi jumlah dan keterangannya, lalu simpan.</p>
         <div class="banner" id="formBanner" hidden></div>
+        <div class="scan-fallback" id="scanFallbackBox" hidden>
+          <p class="sf-diag" id="scanDiag"></p>
+          <button class="btn-cloud" type="button" id="btnTryCloud" hidden>Coba Cara Internet</button>
+          <p class="sf-note" id="scanCloudNote" hidden>Cara Internet hanya untuk pengguna yang masuk akun. Masuk dulu untuk memakainya.</p>
+        </div>
         <div class="seg" role="group" aria-label="Jenis Catatan">
           <button type="button" id="segOut">Pengeluaran</button>
           <button type="button" id="segIn">Pemasukan</button>
@@ -1772,7 +1824,26 @@
           <img id="receiptImg" alt="Foto Resi Terlampir" />
           <div>
             <div class="rp-t">Foto Resi Terlampir</div>
-            <div class="rp-s">Foto ini tersimpan bersama catatan ini.</div>
+            <div class="rp-s" id="receiptPreviewSub">Foto ini tersimpan bersama catatan ini. Ketuk foto untuk melihatnya.</div>
+            <div class="receipt-actions">
+              <button type="button" id="btnViewReceipt">Lihat Foto</button>
+              <button type="button" id="btnRemoveReceipt" class="danger">Hapus Foto</button>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-attach" id="receiptAttach" hidden>
+          <label class="btn-attach-photo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+            Lampirkan Foto Resi
+            <input type="file" id="receiptFileInput" accept="image/*" aria-label="Lampirkan Foto Resi" />
+          </label>
+          <p class="ra-note" id="receiptAttachNote">Foto hanya tersimpan di HP ini, tidak diunggah ke server.</p>
+        </div>
+        <div class="scan-fallback" id="receiptMissing" hidden>
+          <p class="sf-diag" id="receiptMissingTitle">Foto hanya tersimpan di HP ini</p>
+          <p class="sf-note" id="receiptMissingBody">Foto resi tidak diunggah ke server demi keamanan, jadi hanya bisa dilihat di HP tempat foto itu tersimpan.</p>
+          <div class="receipt-actions">
+            <button type="button" id="btnViewMissingReceipt" hidden>Lihat Foto</button>
           </div>
         </div>
         <form id="txForm">
@@ -1818,9 +1889,23 @@
           <img id="scanImg" alt="Foto Resi Yang Sedang Dipindai" />
           <div class="progress"><i id="scanBar"></i></div>
           <div class="scan-status" id="scanStatus">Menyiapkan…</div>
+          <p class="scan-privacy" id="scanPrivacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="scanPrivacyText">Foto diproses di HP kamu, tidak dikirim ke mana pun.</span></p>
         </div>
         <div class="sheet-actions">
           <button class="btn-cancel" type="button" id="btnScanCancel" style="flex:1">Batalkan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persetujuan cara internet: foto hanya dikirim setelah pengguna
+         menekan Kirim di lembar ini. Tanpa itu, scan selalu di HP. -->
+    <div class="overlay" id="cloudConsentOverlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cloudConsentTitle">
+        <h3 id="cloudConsentTitle">Kirim Foto Ke Server Pembaca?</h3>
+        <p class="sub">Foto resi ini akan dikirim lewat internet ke server pembaca untuk dibaca saja, dan Kaspeng tidak menyimpan foto itu di server. Nomor pada resi bisa ikut terbaca server, jadi gunakan hanya bila kamu setuju.</p>
+        <div class="sheet-actions">
+          <button class="btn-cancel" type="button" id="btnCloudConsentCancel">Batal</button>
+          <button class="btn-save" type="button" id="btnCloudConsentSend">Kirim</button>
         </div>
       </div>
     </div>
@@ -1829,7 +1914,12 @@
     <div class="overlay" id="photoOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-label="Foto Resi">
         <div class="viewer">
-          <img id="photoImg" alt="Foto Resi" />
+          <div class="viewer-imgwrap" id="photoImgWrap"><img id="photoImg" alt="Foto Resi" /></div>
+          <div class="photo-missing" id="photoMissing" hidden>
+            <b id="photoMissingTitle">Foto hanya tersimpan di HP ini</b>
+            <span id="photoMissingBody">Foto resi tidak diunggah ke server demi keamanan, jadi hanya bisa dilihat di HP tempat foto itu tersimpan.</span>
+          </div>
+          <div class="zoom-hint" id="photoZoomHint">Ketuk foto untuk memperbesar atau memperkecil.</div>
           <div class="cap"><b id="photoTitle"></b><span id="photoSub"></span></div>
         </div>
         <div class="sheet-actions">
@@ -2172,8 +2262,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.12";
+      var APP_VERSION = "1.13";
       var WHATS_NEW = {
+        "1.13": [
+          "Scan Resi Aman — foto kini diproses di HP, tidak dikirim ke server.",
+          "Foto Resi — ketuk foto di Riwayat untuk melihatnya lagi.",
+          "Foto Resi Aman — tersimpan privat di akunmu, aman saat ganti HP."
+        ],
         "1.12": [
           "Saldo Tersembunyi — kini tampil bintang, bukan titik."
         ],
@@ -2624,6 +2719,48 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Tidak ada koneksi internet untuk membaca resi di server. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "No internet connection to read the receipt on the server. Enter the amount manually — the receipt photo is attached.",
         "Server terlalu lama membaca resi. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "The server took too long to read the receipt. Enter the amount manually — the receipt photo is attached.",
         "Server gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "The server couldn't read this receipt. Enter the amount manually — the receipt photo is attached.",
+        "Lampirkan Foto Resi": "Attach Receipt Photo",
+        "Foto hanya tersimpan di HP ini, tidak diunggah ke server.": "The photo stays on this phone only and is not uploaded to a server.",
+        "Foto diproses di HP kamu. Salinan foto tersimpan privat di akunmu agar aman saat ganti HP.": "The photo is processed on your phone. A copy of the photo is stored privately in your account so it stays safe when you change phones.",
+        "Foto tersimpan privat di akunmu, aman saat ganti HP. Ketuk foto untuk melihatnya.": "The photo is stored privately in your account, safe when you change phones. Tap the photo to view it.",
+        "Foto belum tercadangkan — akan dicoba lagi saat online.": "The photo is not backed up yet — it will be retried when you are online.",
+        "Foto hanya tersimpan di HP ini. Masuk akun agar foto tercadangkan privat dan aman saat ganti HP.": "The photo is stored only on this phone. Sign in so the photo is backed up privately and stays safe when you change phones.",
+        "Foto akan tersimpan privat di akunmu, aman saat ganti HP.": "The photo will be stored privately in your account, safe when you change phones.",
+        "Foto Tersimpan Di Akunmu": "Photo Stored In Your Account",
+        "Foto ini tercadangkan privat di akunmu. Ketuk Lihat Foto untuk mengunduh dan melihatnya di HP ini.": "This photo is backed up privately in your account. Tap View Photo to download and view it on this phone.",
+        "Mengunduh Foto…": "Downloading Photo…",
+        "Foto Belum Bisa Ditampilkan": "Photo Can't Be Shown Yet",
+        "Foto ini belum tercadangkan ke akunmu atau belum bisa diunduh. Coba lagi saat online, atau buka di HP tempat foto itu tersimpan.": "This photo has not been backed up to your account yet or could not be downloaded. Try again when online, or open it on the phone where the photo is stored.",
+        "Foto Belum Tercadangkan": "Photo Not Backed Up Yet",
+        "Foto hanya tersimpan di HP ini": "The photo is stored only on the phone where it was taken",
+        "Foto resi tidak diunggah ke server demi keamanan, jadi hanya bisa dilihat di HP tempat foto itu tersimpan.": "Receipt photos are not uploaded to a server for safety, so they can only be viewed on the phone where the photo is stored.",
+        "Lihat Foto": "View Photo",
+        "Hapus Foto": "Remove Photo",
+        "Ketuk foto untuk memperbesar atau memperkecil.": "Tap the photo to zoom in or out.",
+        "Foto ini tersimpan bersama catatan ini. Ketuk foto untuk melihatnya.": "This photo is stored with this record. Tap the photo to view it.",
+        "Foto diproses di HP kamu, tidak dikirim ke mana pun.": "The photo is processed on your phone and is not sent anywhere.",
+        "Foto dikirim ke server pembaca atas izinmu, hanya untuk dibaca.": "The photo is sent to the reader server with your permission, only to be read.",
+        "Coba Cara Internet": "Try The Internet Method",
+        "Cara Internet hanya untuk pengguna yang masuk akun. Masuk dulu untuk memakainya.": "The internet method is only for signed-in users. Sign in first to use it.",
+        "Kirim Foto Ke Server Pembaca?": "Send The Photo To The Reader Server?",
+        "Foto resi ini akan dikirim lewat internet ke server pembaca untuk dibaca saja, dan Kaspeng tidak menyimpan foto itu di server. Nomor pada resi bisa ikut terbaca server, jadi gunakan hanya bila kamu setuju.": "This receipt photo will be sent over the internet to the reader server only to be read, and Kaspeng does not store that photo on the server. Numbers on the receipt may also be read by the server, so use this only if you agree.",
+        "Pembaca bawaan tidak terdeteksi di HP ini.": "The built-in reader was not detected on this phone.",
+        "Pembaca bawaan terlalu lama menjawab (lebih dari 15 detik).": "The built-in reader took too long to respond (more than 15 seconds).",
+        "Pembaca bawaan gagal membaca foto ini.": "The built-in reader couldn't read this photo.",
+        "Pembaca di HP tidak menemukan tulisan pada foto ini.": "The on-phone reader found no text in this photo.",
+        "Pembaca di HP terlalu lama (lebih dari 45 detik).": "The on-phone reader took too long (more than 45 seconds).",
+        "Pembaca di HP gagal membaca foto ini.": "The on-phone reader couldn't read this photo.",
+        "Foto terlalu lama disiapkan.": "The photo took too long to prepare.",
+        "Tulisan di resi kurang jelas terbaca di HP.": "The receipt text wasn't clear enough for the on-phone reader.",
+        "Tidak ada koneksi internet.": "There is no internet connection.",
+        "Server pembaca terlalu lama menjawab (lebih dari 90 detik).": "The reader server took too long to respond (more than 90 seconds).",
+        "Server pembaca tidak menemukan tulisan pada foto ini.": "The reader server found no text in this photo.",
+        "Server pembaca gagal membaca foto ini.": "The reader server couldn't read this photo.",
+        "Server pembaca juga tidak menemukan jumlah pada resi ini.": "The reader server also couldn't find an amount on this receipt.",
+        "Pemeriksaan akun terlalu lama. Coba lagi.": "Checking your account took too long. Please try again.",
+        "Cara internet dibatalkan. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "The internet method was cancelled. Enter the amount manually — the receipt photo is attached.",
+        "Pengiriman foto dibatalkan sebelum selesai.": "Sending the photo was cancelled before it finished.",
+        "Masuk akun dulu untuk memakai Cara Internet.": "Sign in first to use the internet method.",
         "Menyiapkan Data Bahasa…": "Preparing Language Data…",
         "Tulisan di resi kurang jelas terbaca. Isi jumlahnya secara manual, ya — foto resinya tetap terlampir.": "The receipt text wasn't clear enough. Enter the amount manually — the receipt photo is still attached.",
         "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "Automatic scanning couldn't read this receipt. Enter the amount manually — the receipt photo is attached.",
@@ -2971,13 +3108,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var billState = {};
       /* Antrean unggahan yang belum berhasil (offline/gagal), per
          pemilik sama seperti data lainnya. */
-      var pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [] };
+      var pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [], receiptUploads: [], receiptDeletes: [] };
       var filter = "all";
       var searchQuery = "";
       var viewMonth = new Date(); viewMonth.setDate(1);
       var formType = "out";
       var editingId = null;
       var formReceipt = null;
+      /* Foto scan yang gagal dibaca di HP dan menunggu keputusan
+         pengguna soal cara internet (lihat bagian scan resi). */
+      var pendingCloudScan = null;
+      /* Foto resi di formulir: formPhotoMissing = catatan ini punya
+         foto, tapi fotonya tersimpan di HP lain (penanda [foto-resi]
+         ikut tersinkron, fotonya tidak). formPhotoRemoved = pengguna
+         sengaja menghapus foto di HP ini, jadi penandanya ikut lepas
+         saat disimpan. */
+      var formPhotoMissing = false;
+      var formPhotoRemoved = false;
       var deleteArmed = false;
 
       function readOwnerJson(base, owner) {
@@ -3001,7 +3148,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         debts = Array.isArray(p) ? p : [];
         p = readOwnerJson(LS_BILL_STATE, owner);
         billState = (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
-        pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [] };
+        pending = { upserts: [], deletes: [], goalUpserts: [], goalDeletes: [], debtUpserts: [], debtDeletes: [], receiptUploads: [], receiptDeletes: [] };
         p = readOwnerJson(LS_PENDING, owner);
         if (p && Array.isArray(p.upserts) && Array.isArray(p.deletes)) {
           pending.upserts = p.upserts; pending.deletes = p.deletes;
@@ -3009,6 +3156,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           if (Array.isArray(p.goalDeletes)) pending.goalDeletes = p.goalDeletes;
           if (Array.isArray(p.debtUpserts)) pending.debtUpserts = p.debtUpserts;
           if (Array.isArray(p.debtDeletes)) pending.debtDeletes = p.debtDeletes;
+          if (Array.isArray(p.receiptUploads)) pending.receiptUploads = p.receiptUploads;
+          if (Array.isArray(p.receiptDeletes)) pending.receiptDeletes = p.receiptDeletes;
         }
       }
       function persist() {
@@ -3277,9 +3426,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
           '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
           '<span class="tx-meta" style="display:block">' + esc(t.category) +
-          (showDate ? " · " + esc(shortFmt.format(new Date(t.date + "T00:00:00"))) : "") + '</span></span>' +
+          (showDate ? " · " + esc(shortFmt.format(new Date(t.date + "T00:00:00"))) : "") +
+          (receiptBackupPending(t.id) ? " · Foto Belum Tercadangkan" : "") + '</span></span>' +
           '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
-          (safeImgSrc(t.receipt) ? '<img class="tx-thumb" src="' + esc(safeImgSrc(t.receipt)) + '" alt="Foto Resi" data-photo="' + esc(t.id) + '" />' : '') +
+          (safeImgSrc(t.receipt) ? '<img class="tx-thumb" src="' + esc(safeImgSrc(t.receipt)) + '" alt="Foto Resi" data-photo="' + esc(t.id) + '" />' : (hasPhotoMarker(t.detail) ? '<span class="tx-thumb tx-thumb-missing" data-photo="' + esc(t.id) + '" role="img" aria-label="Foto Resi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L6 21"/></svg></span>' : '')) +
           '</button>';
       }
       function bindTxRows(container) {
@@ -3287,7 +3437,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           btn.addEventListener("click", function (ev) {
             var tx = findTx(btn.getAttribute("data-id"));
             if (!tx) return;
-            if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-photo")) { openPhoto(tx); return; }
+            if (ev.target && ev.target.closest && ev.target.closest("[data-photo]")) { openPhoto(tx); return; }
             openForm({ tx: tx });
           });
         });
@@ -3557,9 +3707,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               '<span class="tx-ic ' + t.type + '">' + arrowSvg(t.type) + '</span>' +
               '<span class="tx-main"><span class="tx-note">' + esc(t.note || t.category) + '</span>' +
               '<span class="tx-meta" style="display:block">' + esc(t.category) +
-              (stripDebtMarker(t.detail) ? " · " + esc(stripDebtMarker(t.detail).split("\n")[0]) : "") + '</span></span>' +
+              (stripDebtMarker(t.detail) ? " · " + esc(stripDebtMarker(t.detail).split("\n")[0]) : "") +
+              (receiptBackupPending(t.id) ? " · Foto Belum Tercadangkan" : "") + '</span></span>' +
               '<span class="tx-amt ' + t.type + '">' + signedRp(t) + '</span>' +
-              (safeImgSrc(t.receipt) ? '<img class="tx-thumb" src="' + esc(safeImgSrc(t.receipt)) + '" alt="Foto Resi" data-photo="' + esc(t.id) + '" />' : '') +
+              (safeImgSrc(t.receipt) ? '<img class="tx-thumb" src="' + esc(safeImgSrc(t.receipt)) + '" alt="Foto Resi" data-photo="' + esc(t.id) + '" />' : (hasPhotoMarker(t.detail) ? '<span class="tx-thumb tx-thumb-missing" data-photo="' + esc(t.id) + '" role="img" aria-label="Foto Resi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L6 21"/></svg></span>' : '')) +
               '</button>';
           });
           html += '</div>';
@@ -3576,7 +3727,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             var id = btn.getAttribute("data-id");
             var tx = findTx(id);
             if (!tx) return;
-            if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-photo")) { openPhoto(tx); return; }
+            if (ev.target && ev.target.closest && ev.target.closest("[data-photo]")) { openPhoto(tx); return; }
             openForm({ tx: tx });
           });
         });
@@ -3640,7 +3791,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         del.hidden = true; del.classList.remove("confirm"); del.textContent = "Hapus Catatan Ini";
         $("rawBox").hidden = true;
         $("formBanner").hidden = true;
+        $("scanFallbackBox").hidden = true;
+        pendingCloudScan = null;
         formReceipt = null;
+        formPhotoMissing = false;
+        formPhotoRemoved = false;
         $("receiptPreview").hidden = true;
         if (opts.tx) {
           var t = opts.tx;
@@ -3653,7 +3808,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           $("fDate").value = t.date;
           $("fNote").value = t.note || "";
           $("fDetail").value = stripDebtMarker(t.detail);
-          if (safeImgSrc(t.receipt)) { formReceipt = safeImgSrc(t.receipt); $("receiptImg").src = formReceipt; $("receiptPreview").hidden = false; }
+          if (safeImgSrc(t.receipt)) { formReceipt = safeImgSrc(t.receipt); }
+          else if (hasPhotoMarker(t.detail)) { formPhotoMissing = true; }
           del.hidden = false;
         } else if (opts.draft) {
           var d = opts.draft;
@@ -3669,8 +3825,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           $("fDate").value = d.date || todayIso();
           $("fNote").value = d.note || "";
           $("fDetail").value = d.detail || "";
-          if (safeImgSrc(d.receipt)) { formReceipt = safeImgSrc(d.receipt); $("receiptImg").src = formReceipt; $("receiptPreview").hidden = false; }
+          if (safeImgSrc(d.receipt)) { formReceipt = safeImgSrc(d.receipt); }
           if (d.rawText) { $("rawText").textContent = d.rawText; $("rawBox").hidden = false; }
+          /* Scan gagal/kurang jelas di HP: tampilkan alasan singkatnya
+             (diagnostik) dan — hanya untuk pengguna yang masuk akun —
+             tombol Coba Cara Internet. Foto tidak dikirim apa pun
+             sebelum pengguna menyetujuinya di lembar persetujuan. */
+          if (opts.scanFallback) {
+            var sf = opts.scanFallback;
+            pendingCloudScan = sf.pending || null;
+            $("scanDiag").textContent = sf.diag || "";
+            $("btnTryCloud").hidden = !sf.canCloud;
+            $("scanCloudNote").hidden = !(sf.guest && sf.pending);
+            $("scanFallbackBox").hidden = false;
+          }
         } else {
           editingId = null;
           $("formTitle").textContent = "Catatan Baru";
@@ -3683,6 +3851,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           $("fNote").value = "";
           $("fDetail").value = "";
         }
+        refreshReceiptUi();
         openOverlay("formOverlay");
         setTimeout(function () { $("fAmount").focus(); }, 60);
       }
@@ -3708,7 +3877,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       $("btnSheetOut").addEventListener("click", function () { setAddSheet(false); openForm({ type: "out" }); });
       $("btnSheetIn").addEventListener("click", function () { setAddSheet(false); openForm({ type: "in" }); });
       $("addOverlay").addEventListener("click", function (e) { if (e.target === this) setAddSheet(false); });
-      $("btnFormCancel").addEventListener("click", function () { closeOverlay("formOverlay"); });
+      $("btnFormCancel").addEventListener("click", function () {
+        pendingCloudScan = null;
+        closeOverlay("formOverlay");
+      });
 
       $("txForm").addEventListener("submit", function (e) {
         e.preventDefault();
@@ -3720,13 +3892,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var data = {
           type: formType, amount: amount, category: category, date: date,
           note: note || category,
-          detail: withDebtMarker($("fDetail").value.trim(), editingId ? findTx(editingId) : null),
+          detail: withPhotoMarker(
+            withDebtMarker($("fDetail").value.trim(), editingId ? findTx(editingId) : null),
+            !!formReceipt || (formPhotoMissing && !formPhotoRemoved)),
           receipt: formReceipt
         };
         var savedTx = null;
+        var photoRemovedId = (editingId && formPhotoRemoved) ? editingId : null;
         if (editingId) {
           var t = findTx(editingId);
-          if (t) { for (var k in data) t[k] = data[k]; savedTx = t; }
+          if (t) {
+            /* Foto yang sama dan sudah tercadangkan tidak diunggah
+               ulang; foto baru/ganti ditandai belum tercadangkan. */
+            data.receiptBackedUp = !!(formReceipt && t.receipt === formReceipt && t.receiptBackedUp);
+            for (var k in data) t[k] = data[k];
+            savedTx = t;
+          }
           toast("Catatan diperbarui.");
         } else {
           data.id = uid(); data.createdAt = Date.now();
@@ -3745,6 +3926,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
         persist(); render();
         cloudSave(savedTx);
+        if (photoRemovedId) deleteReceiptBackup(photoRemovedId);
+        else if (savedTx && savedTx.receipt) backupReceiptPhoto(savedTx);
         closeOverlay("formOverlay");
       });
 
@@ -3757,9 +3940,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           return;
         }
         var deletedId = editingId;
+        var deletedTx = findTx(deletedId);
+        var deletedHadPhoto = !!(deletedTx && (deletedTx.receipt || hasPhotoMarker(deletedTx.detail)));
         txs = txs.filter(function (t) { return t.id !== deletedId; });
         persist(); render();
-        cloudDelete(deletedId);
+        cloudDelete(deletedId, deletedHadPhoto);
         closeOverlay("formOverlay");
         toast("Catatan dihapus.");
       });
@@ -3780,16 +3965,118 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       });
 
-      /* ---------------- photo viewer ---------------- */
-      function openPhoto(tx) {
-        var src = safeImgSrc(tx.receipt);
-        if (!src) return;
-        $("photoImg").src = src;
-        $("photoTitle").textContent = (tx.note || tx.category) + " — " + signedRp(tx);
-        $("photoSub").textContent = shortFmt.format(new Date(tx.date + "T00:00:00")) + " · " + tx.category;
+      /* ---------------- photo viewer ----------------
+         Foto resi terlampir bisa dilihat lagi kapan pun: ketuk
+         thumbnail-nya di Beranda/Riwayat (atau Lihat Foto di
+         formulir) untuk membuka foto besar; ketuk foto untuk
+         memperbesar/memperkecil. Bila fotonya tersimpan di HP lain
+         (penanda ada, foto lokal tidak ada), tampil keterangan
+         jujur alih-alih gambar kosong. */
+      function openPhotoSrc(src, title, sub) {
+        var img = $("photoImg");
+        img.classList.remove("zoomed");
+        $("photoImgWrap").scrollTop = 0;
+        $("photoImgWrap").scrollLeft = 0;
+        if (src) {
+          img.src = src;
+          $("photoImgWrap").hidden = false;
+          $("photoMissing").hidden = true;
+          $("photoZoomHint").hidden = false;
+        } else {
+          img.removeAttribute("src");
+          $("photoImgWrap").hidden = true;
+          $("photoMissing").hidden = false;
+          $("photoZoomHint").hidden = true;
+        }
+        $("photoTitle").textContent = title || "";
+        $("photoSub").textContent = sub || "";
         openOverlay("photoOverlay");
       }
+      function openPhoto(tx) {
+        var title = (tx.note || tx.category) + " — " + signedRp(tx);
+        var sub = shortFmt.format(new Date(tx.date + "T00:00:00")) + " · " + tx.category;
+        var src = safeImgSrc(tx.receipt);
+        if (src) { openPhotoSrc(src, title, sub); return; }
+        /* Tidak ada salinan lokal (mis. HP baru): unduh cadangan
+           privat dari akun, tampilkan, lalu simpan salinan lokal. */
+        openPhotoSrc(null, title, sub);
+        $("photoMissingTitle").textContent = "Mengunduh Foto…";
+        $("photoMissingBody").textContent = "";
+        downloadReceiptPhoto(tx).then(function (downloaded) {
+          openPhotoSrc(downloaded, title, sub);
+        }).catch(function () {
+          $("photoMissingTitle").textContent = "Foto Belum Bisa Ditampilkan";
+          $("photoMissingBody").textContent =
+            "Foto ini belum tercadangkan ke akunmu atau belum bisa diunduh. Coba lagi saat online, atau buka di HP tempat foto itu tersimpan.";
+        });
+      }
       $("btnPhotoClose").addEventListener("click", function () { closeOverlay("photoOverlay"); });
+      $("photoImg").addEventListener("click", function () {
+        this.classList.toggle("zoomed");
+      });
+
+      /* Foto resi di formulir catatan: lampirkan manual, lihat lagi,
+         atau hapus. Untuk pengguna yang masuk akun, salinan foto
+         tercadangkan privat di akunnya (bucket receipts) supaya
+         selamat saat ganti HP; tamu hanya lokal di HP ini. */
+      function refreshReceiptUi() {
+        $("receiptAttachNote").textContent = sbUser
+          ? "Foto akan tersimpan privat di akunmu, aman saat ganti HP."
+          : "Foto hanya tersimpan di HP ini. Masuk akun agar foto tercadangkan privat dan aman saat ganti HP.";
+        if (formReceipt) {
+          $("receiptImg").src = formReceipt;
+          $("receiptPreviewSub").textContent = !sbUser
+            ? "Foto hanya tersimpan di HP ini. Masuk akun agar foto tercadangkan privat dan aman saat ganti HP."
+            : (editingId && receiptBackupPending(editingId)
+              ? "Foto belum tercadangkan — akan dicoba lagi saat online."
+              : "Foto tersimpan privat di akunmu, aman saat ganti HP. Ketuk foto untuk melihatnya.");
+          $("receiptPreview").hidden = false;
+          $("receiptAttach").hidden = true;
+          $("receiptMissing").hidden = true;
+        } else if (formPhotoMissing && !formPhotoRemoved) {
+          $("receiptMissingTitle").textContent = sbUser
+            ? "Foto Tersimpan Di Akunmu" : "Foto hanya tersimpan di HP ini";
+          $("receiptMissingBody").textContent = sbUser
+            ? "Foto ini tercadangkan privat di akunmu. Ketuk Lihat Foto untuk mengunduh dan melihatnya di HP ini."
+            : "Foto hanya tersimpan di HP ini. Masuk akun agar foto tercadangkan privat dan aman saat ganti HP.";
+          $("btnViewMissingReceipt").hidden = !sbUser;
+          $("receiptPreview").hidden = true;
+          $("receiptAttach").hidden = false;
+          $("receiptMissing").hidden = false;
+        } else {
+          $("receiptPreview").hidden = true;
+          $("receiptAttach").hidden = false;
+          $("receiptMissing").hidden = true;
+        }
+      }
+      function viewFormReceipt() {
+        if (!formReceipt) return;
+        openPhotoSrc(formReceipt, "Foto Resi",
+          "Foto ini tersimpan bersama catatan ini. Ketuk foto untuk melihatnya.");
+      }
+      $("btnViewMissingReceipt").addEventListener("click", function () {
+        var tx = editingId ? findTx(editingId) : null;
+        if (tx) openPhoto(tx);
+      });
+      $("receiptImg").addEventListener("click", viewFormReceipt);
+      $("btnViewReceipt").addEventListener("click", viewFormReceipt);
+      $("btnRemoveReceipt").addEventListener("click", function () {
+        formReceipt = null;
+        formPhotoRemoved = true;
+        formPhotoMissing = false;
+        refreshReceiptUi();
+      });
+      $("receiptFileInput").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        fileToDataUrl(file).then(loadImage).then(function (img) {
+          formReceipt = resizeImage(img, 900, 0.75);
+          formPhotoMissing = false;
+          formPhotoRemoved = false;
+          refreshReceiptUi();
+        }).catch(function () { toast("Foto tidak bisa dibuka. Coba foto lain."); });
+      });
 
       /* ---------------- catatan berulang ---------------- */
       var recType = "out";
@@ -4270,7 +4557,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return m ? { id: m[1], role: m[2] } : null;
       }
       function stripDebtMarker(detail) {
-        return String(detail || "").replace(/\n?\[utang-piutang:[^\]]+\]/g, "").trim();
+        return String(detail || "")
+          .replace(/\n?\[utang-piutang:[^\]]+\]/g, "")
+          .replace(/\n?\[foto-resi\]/g, "")
+          .trim();
+      }
+      /* Penanda foto resi: penanda "[foto-resi]" di baris detail ikut
+         tersinkron lewat kolom detail yang sudah ada, jadi di
+         perangkat lain catatan tetap tahu ia punya foto dan bisa
+         mengunduh cadangan privatnya dari bucket receipts (lihat
+         backupReceiptPhoto). Penanda disembunyikan dari semua
+         tampilan oleh stripDebtMarker. */
+      function hasPhotoMarker(detail) {
+        return /\[foto-resi\]/.test(String(detail || ""));
+      }
+      function withPhotoMarker(detail, hasPhoto) {
+        var clean = String(detail || "").replace(/\n?\[foto-resi\]/g, "").trim();
+        if (!hasPhoto) return clean;
+        return (clean ? clean + "\n" : "") + "[foto-resi]";
       }
       function withDebtMarker(detail, tx) {
         var mk = tx ? parseDebtMarker(tx.detail) : null;
@@ -4771,6 +5075,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          the phone's photo picker natively — no script-driven click() that a
          WebView could swallow. Picking a photo fires "change" below. */
       $("btnScanCancel").addEventListener("click", function () {
+        /* Batal selalu menghentikan proses seketika di semua jalur:
+           permintaan internet di-abort, mesin web dimatikan (worker
+           dibuang), dan hasil native yang datang belakangan diabaikan
+           lewat nomor urut scan. Bila yang dibatalkan cara internet,
+           pengguna kembali ke form manual dengan foto terlampir. */
+        var wasCloud = scanMode === "cloud";
+        var wasWeb = scanMode === "web";
         scanCancelled = true;
         scanSeq++;
         scanMode = null;
@@ -4778,8 +5089,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           try { scanCloudXhr.abort(); } catch (e) {}
           scanCloudXhr = null;
         }
+        if (wasWeb) resetOcrWorker();
         scanUiActive = false;
         closeOverlay("scanOverlay");
+        if (wasCloud && pendingCloudScan) {
+          openManualScanForm(pendingCloudScan.thumb,
+            "Cara internet dibatalkan. Isi jumlahnya secara manual — foto resinya sudah terlampir.",
+            "Pengiriman foto dibatalkan sebelum selesai.",
+            pendingCloudScan);
+        }
       });
       ["fileInput", "fileInput2"].forEach(function (id) {
         var inp = $(id);
@@ -5117,6 +5435,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
 
       var SKIP_LINE = /(total|subtotal|sub total|tunai|cash|kembali|change|ppn|pajak|tax|diskon|discount|hemat|qty|item|kasir|terima kasih|thank|selamat datang|npwp|telp|jl\.|jalan|no\.?\s*\d|member|poin|point|merchant|acquirer|mpan|cpan|rrn|terminal|rekening|lokasi|nominal|sumber|struk|transaksi|berhasil)/i;
+      /* Nomor panjang sensitif (rekening, nomor HP, ID transaksi:
+         9 digit berurutan atau lebih, termasuk yang dipisah spasi
+         atau tanda hubung) tidak pernah ditulis ke catatan, rincian,
+         maupun teks hasil scan yang ditampilkan. Jumlah uang berformat
+         titik/koma (mis. 1.500.000) tidak ikut tersamarkan. */
+      function maskSensitiveNumbers(text) {
+        return String(text || "").replace(/\d(?:[ -]?\d){8,}/g, "•••");
+      }
       function parseReceipt(text) {
         var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 1; });
 
@@ -5161,10 +5487,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return {
           amount: total,
           date: parseReceiptDate(text),
-          note: store,
-          detail: detail,
+          note: maskSensitiveNumbers(store),
+          detail: maskSensitiveNumbers(detail),
           category: guessCategory(text),
-          rawText: text
+          rawText: maskSensitiveNumbers(text)
         };
       }
 
@@ -5314,9 +5640,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
            biarkan menyala saat scan saja supaya tidak berebut memori
            dengan pemuatan awal aplikasi. */
         if (navigator.deviceMemory && navigator.deviceMemory < 4) return;
-        /* Di aplikasi native/WebView scan memakai ML Kit bawaan HP
-           (atau cloud bila pluginnya tidak ada); mesin web
-           tidak disentuh sama sekali karena di WebView ia macet.
+        /* Di aplikasi native/WebView scan memakai ML Kit bawaan HP;
+           mesin web tidak disentuh sama sekali karena di WebView
+           ia macet.
            Deteksi ditunggu sebentar dulu: bridge Capacitor bisa
            baru siap sesaat setelah halaman terbuka, dan memanaskan
            mesin web sebelum bridge terdeteksi ikut membuat scan
@@ -5330,7 +5656,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return getOcrWorker().then(function (worker) {
           var ocr = worker.recognize(imageData);
           var timeout = new Promise(function (resolve, reject) {
-            setTimeout(function () { reject(new Error("ocr-timeout")); }, 90000);
+            setTimeout(function () { reject(new Error("ocr-timeout")); }, 45000);
           });
           return Promise.race([ocr, timeout]);
         });
@@ -5372,11 +5698,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          tanda WebView Android di user agent. Bila ada petunjuk
          native/WebView tapi bridge/plugin belum siap, deteksi
          ditunggu sampai 3 detik. Di native/WebView mesin web
-         TIDAK PERNAH dijalankan: tanpa plugin ML Kit — atau bila
-         ML Kit gagal/timeout (dibatasi 15 detik) — scan lanjut ke
-         pembaca cloud di server (runCloudOcr di bawah), dan hanya
-         bila cloud pun gagal form manual terbuka dengan foto
-         terlampir. Scan tidak pernah macet. */
+         TIDAK PERNAH dijalankan. Keamanan penuh: foto TIDAK PERNAH
+         dikirim ke server secara otomatis — tanpa plugin ML Kit,
+         atau bila ML Kit gagal/timeout (dibatasi 15 detik), form
+         manual langsung terbuka dengan foto terlampir dan alasan
+         singkatnya; cara internet hanya jalan bila pengguna sendiri
+         menyetujuinya (lihat runCloudOcr di bawah). Scan tidak
+         pernah macet. */
       var LS_NATIVE_SHELL = "pencatatan-keuangan-install-native-shell-v1";
       function capPluginAvailable(cap, name) {
         try {
@@ -5484,14 +5812,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
 
-      /* ---------------- scan cloud (server) ----------------
-         Cara ke-2 membaca resi: foto dikirim ke Supabase Edge
-         Function scan-resi, dibaca di server, teksnya kembali dan
-         masuk parser resi yang sama. Urutan baca: (1) ML Kit
-         native bila pluginnya benar-benar ada, (2) cloud ini,
-         (3) form manual dengan foto terlampir. Di web biasa mesin
-         Tesseract tertanam tetap dicoba dulu (offline, tanpa
-         kuota) dan cloud menjadi cadangannya bila gagal.
+      /* ---------------- scan cloud (server, atas izin) ----------------
+         Cadangan terakhir membaca resi, HANYA atas izin eksplisit
+         pengguna: scan bawaan selalu 100% di HP (ML Kit native atau
+         Tesseract tertanam). Bila bacaan di HP gagal, form manual
+         terbuka dengan tombol Coba Cara Internet; tombol itu membuka
+         peringatan, dan hanya setelah pengguna menekan Kirim foto
+         dikirim ke Supabase Edge Function scan-resi, dibaca di
+         server, teksnya kembali dan masuk parser resi yang sama.
+         Tamu (tanpa akun) tidak bisa memakai cara ini — server pun
+         mewajibkan login.
 
          Foto dikecilkan dulu di perangkat (sisi terpanjang maks
          1280px, JPEG kualitas 0,72) supaya hemat kuota dan cepat
@@ -5504,23 +5834,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          atau timeout semuanya berakhir di form manual dengan
          pesan penyebab singkat — tidak pernah macet. */
       function cloudScanToken() {
-        /* Token sesi pengguna bila sedang masuk; bila tidak (atau
-           pemeriksaan sesi menggantung di koneksi lambat), pakai
-           anon key yang sama dengan yang dipakai aplikasi. */
+        /* Cara internet wajib login: token sesi pengguna yang sedang
+           masuk, tanpa cadangan anon key. Tamu ditolak di sini juga
+           (selain tombolnya disembunyikan), dan pemeriksaan sesi
+           yang menggantung dibatasi waktunya supaya tidak macet. */
+        if (!sbUser) return Promise.reject(new Error("cloud-guest"));
         try {
-          if (typeof ensureClient !== "function") return Promise.resolve(SB_ANON);
+          if (typeof ensureClient !== "function") {
+            return Promise.reject(new Error("cloud-guest"));
+          }
           var session = ensureClient().then(function () { return sb.auth.getSession(); })
             .then(function (res) {
               var sess = res && res.data && res.data.session;
-              return (sess && sess.access_token) || SB_ANON;
-            }).catch(function () { return SB_ANON; });
-          var wait = new Promise(function (resolve) {
-            setTimeout(function () { resolve(SB_ANON); }, 4000);
+              if (!sess || !sess.access_token) throw new Error("cloud-guest");
+              return sess.access_token;
+            });
+          var wait = new Promise(function (resolve, reject) {
+            setTimeout(function () { reject(new Error("cloud-sesi-timeout")); }, 6000);
           });
           return Promise.race([session, wait]);
-        } catch (e) { return Promise.resolve(SB_ANON); }
+        } catch (e) { return Promise.reject(new Error("cloud-guest")); }
       }
       function runCloudOcr(dataUrl) {
+        if (!sbUser) {
+          return Promise.reject(new Error("cloud-guest"));
+        }
         if (navigator.onLine === false) {
           return Promise.reject(new Error("cloud-offline"));
         }
@@ -5595,16 +5933,166 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
 
+      /* Keterangan privasi di lembar progres selalu menyebut jalur
+         yang sebenarnya berjalan: bawaan 100% di HP, atau terkirim
+         atas izin pengguna untuk cara internet. */
+      function setScanPrivacy(cloud) {
+        $("scanPrivacyText").textContent = cloud
+          ? "Foto dikirim ke server pembaca atas izinmu, hanya untuk dibaca."
+          : (sbUser
+            ? "Foto diproses di HP kamu. Salinan foto tersimpan privat di akunmu agar aman saat ganti HP."
+            : "Foto diproses di HP kamu, tidak dikirim ke mana pun.");
+      }
+      /* Alasan singkat (diagnostik) + pesan form manual untuk scan
+         di HP yang gagal, supaya pengguna tahu penyebabnya dan bisa
+         melaporkannya apa adanya. */
+      function localScanFallback(err, source) {
+        var msg = (err && err.message) || "";
+        var banner = "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+        var diag;
+        if (msg === "mlkit-tidak-ada") {
+          diag = "Pembaca bawaan tidak terdeteksi di HP ini.";
+        } else if (msg === "mlkit-timeout") {
+          banner = "Scan otomatis terlalu lama. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          diag = "Pembaca bawaan terlalu lama menjawab (lebih dari 15 detik).";
+        } else if (msg === "baca-kosong") {
+          diag = "Pembaca di HP tidak menemukan tulisan pada foto ini.";
+        } else if (msg === "foto-timeout") {
+          banner = "Scan otomatis terlalu lama. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          diag = "Foto terlalu lama disiapkan.";
+        } else if (/timeout|deadline/.test(msg)) {
+          banner = "Scan otomatis terlalu lama. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          diag = "Pembaca di HP terlalu lama (lebih dari 45 detik).";
+        } else if (source === "native") {
+          diag = "Pembaca bawaan gagal membaca foto ini.";
+        } else {
+          diag = "Pembaca di HP gagal membaca foto ini.";
+        }
+        return { banner: banner, diag: diag };
+      }
+      function cloudScanFallback(err) {
+        var msg = (err && err.message) || "";
+        var banner = "Server gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+        var diag = "Server pembaca gagal membaca foto ini.";
+        if (msg === "cloud-offline") {
+          banner = "Tidak ada koneksi internet untuk membaca resi di server. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          diag = "Tidak ada koneksi internet.";
+        } else if (msg === "cloud-timeout") {
+          banner = "Server terlalu lama membaca resi. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          diag = "Server pembaca terlalu lama menjawab (lebih dari 90 detik).";
+        } else if (msg === "cloud-kosong") {
+          diag = "Server pembaca tidak menemukan tulisan pada foto ini.";
+        } else if (msg === "cloud-guest") {
+          banner = "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          diag = "Cara Internet hanya untuk pengguna yang masuk akun. Masuk dulu untuk memakainya.";
+        } else if (msg === "cloud-sesi-timeout") {
+          diag = "Pemeriksaan akun terlalu lama. Coba lagi.";
+        }
+        return { banner: banner, diag: diag };
+      }
+      /* Form manual hasil scan gagal: foto terlampir, alasan singkat
+         tampil, dan tombol Coba Cara Internet hanya untuk pengguna
+         yang masuk akun. pending menyimpan foto untuk cara internet
+         bila pengguna menyetujuinya nanti. */
+      function openManualScanForm(thumb, banner, diag, pending) {
+        openForm({
+          draft: { type: "out", amount: 0, date: todayIso(), note: "", detail: "", category: "Belanja", receipt: thumb },
+          banner: banner,
+          scanFallback: {
+            diag: diag,
+            canCloud: !!(pending && sbUser),
+            guest: !sbUser,
+            pending: pending || null
+          }
+        });
+      }
+      function openScannedForm(p, thumb, pending, fromCloud) {
+        var opts = {
+          draft: {
+            type: "out", amount: p.amount, date: p.date,
+            note: p.note, detail: p.detail, category: p.category,
+            receipt: thumb, rawText: p.rawText
+          },
+          banner: p.amount > 0
+            ? "Resi terbaca: total " + fmtRp(p.amount) + ". Periksa dulu — ubah kalau ada yang salah, lalu simpan."
+            : "Tulisan di resi kurang jelas terbaca. Isi jumlahnya secara manual, ya — foto resinya tetap terlampir."
+        };
+        if (!(p.amount > 0)) {
+          opts.scanFallback = {
+            diag: fromCloud
+              ? "Server pembaca juga tidak menemukan jumlah pada resi ini."
+              : "Tulisan di resi kurang jelas terbaca di HP.",
+            canCloud: !!(pending && sbUser),
+            guest: !sbUser,
+            pending: pending || null
+          };
+        }
+        openForm(opts);
+      }
+
+      /* Cara internet hanya jalan dari sini: pengguna menekan Coba
+         Cara Internet, membaca peringatan, lalu menekan Kirim.
+         Tanpa dua tekanan itu foto tidak pernah keluar dari HP. */
+      $("btnTryCloud").addEventListener("click", function () {
+        if (!pendingCloudScan) return;
+        if (!sbUser) { toast("Masuk akun dulu untuk memakai Cara Internet."); return; }
+        openOverlay("cloudConsentOverlay");
+      });
+      $("btnCloudConsentCancel").addEventListener("click", function () {
+        closeOverlay("cloudConsentOverlay");
+      });
+      $("btnCloudConsentSend").addEventListener("click", function () {
+        var pending = pendingCloudScan;
+        closeOverlay("cloudConsentOverlay");
+        if (pending) processCloudReceipt(pending);
+      });
+      function processCloudReceipt(pending) {
+        if (!pending || !pending.img) return;
+        if (!sbUser) { toast("Masuk akun dulu untuk memakai Cara Internet."); return; }
+        var mySeq = ++scanSeq;
+        scanCancelled = false;
+        scanMode = "cloud";
+        function stale() { return scanCancelled || mySeq !== scanSeq; }
+        closeOverlay("formOverlay");
+        setScanPrivacy(true);
+        if (pending.thumb) $("scanImg").src = pending.thumb;
+        $("scanBar").style.width = "10%";
+        $("scanStatus").textContent = "Menyiapkan Foto…";
+        openOverlay("scanOverlay");
+        scanUiActive = true;
+        Promise.resolve().then(function () {
+          return runCloudOcr(resizeImage(pending.img, 1280, 0.72));
+        }).then(function (result) {
+          if (stale()) return;
+          scanUiActive = false;
+          scanMode = null;
+          closeOverlay("scanOverlay");
+          openScannedForm(parseReceipt(result.data.text || ""),
+            pending.thumb, pending, true);
+        }).catch(function (err) {
+          if (stale()) return;
+          scanUiActive = false;
+          scanMode = null;
+          closeOverlay("scanOverlay");
+          var fb = cloudScanFallback(err);
+          openManualScanForm(pending.thumb, fb.banner, fb.diag, pending);
+        });
+      }
+
       function processReceipt(file) {
         var mySeq = ++scanSeq;
         scanCancelled = false;
         scanMode = null;
         var thumb = null;
+        var lastImg = null;
+        var source = "web";
         function stale() { return scanCancelled || mySeq !== scanSeq; }
         /* Lembar progres dibuka sejak awal supaya tombol Batalkan
            bekerja di semua tahap, termasuk saat foto disiapkan dan
            saat bridge native ditunggu. Teks progres selalu menyebut
-           tahap yang sebenarnya berjalan. */
+           tahap yang sebenarnya berjalan, dan foto diproses 100%
+           di HP: tidak ada kiriman otomatis ke server. */
+        setScanPrivacy(false);
         $("scanImg").removeAttribute("src");
         $("scanBar").style.width = "4%";
         $("scanStatus").textContent = "Menyiapkan Foto…";
@@ -5616,6 +6104,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
         Promise.race([prep, prepTimeout]).then(function (img) {
           if (stale()) return null;
+          lastImg = img;
           var full = resizeImage(img, 1600, 0.85);
           thumb = resizeImage(img, 720, 0.7);
           $("scanImg").src = thumb;
@@ -5624,94 +6113,63 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           if (pre.hint && !pre.plugin) $("scanStatus").textContent = "Memeriksa Mesin Pembaca…";
           return detectNativeShell(3000).then(function (sig) {
             if (stale()) return null;
-            /* Salinan kecil khusus cloud, dibuat hanya bila jalur
-               cloud benar-benar dipakai: sisi terpanjang maks
-               1280px, JPEG kualitas 0,72. */
-            var cloudImage = null;
-            function cloudReading() {
-              if (stale()) return Promise.reject(new Error("cloud-batal"));
-              if (!cloudImage) cloudImage = resizeImage(img, 1280, 0.72);
-              return runCloudOcr(cloudImage);
-            }
-            function withCloudFallback(localReading) {
-              return localReading.then(function (result) {
-                if (result && result.data &&
-                    String(result.data.text || "").trim()) return result;
-                throw new Error("baca-kosong");
-              }).catch(function (err) {
-                if (stale()) throw err;
-                return cloudReading();
-              });
-            }
             var reading;
             if (sig.native || sig.webview) {
-              /* Native/WebView: ML Kit bila pluginnya benar-benar
-                 ada; tanpa plugin, gagal, timeout, atau hasil
-                 kosong lanjut ke cloud — mesin web tidak disentuh,
-                 karena di WebView ia macet. */
+              /* Native/WebView: ML Kit saja (batas keras 15 detik di
+                 runNativeOcr). Tanpa plugin, gagal, atau timeout,
+                 langsung form manual — mesin web tidak disentuh
+                 karena di WebView ia macet, dan foto tidak dikirim
+                 ke server tanpa izin pengguna. */
+              source = "native";
               if (nativeTextPlugin()) {
                 scanMode = "native";
                 $("scanBar").style.width = "45%";
                 $("scanStatus").textContent = "Membaca Teks Resi…";
-                reading = withCloudFallback(runNativeOcr(full));
+                reading = runNativeOcr(full);
               } else {
-                reading = cloudReading();
+                reading = Promise.reject(new Error("mlkit-tidak-ada"));
               }
             } else {
-              /* Web biasa: mesin Tesseract tertanam (batas 75
-                 detik), lalu cloud bila gagal/kosong, sebelum form
-                 manual muncul. */
+              /* Web biasa: mesin Tesseract tertanam, batas tegas
+                 45 detik untuk seluruh bacaan. Lewat batas, worker
+                 dibuang dan form manual langsung terbuka. */
+              source = "web";
               scanMode = "web";
               $("scanBar").style.width = "6%";
               $("scanStatus").textContent = "Menyiapkan Mesin Pembaca…";
               var deadline = new Promise(function (resolve, reject) {
-                setTimeout(function () { reject(new Error("ocr-deadline")); }, 75000);
+                setTimeout(function () { reject(new Error("ocr-deadline")); }, 45000);
               });
-              reading = withCloudFallback(Promise.race([runOcr(full), deadline]));
+              reading = Promise.race([runOcr(full), deadline]);
             }
-            return reading.then(function (result) { return { text: result.data.text, thumb: thumb }; });
+            return reading.then(function (result) {
+              if (!result || !result.data ||
+                  !String(result.data.text || "").trim()) {
+                throw new Error("baca-kosong");
+              }
+              return { text: result.data.text, thumb: thumb };
+            });
           });
         }).then(function (out) {
           if (!out || stale()) return;
           scanUiActive = false;
           scanMode = null;
           closeOverlay("scanOverlay");
-          var p = parseReceipt(out.text || "");
-          openForm({
-            draft: {
-              type: "out", amount: p.amount, date: p.date,
-              note: p.note, detail: p.detail, category: p.category,
-              receipt: out.thumb, rawText: p.rawText
-            },
-            banner: p.amount > 0
-              ? "Resi terbaca: total " + fmtRp(p.amount) + ". Periksa dulu — ubah kalau ada yang salah, lalu simpan."
-              : "Tulisan di resi kurang jelas terbaca. Isi jumlahnya secara manual, ya — foto resinya tetap terlampir."
-          });
+          openScannedForm(parseReceipt(out.text || ""), out.thumb,
+            lastImg ? { img: lastImg, thumb: thumb } : null, false);
         }).catch(function (err) {
           if (stale()) return;
           scanUiActive = false;
+          if (source === "web") resetOcrWorker();
           scanMode = null;
           closeOverlay("scanOverlay");
-          var banner = "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
-          if (err && err.message === "cloud-offline") {
-            banner = "Tidak ada koneksi internet untuk membaca resi di server. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
-          } else if (err && err.message === "cloud-timeout") {
-            banner = "Server terlalu lama membaca resi. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
-          } else if (err && (err.message === "cloud-error" || err.message === "cloud-kosong")) {
-            banner = "Server gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
-          } else if (err && /timeout/.test(err.message || "")) {
-            banner = "Scan otomatis terlalu lama. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
-          }
-          function manualForm(photo) {
-            openForm({
-              draft: { type: "out", amount: 0, date: todayIso(), note: "", detail: "", category: "Belanja", receipt: photo },
-              banner: banner
-            });
-          }
-          if (thumb) { manualForm(thumb); return; }
+          var fb = localScanFallback(err, source);
+          var pending = lastImg ? { img: lastImg, thumb: thumb } : null;
+          if (thumb) { openManualScanForm(thumb, fb.banner, fb.diag, pending); return; }
           fileToDataUrl(file).then(loadImage).then(function (img) {
             if (stale()) return;
-            manualForm(resizeImage(img, 720, 0.7));
+            var t = resizeImage(img, 720, 0.7);
+            openManualScanForm(t, fb.banner, fb.diag, { img: img, thumb: t });
           }).catch(function () { toast("Foto tidak bisa dibuka. Coba foto lain."); });
         });
       }
@@ -5723,9 +6181,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          dilindungi Row Level Security (tiap akun hanya melihat datanya
          sendiri). Penyimpanan browser tetap menjadi cadangan offline:
          tanpa login aplikasi berjalan persis seperti sebelumnya, dan
-         foto resi yang tersimpan tetap lokal di HP ini; hanya saat
-         scan memakai jalur cloud, salinan kecil foto dikirim sekali
-         ke server pembaca resi (lihat runCloudOcr).
+         foto resi tercadangkan privat per akun di bucket receipts
+         (penanda [foto-resi] di detail ikut tersinkron); salinan
+         kecil foto hanya dikirim ke server pembaca resi bila
+         pengguna sendiri menyetujui cara internet (lihat
+         runCloudOcr).
          Pustaka Supabase tertanam di file ini (script tepat di atas
          script utama), jadi tidak ada unduhan CDN yang bisa gagal di
          koneksi lambat. Bila sinkronisasi gagal karena koneksi,
@@ -5920,7 +6380,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function pendingCount() {
         return pending.upserts.length + pending.deletes.length +
           pending.goalUpserts.length + pending.goalDeletes.length +
-          pending.debtUpserts.length + pending.debtDeletes.length;
+          pending.debtUpserts.length + pending.debtDeletes.length +
+          pending.receiptUploads.length + pending.receiptDeletes.length;
+      }
+      function queueReceiptUpload(id) { queuePending("receiptUploads", "receiptDeletes", id); }
+      function queueReceiptDelete(id) { queuePendingDelete("receiptUploads", "receiptDeletes", id); }
+      function receiptBackupPending(id) {
+        return pending.receiptUploads.indexOf(id) !== -1;
       }
       function isUuid(s) {
         return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s || ""));
@@ -6046,7 +6512,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return {
           id: t.id, user_id: sbUser.id, type: t.type,
           amount: t.amount, category: t.category, date: t.date,
-          note: t.note || "", detail: t.detail || "",
+          note: t.note || "",
+          detail: t.receipt ? withPhotoMarker(t.detail || "", true) : (t.detail || ""),
           created_at: new Date(t.createdAt || Date.now()).toISOString()
         };
       }
@@ -6056,7 +6523,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           category: row.category || "Lainnya", date: row.date,
           note: row.note || "", detail: row.detail || "",
           createdAt: row.created_at ? Date.parse(row.created_at) : Date.now(),
-          receipt: null
+          receipt: null, receiptBackedUp: false
         };
       }
       function fetchCloud() {
@@ -6104,6 +6571,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             return upsertDebtRow(d);
           });
         });
+        pending.receiptDeletes.slice().forEach(function (id) {
+          chain = chain.then(function () {
+            return deleteReceiptObject(id).then(function () {
+              clearPending("receiptUploads", "receiptDeletes", id);
+            }, function () {});
+          });
+        });
+        pending.receiptUploads.slice().forEach(function (id) {
+          chain = chain.then(function () {
+            var t = findTx(id);
+            if (!t || !t.receipt) {
+              clearPending("receiptUploads", "receiptDeletes", id);
+              return;
+            }
+            return uploadReceiptNow(t).then(function () {
+              t.receiptBackedUp = true;
+              clearPending("receiptUploads", "receiptDeletes", id);
+              persist(); render();
+            }, function () {});
+          });
+        });
         return chain;
       }
       /* Pindahkan catatan lokal ke awan saat awan masih kosong (login
@@ -6116,16 +6604,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return sb.from("transactions").upsert(rows).then(function (res) {
           if (res.error) throw res.error;
           persist();
+          txs.forEach(function (t) {
+            if (t.receipt && !t.receiptBackedUp) queueReceiptUpload(t.id);
+          });
         });
       }
       function applyCloud(rows) {
         var receipts = {};
-        txs.forEach(function (t) { if (t.receipt) receipts[t.id] = t.receipt; });
+        var backedUp = {};
+        txs.forEach(function (t) {
+          if (t.receipt) receipts[t.id] = t.receipt;
+          if (t.receiptBackedUp) backedUp[t.id] = true;
+        });
         var cloudIds = {};
         var merged = rows.map(function (r) {
           cloudIds[r.id] = true;
           var t = toLocal(r);
           if (receipts[t.id]) t.receipt = receipts[t.id];
+          if (backedUp[t.id]) t.receiptBackedUp = true;
           return t;
         });
         /* Catatan lokal yang belum berhasil terunggah (masih di antrean
@@ -6135,6 +6631,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
         txs = merged;
         persist(); render();
+        /* Catatan lama berfoto yang belum punya penanda di awan:
+           kirim penandanya sekali (fotonya tetap lokal) supaya
+           perangkat lain tahu catatan ini punya foto di HP ini. */
+        var needMarker = txs.filter(function (t) {
+          return t.receipt && !hasPhotoMarker(t.detail) && isUuid(t.id);
+        });
+        if (needMarker.length && sb && sbUser) {
+          sb.from("transactions").upsert(needMarker.map(toRow)).then(function () {}, function () {});
+        }
+        /* Foto lama yang belum tercadangkan privat: antrekan unggah
+           cadangannya, dicoba lagi lewat sinkronisasi berikutnya. */
+        var needBackup = txs.filter(function (t) {
+          return t.receipt && !t.receiptBackedUp && isUuid(t.id);
+        });
+        if (needBackup.length && sbUser) {
+          needBackup.forEach(function (t) { queueReceiptUpload(t.id); });
+          scheduleSyncRetry();
+        }
       }
       function syncNow() {
         if (!sb || !sbUser) return;
@@ -6501,11 +7015,116 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             return chain.then(function () { persistDebts(); render(); });
           });
       }
-      function cloudDelete(id) {
+      function cloudDelete(id, hadPhoto) {
+        if (hadPhoto) deleteReceiptBackup(id);
         if (!sb || !sbUser || !isUuid(id)) return;
         sb.from("transactions").delete().eq("id", id).then(function (res) {
           if (res.error) { queueDelete(id); syncOk = false; scheduleSyncRetry(); }
         }).catch(function () { queueDelete(id); syncOk = false; scheduleSyncRetry(); });
+      }
+
+      /* ---------------- cadangan privat foto resi ----------------
+         Bucket Supabase Storage privat "receipts", satu objek per
+         catatan di path <user_id>/<transaction_id>.jpg; policy
+         per pengguna memastikan hanya pemiliknya yang bisa
+         membaca/menulis/menghapus. Foto diproses tetap di HP;
+         salinan terkompresi (sisi terpanjang maks 1280px, JPEG)
+         diunggah saat catatan berfoto disimpan supaya selamat saat
+         ganti HP. Gagal unggah tidak menggagalkan simpan catatan:
+         unggahan diantrekan dan dicoba lagi saat online, dengan
+         tanda "Foto Belum Tercadangkan" di daftar. Tamu tidak
+         mengunggah apa pun — foto tamu hanya lokal di HP ini. */
+      function receiptPath(txId) {
+        return sbUser.id + "/" + txId + ".jpg";
+      }
+      function dataUrlToBlob(dataUrl) {
+        var parts = String(dataUrl).split(",");
+        var mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+        var bin = atob(parts[1] || "");
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: mime });
+      }
+      function blobToDataUrl(blob) {
+        return blob.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          var bin = "";
+          for (var i = 0; i < bytes.length; i += 32768) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+          }
+          return "data:" + (blob.type || "image/jpeg") + ";base64," + btoa(bin);
+        });
+      }
+      function uploadReceiptNow(tx) {
+        if (!sbUser || !tx || !tx.receipt || !isUuid(tx.id)) {
+          return Promise.reject(new Error("receipt-backup-skip"));
+        }
+        return ensureClient().then(function () {
+          return loadImage(tx.receipt).then(function (img) {
+            return resizeImage(img, 1280, 0.8);
+          }, function () { return tx.receipt; });
+        }).then(function (dataUrl) {
+          return sb.storage.from("receipts").upload(
+            receiptPath(tx.id), dataUrlToBlob(dataUrl),
+            { contentType: "image/jpeg", upsert: true });
+        }).then(function (res) {
+          if (res && res.error) throw res.error;
+          return true;
+        });
+      }
+      function backupReceiptPhoto(tx) {
+        if (!sbUser || !tx || !tx.receipt || tx.receiptBackedUp) return;
+        if (!isUuid(tx.id)) return;
+        uploadReceiptNow(tx).then(function () {
+          tx.receiptBackedUp = true;
+          clearPending("receiptUploads", "receiptDeletes", tx.id);
+          persist(); render();
+        }).catch(function () {
+          tx.receiptBackedUp = false;
+          queueReceiptUpload(tx.id);
+          persist(); render();
+          scheduleSyncRetry();
+        });
+      }
+      function downloadReceiptPhoto(tx) {
+        if (!sbUser || !tx || !isUuid(tx.id)) {
+          return Promise.reject(new Error("receipt-download-skip"));
+        }
+        return ensureClient().then(function () {
+          return sb.storage.from("receipts").download(receiptPath(tx.id));
+        }).then(function (res) {
+          if (!res || res.error || !res.data) throw (res && res.error) || new Error("receipt-download-kosong");
+          return blobToDataUrl(res.data);
+        }).then(function (dataUrl) {
+          return loadImage(dataUrl).then(function (img) {
+            return resizeImage(img, 900, 0.75);
+          }, function () { return dataUrl; });
+        }).then(function (localCopy) {
+          tx.receipt = localCopy;
+          tx.receiptBackedUp = true;
+          persist(); render();
+          return localCopy;
+        });
+      }
+      function deleteReceiptObject(txId) {
+        if (!sbUser || !isUuid(txId)) {
+          return Promise.reject(new Error("receipt-delete-skip"));
+        }
+        return ensureClient().then(function () {
+          return sb.storage.from("receipts").remove([receiptPath(txId)]);
+        }).then(function (res) {
+          if (res && res.error) throw res.error;
+          return true;
+        });
+      }
+      function deleteReceiptBackup(txId) {
+        if (!sbUser || !isUuid(txId)) return;
+        deleteReceiptObject(txId).then(function () {
+          clearPending("receiptUploads", "receiptDeletes", txId);
+        }).catch(function () {
+          queueReceiptDelete(txId);
+          scheduleSyncRetry();
+        });
       }
 
       /* ---------------- layar masuk / daftar ---------------- */
@@ -6626,6 +7245,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
         if (maintenanceTimer) { clearInterval(maintenanceTimer); maintenanceTimer = null; }
         scanCancelled = true;
+        scanSeq++;
+        scanMode = null;
+        if (scanCloudXhr) {
+          try { scanCloudXhr.abort(); } catch (e) {}
+          scanCloudXhr = null;
+        }
         scanUiActive = false;
         document.querySelectorAll(".overlay.open").forEach(function (ov) {
           ov.classList.remove("open");
