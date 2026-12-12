@@ -2299,8 +2299,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.15";
+      var APP_VERSION = "1.16";
       var WHATS_NEW = {
+        "1.16": [
+          "Tombol Kembali — kini benar-benar kembali ke halaman sebelumnya."
+        ],
         "1.15": [
           "Pemeliharaan — kini bisa dinyalakan admin dari dashboard."
         ],
@@ -3793,73 +3796,58 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
       /* ---------------- tombol kembali HP ----------------
          Tombol kembali di HP (Android back / tombol kembali browser)
-         tidak boleh langsung keluar aplikasi. Urutannya:
-         (1) lembar/form/dialog/viewer foto yang terbuka ditutup yang
-             paling atas saja;
-         (2) halaman selain Beranda kembali ke halaman sebelumnya
-             dalam riwayat navigasi aplikasi, dan layar masuk/daftar
-             kembali ke langkah sebelumnya (Masuk <-> Daftar, lupa
-             password, kode verifikasi, atau Beranda bila dibuka dari
-             sana);
-         (3) sudah di Beranda (atau layar awal masuk/daftar) tanpa
-             lembar terbuka, barulah boleh keluar.
-         Caranya: tumpukan navigasi internal (navStack) mencatat tiap
-         langkah, dan tiap langkah juga mendorong satu entri
-         history.pushState. Di WebView APK tanpa plugin App, tombol
-         kembali Android menelusuri riwayat WebView itu, jadi
-         popstate di bawah yang menjalankan langkah mundurnya; di
-         browser perilakunya sama. Bila plugin App Capacitor tersedia,
-         listener backButton-nya didaftarkan dan keluar aplikasi
-         memakai App.exitApp hanya pada langkah (3).
-         Langkah yang ditutup lewat tombol di layar (Simpan, Batal,
-         ketuk latar) entri riwayatnya dikonsumsi diam-diam sesaat
-         kemudian (history.back yang popstate-nya ditelan), supaya
-         tidak ada langkah mati yang membuat tombol kembali terasa
-         tidak bereaksi; bila langkah berikutnya dibuka pada ketukan
-         yang sama (mis. lembar tambah -> form), entri itu dipakai
-         ulang alih-alih mendorong entri baru. */
+         harus kembali ke halaman/fitur sebelumnya, bukan langsung
+         keluar aplikasi. Contoh: Statistik -> Profil, tekan kembali
+         -> Statistik lagi. Sedang di form Pemasukan, tekan kembali
+         -> form tertutup, balik ke halaman tempat form dibuka.
+         Keluar aplikasi hanya bila sudah tidak ada langkah
+         sebelumnya (baru masuk, di Beranda, tidak ada yang terbuka).
+
+         Caranya: tumpukan navigasi internal (navStack) mencatat
+         SETIAP langkah — pindah halaman (termasuk ke Beranda),
+         membuka lembar/form/dialog/viewer foto, dan langkah layar
+         masuk/daftar. Satu tekanan kembali membuang satu langkah
+         teratas dan menampilkan langkah sebelumnya. Tumpukan ini
+         satu-satunya sumber kebenaran; entri history.pushState per
+         langkah hanya supaya tombol kembali browser/WebView punya
+         entri untuk ditelusuri (popstate). Langkah yang ditutup
+         lewat tombol di layar (Simpan, Batal, ketuk latar) cukup
+         dibuang dari tumpukan — entri riwayatnya yang tertinggal
+         tidak masalah, karena popstate berikutnya tetap menjalankan
+         langkah teratas tumpukan, dan di akar popstate diteruskan
+         (history.back) sampai benar-benar keluar. Model lama yang
+         mengonsumsi entri riwayat diam-diam (history.back +
+         penelan popstate) dibuang: di WebView Android panggilan
+         beruntunnya bisa digabung/diabaikan sehingga hitungannya
+         meleset dan tombol kembali terasa mati.
+
+         PENTING untuk APK: tombol kembali Android di Capacitor
+         TIDAK menelusuri riwayat WebView dan TIDAK sampai ke kode
+         web ini kecuali plugin @capacitor/app terpasang di APK —
+         tanpa plugin itu Android langsung menutup aplikasi dari
+         halaman mana pun, sebagus apa pun kode webnya (terbukti di
+         APK saat ini: pluginnya hanya ML Kit, Filesystem, dan
+         LocalNotifications). Jadi APK wajib dibangun ulang dengan
+         @capacitor/app; listener backButton di bawah yang kemudian
+         menjalankan langkah mundurnya, dan App.exitApp hanya
+         dipanggil di akar. Di browser/PWA jalur popstate di bawah
+         yang bekerja, tanpa plugin apa pun. */
       var navStack = [];
       var navScreen = "splash"; /* splash | gate | home */
       var gateView = "register";
-      var navPendingConsume = 0;
-      var navConsumeTimer = null;
-      var navSuppressPop = 0;
       var navRestoring = false;
       var navCapBackRegistered = false;
       try { history.replaceState({ pkNav: 0 }, ""); } catch (e) {}
-      function navScheduleConsume() {
-        if (navConsumeTimer) { clearTimeout(navConsumeTimer); navConsumeTimer = null; }
-        if (navPendingConsume <= 0) return;
-        navConsumeTimer = setTimeout(function () {
-          navConsumeTimer = null;
-          while (navPendingConsume > 0) {
-            navPendingConsume--;
-            navSuppressPop++;
-            try { history.back(); }
-            catch (e) { navSuppressPop--; break; }
-          }
-        }, 0);
-      }
       function navPush(entry) {
         navStack.push(entry);
-        try {
-          if (navPendingConsume > 0) {
-            /* Entri langkah yang baru ditutup dipakai ulang. */
-            navPendingConsume--;
-            history.replaceState({ pkNav: navStack.length }, "");
-          } else {
-            history.pushState({ pkNav: navStack.length }, "");
-          }
-        } catch (e) {}
-        navScheduleConsume();
+        try { history.pushState({ pkNav: navStack.length }, ""); } catch (e) {}
       }
       /* Langkah teratas dibuang karena pengguna menutupnya lewat
-         tombol di layar; entri riwayatnya dikonsumsi diam-diam. */
+         tombol di layar. Entri riwayatnya dibiarkan; lihat catatan
+         di atas. */
       function navDropTop() {
         if (!navStack.length) return false;
         navStack.pop();
-        navPendingConsume++;
-        navScheduleConsume();
         return true;
       }
       function navDropGateTop(prevView) {
@@ -3872,23 +3860,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* Kembali ke akar (masuk aplikasi, keluar akun, layar awal):
          seluruh langkah dibuang, tombol kembali berikutnya keluar. */
       function navReset() {
-        if (navStack.length) {
-          navPendingConsume += navStack.length;
-          navStack = [];
-        }
-        navScheduleConsume();
-      }
-      /* Beranda adalah akar halaman: mengetuk menu Beranda membuang
-         riwayat halaman, jadi tombol kembali dari Beranda keluar
-         aplikasi, bukan kembali ke halaman yang barusan ditinggal. */
-      function navResetPages() {
-        var kept = [];
-        navStack.forEach(function (entry) {
-          if (entry.type === "page") navPendingConsume++;
-          else kept.push(entry);
-        });
-        navStack = kept;
-        navScheduleConsume();
+        navStack = [];
       }
       /* Satu langkah mundur. Mengembalikan true bila langkah itu
          ditangani di dalam aplikasi, false bila sudah di akar dan
@@ -3926,7 +3898,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return true;
       }
       window.addEventListener("popstate", function () {
-        if (navSuppressPop > 0) { navSuppressPop--; return; }
+        /* Bila listener backButton Capacitor aktif, tombol kembali
+           Android sudah ditangani di sana; popstate yang ikut tiba
+           (WebView ikut menelusuri riwayat) tidak boleh menjalankan
+           langkah kedua. */
+        if (navCapBackRegistered) return;
         if (typeof maintenanceActive !== "undefined" && maintenanceActive) {
           try { history.pushState({ pkNav: 0 }, ""); } catch (e) {}
           return;
@@ -3934,28 +3910,40 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!navBackStep()) {
           /* Sudah di akar: lanjutkan penelusuran riwayat supaya
              benar-benar keluar (browser pindah ke halaman sebelum
-             aplikasi; WebView APK keluar pada tekanan berikutnya
-             bila plugin App tidak ada). */
+             aplikasi; entri mati yang tertinggal dilewati satu
+             tekanan ini juga). */
           try { history.back(); } catch (e) {}
-          return;
         }
-        try { history.replaceState({ pkNav: navStack.length }, ""); } catch (e) {}
       });
-      /* Plugin App Capacitor (bila terpasang di APK): tombol kembali
-         Android ditangani di sini dan aplikasi hanya keluar lewat
-         App.exitApp pada langkah akar. Bridge bisa baru siap sesaat
-         setelah halaman terbuka, jadi pendaftaran dicoba ulang
-         sebentar; tanpa plugin, jalur history/popstate di atas yang
-         mencegah keluar langsung. */
+      /* Sebagian cangkang WebView (gaya Cordova) mengirim peristiwa
+         DOM "backbutton"; tangani sama seperti tombol kembali,
+         kecuali bila plugin Capacitor sudah menanganinya. */
+      document.addEventListener("backbutton", function (e) {
+        if (navCapBackRegistered) return;
+        if (e && e.preventDefault) e.preventDefault();
+        if (!navBackStep()) {
+          try { history.back(); } catch (err) {}
+        }
+      }, false);
+      /* Plugin App Capacitor (wajib terpasang di APK, lihat catatan
+         di atas): tombol kembali Android ditangani di sini dan
+         aplikasi hanya keluar lewat App.exitApp pada langkah akar.
+         Bridge bisa baru siap sesaat setelah halaman terbuka —
+         apalagi di koneksi lambat — jadi pendaftaran dicoba ulang
+         cukup lama dan setiap aplikasi kembali terlihat/fokus,
+         sampai berhasil. */
       function navRegisterCapBack() {
         if (navCapBackRegistered) return true;
         var cap = window.Capacitor || null;
-        if (!cap || !cap.Plugins || !cap.Plugins.App) return false;
+        if (!cap) return false;
         try {
           if (typeof cap.isPluginAvailable === "function" && !cap.isPluginAvailable("App")) return false;
         } catch (e) { return false; }
-        var app = cap.Plugins.App;
-        if (!app.addListener) return false;
+        var app = (cap.Plugins && cap.Plugins.App) || null;
+        if (!app && typeof cap.registerPlugin === "function") {
+          try { app = cap.registerPlugin("App"); } catch (e) { app = null; }
+        }
+        if (!app || !app.addListener) return false;
         try {
           var p = app.addListener("backButton", function () {
             if (!navBackStep()) {
@@ -3976,8 +3964,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var navCapTries = 0;
           var navCapTimer = setInterval(function () {
             navCapTries++;
-            if (navRegisterCapBack() || navCapTries >= 50) clearInterval(navCapTimer);
-          }, 200);
+            if (navRegisterCapBack() || navCapTries >= 240) clearInterval(navCapTimer);
+          }, 500);
+          var navCapRetry = function () { navRegisterCapBack(); };
+          window.addEventListener("pageshow", navCapRetry);
+          window.addEventListener("focus", navCapRetry);
+          document.addEventListener("visibilitychange", function () {
+            if (!document.hidden) navCapRetry();
+          });
         }
       }
 
@@ -3995,8 +3989,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         for (var i = navStack.length - 1; i >= 0; i--) {
           if (navStack[i].type === "overlay" && navStack[i].id === id) {
             navStack.splice(i, 1);
-            navPendingConsume++;
-            navScheduleConsume();
             break;
           }
         }
@@ -5172,11 +5164,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
         /* Arah geser mengikuti urutan menu di navigasi bawah. */
         var dir = PAGE_ORDER.indexOf(name) >= PAGE_ORDER.indexOf(currentPage) ? "from-right" : "from-left";
-        /* Catat langkah untuk tombol kembali HP: halaman selain
-           Beranda kembali ke halaman sebelumnya; Beranda adalah akar. */
+        /* Catat langkah untuk tombol kembali HP: setiap pindah
+           halaman — termasuk ke Beranda — kembali ke halaman
+           sebelumnya persis seperti urutan pengguna membuka
+           halaman (mis. Statistik -> Profil -> kembali -> Statistik;
+           Profil -> Beranda -> kembali -> Profil). Keluar aplikasi
+           hanya bila belum pernah pindah halaman sama sekali. */
         if (!navRestoring) {
-          if (name === "beranda") navResetPages();
-          else navPush({ type: "page", prev: currentPage });
+          navPush({ type: "page", prev: currentPage });
         }
         currentPage = name;
         PAGE_ORDER.forEach(function (pg) {
