@@ -110,6 +110,70 @@
         }).catch(function () { return null; });
       };
       window.__pkMaintenance = window.__pkCheckMaintenance();
+
+      /* Pembaruan wajib APK untuk update besar: server menyimpan
+         versi native minimum di app_config Supabase (key
+         "min_native", value {min_build, apk_url, message}).
+         Perbaikan kecil tetap terpasang otomatis seperti biasa;
+         hanya bila build APK terpasang di bawah min_build
+         pengguna diarahkan memperbarui APK-nya (dipasang
+         menimpa yang lama, data tetap aman). Konfigurasi dibaca
+         lewat REST yang sama seperti pemeliharaan dan dimulai
+         sedini mungkin di sini; keputusan memblokirnya diambil
+         skrip utama setelah deteksi native, dan dicek ulang
+         berkala bersama cek pemeliharaan. Cek yang gagal atau
+         konfigurasi tidak ada/tidak sah tidak pernah memblokir
+         aplikasi (fail-open). Di browser/PWA layar ini tidak
+         pernah tampil karena selalu versi terbaru. */
+      window.__pkParseMinNative = function (rows) {
+        var value = (rows && rows.length) ? rows[0].value : null;
+        if (typeof value === "string") {
+          try { value = JSON.parse(value); } catch (e) { value = null; }
+        }
+        if (!value || typeof value !== "object") return null;
+        var minBuild = parseInt(value.min_build, 10);
+        if (!isFinite(minBuild) || minBuild <= 0) return null;
+        var apkUrl = typeof value.apk_url === "string" ? value.apk_url.trim() : "";
+        if (!/^https:\/\//i.test(apkUrl)) apkUrl = "";
+        return {
+          minBuild: minBuild,
+          apkUrl: apkUrl,
+          message: typeof value.message === "string" ? value.message.trim() : ""
+        };
+      };
+      /* Keputusan murni: hanya APK native dengan build di bawah
+         minimum yang diblokir. Build tidak diketahui (null) atau
+         konfigurasi kosong tidak pernah memblokir. */
+      window.__pkUpdateRequired = function (isNative, build, config) {
+        if (!isNative || !config) return false;
+        var b = parseInt(build, 10);
+        if (!isFinite(b)) return false;
+        return b < config.minBuild;
+      };
+      window.__pkCheckMinNative = function () {
+        var SB_URL = "https://ofcghudkvoxjgqgobaui.supabase.co";
+        var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mY2dodWRrdm94amdxZ29iYXVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjQ5MzcsImV4cCI6MjExMjU0MDkzN30.b0RTgfvYTLFtCnKqV5oA_ctTVaD7X9Ut_9S1p8unD4s";
+        try {
+          if (!window.fetch) return Promise.resolve(null);
+          var ctrl = ("AbortController" in window) ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+          function done() { if (timer) { clearTimeout(timer); timer = null; } }
+          var opts = {
+            cache: "no-store",
+            headers: { "apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON }
+          };
+          if (ctrl) opts.signal = ctrl.signal;
+          return fetch(SB_URL + "/rest/v1/app_config?key=eq.min_native&select=value", opts)
+            .then(function (res) {
+              if (!res.ok) { done(); return null; }
+              return res.json().then(function (rows) {
+                done();
+                return window.__pkParseMinNative(rows);
+              }, function () { done(); return null; });
+            }).catch(function () { done(); return null; });
+        } catch (e) { return Promise.resolve(null); }
+      };
+      window.__pkMinNative = window.__pkCheckMinNative();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1056,6 +1120,30 @@
       .maintenance-card .btn-save { width: 100%; margin-top: 22px; }
       .maintenance-card .app-version { margin-top: 18px; }
 
+      /* Layar pembaruan wajib: sama seperti layar pemeliharaan
+         (panggung logo 3D yang sama), di atasnya, dengan lencana
+         unduh yang memantul lembut. Hanya tampil di APK native
+         yang build-nya di bawah versi minimum dari server. */
+      .update-screen { z-index: 210; }
+      .update-badge {
+        position: absolute; right: -3%; bottom: 1%; z-index: 2;
+        width: 46px; height: 46px; border-radius: 50%;
+        background: linear-gradient(145deg, #35c98a, #12915c); color: #ffffff;
+        display: flex; align-items: center; justify-content: center;
+        border: 3px solid var(--bg); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+        animation: updateBounce 1.8s ease-in-out infinite;
+      }
+      .update-badge svg { width: 23px; height: 23px; display: block; }
+      @keyframes updateBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(4px); }
+      }
+      .update-card a.btn-save {
+        display: flex; align-items: center; justify-content: center;
+        text-decoration: none; box-sizing: border-box;
+      }
+      .update-note { color: var(--muted); font-size: 0.88rem; line-height: 1.6; margin: 14px 0 0; }
+
       /* ---------- sembunyikan saldo, pengingat tagihan, target, utang/piutang ---------- */
       .summary-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
       .eye-btn {
@@ -1495,7 +1583,76 @@
         <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
         <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
-        <p class="app-version">Versi 1.15</p>
+        <p class="app-version">Versi 1.17</p>
+      </div>
+    </div>
+
+    <!-- Layar pembaruan wajib: tampil penuh dan mengunci aplikasi
+         hanya di APK native yang build-nya di bawah versi minimum
+         dari server (app_config "min_native"). Tombolnya membuka
+         unduhan APK terbaru untuk dipasang menimpa yang lama;
+         tidak ada jalan masuk ke aplikasi sebelum memperbarui.
+         Di browser/PWA layar ini tidak pernah tampil. -->
+    <div class="maintenance-screen update-screen" id="updateScreen" hidden role="alertdialog" aria-labelledby="updateTitle" aria-describedby="updateText">
+      <div class="maintenance-card update-card">
+        <div class="splash-stage maintenance-stage" aria-hidden="true">
+          <div class="splash-glow"></div>
+          <div class="splash-ring"></div>
+          <div class="logo3d">
+            <div class="logo3d-tilt">
+              <div class="logo3d-edge"></div>
+              <div class="logo3d-edge mid"></div>
+              <div class="logo3d-face">
+                <svg viewBox="0 0 120 120" fill="none" focusable="false">
+                  <defs>
+                    <radialGradient id="updCoin" cx="35%" cy="30%" r="80%">
+                      <stop offset="0%" stop-color="#ffeeb8"/>
+                      <stop offset="55%" stop-color="#f2c14e"/>
+                      <stop offset="100%" stop-color="#d99a26"/>
+                    </radialGradient>
+                    <linearGradient id="updWallet" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#35c98a"/>
+                      <stop offset="55%" stop-color="#12915c"/>
+                      <stop offset="100%" stop-color="#0a5c3a"/>
+                    </linearGradient>
+                    <linearGradient id="updStrap" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#1fae72"/>
+                      <stop offset="100%" stop-color="#35c98a"/>
+                    </linearGradient>
+                  </defs>
+                  <g class="part-coin">
+                    <circle cx="60" cy="39" r="24" fill="url(#updCoin)" stroke="#04241a" stroke-width="3"/>
+                    <circle cx="60" cy="39" r="18.5" fill="none" stroke="rgba(11,61,42,0.5)" stroke-width="2.5"/>
+                    <text x="60" y="47" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="19" font-weight="800" fill="#0b3d2a">Rp</text>
+                    <ellipse class="coin-glint" cx="47" cy="27" rx="8" ry="4.5" fill="#ffffff" transform="rotate(-28 47 27)"/>
+                  </g>
+                  <g class="part-wallet">
+                    <rect x="23" y="48" width="74" height="52" rx="12" fill="#0a5c3a" stroke="#04241a" stroke-width="3"/>
+                    <rect x="18" y="57" width="80" height="47" rx="12" fill="url(#updWallet)" stroke="#04241a" stroke-width="3"/>
+                    <path d="M25 63.5h66" stroke="rgba(255,255,255,0.4)" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="25" y="64" width="66" height="33" rx="9" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-dasharray="4 5"/>
+                    <rect x="79" y="71" width="27" height="19" rx="7" fill="url(#updStrap)" stroke="#04241a" stroke-width="3"/>
+                    <circle cx="89" cy="80.5" r="4.5" fill="#f2c14e" stroke="#04241a" stroke-width="2.5"/>
+                  </g>
+                </svg>
+                <span class="logo3d-shine"></span>
+              </div>
+            </div>
+          </div>
+          <span class="spark spark-a"></span>
+          <span class="spark spark-b"></span>
+          <span class="spark spark-c"></span>
+          <span class="spark spark-d"></span>
+          <div class="splash-shadow"></div>
+          <span class="update-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span>
+        </div>
+        <p class="maintenance-name">Kaspeng</p>
+        <h1 class="maintenance-title" id="updateTitle">Pembaruan Wajib</h1>
+        <p class="maintenance-text" id="updateText">Versi aplikasi di HP ini sudah lama dan tidak bisa dipakai lagi. Perbarui Kaspeng ke versi terbaru untuk melanjutkan.</p>
+        <p class="maintenance-msg" id="updateMsg" hidden></p>
+        <a class="btn-save" id="btnUpdateNow" href="https://github.com/UpTo1M/pencatatan-keuangan/releases/download/v1.16/Kaspeng-v4.apk" rel="noopener">Perbarui Sekarang</a>
+        <p class="update-note">Versi terbaru dipasang menimpa yang lama. Akun dan catatanmu tetap aman, tidak perlu daftar lagi.</p>
+        <p class="app-version">Versi 1.17</p>
       </div>
     </div>
 
@@ -1600,7 +1757,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Ganti Email / Daftar Ulang</button>
         </section>
 
-        <p class="app-version">Versi 1.15</p>
+        <p class="app-version">Versi 1.17</p>
       </div>
     </div>
 
@@ -1786,7 +1943,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 1.15</p>
+        <p class="app-version">Versi 1.17</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -2020,7 +2177,7 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Pembaruan Versi 1.15</h3>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.17</h3>
             <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
@@ -2299,8 +2456,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.16";
+      var APP_VERSION = "1.17";
       var WHATS_NEW = {
+        "1.17": [
+          "Pembaruan Wajib — APK lama kini diarahkan memperbarui ke versi terbaru."
+        ],
         "1.16": [
           "Tombol Kembali — kini benar-benar kembali ke halaman sebelumnya."
         ],
@@ -2645,6 +2805,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Sedang Pemeliharaan": "Under Maintenance",
         "Kaspeng sedang diperbarui. Silakan coba lagi beberapa menit lagi.": "Kaspeng is being updated. Please try again in a few minutes.",
         "Coba Lagi": "Try Again",
+        "Pembaruan Wajib": "Required Update",
+        "Versi aplikasi di HP ini sudah lama dan tidak bisa dipakai lagi. Perbarui Kaspeng ke versi terbaru untuk melanjutkan.": "The app version on this phone is outdated and can no longer be used. Update Kaspeng to the latest version to continue.",
+        "Perbarui Sekarang": "Update Now",
+        "Versi terbaru dipasang menimpa yang lama. Akun dan catatanmu tetap aman, tidak perlu daftar lagi.": "The new version installs over the old one. Your account and records stay safe, no need to register again.",
+        "— APK lama kini diarahkan memperbarui ke versi terbaru.": "— old APKs are now directed to update to the latest version.",
         "Mode Pemeliharaan": "Maintenance Mode",
         "— aplikasi kini bisa ditutup sementara saat ada pembaruan.": "— the app can now be closed temporarily while an update is in progress.",
         "Apa Yang Baru": "What's New",
@@ -2987,7 +3152,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       function translateText(text, el) {
         if (!text) return text;
-        if (el && el.closest && el.closest("script, style, #rawText, #photoTitle, #otpEmailText, #maintenanceMsg")) return text;
+        if (el && el.closest && el.closest("script, style, #rawText, #photoTitle, #otpEmailText, #maintenanceMsg, #updateMsg")) return text;
         var lead = (text.match(/^\s*/) || [""])[0];
         var trail = (text.match(/\s*$/) || [""])[0];
         var core = text.trim();
@@ -3867,6 +4032,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          tombol kembali boleh keluar aplikasi. */
       function navBackStep() {
         if (typeof maintenanceActive !== "undefined" && maintenanceActive) return true;
+        if (typeof updateRequiredActive !== "undefined" && updateRequiredActive) return true;
         var entry = navStack.pop();
         if (!entry) return false;
         if (entry.type === "overlay") {
@@ -3903,7 +4069,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
            (WebView ikut menelusuri riwayat) tidak boleh menjalankan
            langkah kedua. */
         if (navCapBackRegistered) return;
-        if (typeof maintenanceActive !== "undefined" && maintenanceActive) {
+        if ((typeof maintenanceActive !== "undefined" && maintenanceActive) ||
+            (typeof updateRequiredActive !== "undefined" && updateRequiredActive)) {
           try { history.pushState({ pkNav: 0 }, ""); } catch (e) {}
           return;
         }
@@ -3978,6 +4145,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* ---------------- overlays ---------------- */
       function openOverlay(id) {
         if (typeof maintenanceActive !== "undefined" && maintenanceActive) return;
+        if (typeof updateRequiredActive !== "undefined" && updateRequiredActive) return;
         var el = $(id);
         if (!el || el.classList.contains("open")) return;
         el.classList.add("open");
@@ -7406,6 +7574,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          pembuka langsung berakhir, dan bila sesi belum beres ia tetap
          tampil sebagai penanda memuat sampai keputusan tiba. */
       var maintenanceActive = false;
+      var updateRequiredActive = false;
       var splashStart = Date.now() - ((window.performance && performance.now) ? performance.now() : 0);
       var splashSettled = false;
       var splashPending = null;
@@ -7447,7 +7616,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       })();
       function showHome() {
-        if (maintenanceActive) return;
+        if (maintenanceActive || updateRequiredActive) return;
         gateDecided = true;
         /* Masuk aplikasi adalah akar baru; panggilan ulang saat sudah
            di dalam (mis. sesi diperbarui) tidak membuang riwayat
@@ -7462,7 +7631,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
       function showGate(which, after, step) {
-        if (maintenanceActive) return;
+        if (maintenanceActive || updateRequiredActive) return;
         gateDecided = true;
         /* step: layar masuk/daftar dibuka sebagai langkah dari layar
            sebelumnya (dari Beranda atau langkah akun sebelumnya),
@@ -7564,18 +7733,156 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         window.__pkMaintenance.then(function (info) { if (info) showMaintenance(info); });
       }
       maintenanceTimer = setInterval(function () {
-        if (!document.hidden) checkMaintenanceNow();
+        if (!document.hidden) { checkMaintenanceNow(); checkUpdateRequiredNow(); }
       }, 30000);
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") checkMaintenanceNow();
+        if (document.visibilityState === "visible") { checkMaintenanceNow(); checkUpdateRequiredNow(); }
       });
-      window.addEventListener("focus", checkMaintenanceNow);
+      window.addEventListener("focus", function () { checkMaintenanceNow(); checkUpdateRequiredNow(); });
       window.addEventListener("pageshow", function (e) {
-        if (e.persisted) checkMaintenanceNow();
+        if (e.persisted) { checkMaintenanceNow(); checkUpdateRequiredNow(); }
       });
       var btnMaintenanceRetry = $("btnMaintenanceRetry");
       if (btnMaintenanceRetry) {
         btnMaintenanceRetry.addEventListener("click", function () { location.reload(); });
+      }
+      /* ---------------- pembaruan wajib APK ----------------
+         Update besar (mis. komponen native baru) mewajibkan APK
+         diperbarui; perbaikan kecil tetap terpasang otomatis
+         seperti biasa. Server menyimpan versi native minimum di
+         app_config "min_native" {min_build, apk_url, message}
+         (dibaca di <head>, dicek ulang berkala bersama
+         pemeliharaan tiap 30 detik dan saat aplikasi kembali
+         terlihat/fokus). Hanya APK native yang diperiksa: build
+         terpasang diambil dari plugin App getInfo() (build =
+         versionCode). APK lama tanpa plugin App dianggap build 3
+         sehingga ikut terblokir dan diarahkan memperbarui — itu
+         memang tujuan update besar. Bila build di bawah minimum,
+         layar "Pembaruan Wajib" mengunci aplikasi seperti layar
+         pemeliharaan; tombolnya membuka unduhan APK terbaru
+         untuk dipasang menimpa yang lama, jadi akun dan data
+         tetap aman dan tidak perlu daftar lagi. Di browser/PWA
+         tidak ada layar ini. Konfigurasi gagal/tidak ada, atau
+         getInfo gagal, tidak pernah memblokir (fail-open, dicek
+         lagi pada putaran berikutnya). */
+      var UPDATE_APK_FALLBACK = "https://github.com/UpTo1M/pencatatan-keuangan/releases/download/v1.16/Kaspeng-v4.apk";
+      var updateCheckInFlight = false;
+      var nativeBuildCache = null;
+      var nativeShellConfirmed = false;
+      function showUpdateRequired(config) {
+        if (updateRequiredActive) return;
+        updateRequiredActive = true;
+        gateDecided = true;
+        splashSettled = true;
+        splashPending = null;
+        if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
+        if (maintenanceTimer) { clearInterval(maintenanceTimer); maintenanceTimer = null; }
+        scanCancelled = true;
+        scanSeq++;
+        scanMode = null;
+        if (scanCloudXhr) {
+          try { scanCloudXhr.abort(); } catch (e) {}
+          scanCloudXhr = null;
+        }
+        scanUiActive = false;
+        document.querySelectorAll(".overlay.open").forEach(function (ov) {
+          ov.classList.remove("open");
+        });
+        navReset();
+        var toastEl = $("toast");
+        if (toastEl) toastEl.classList.remove("show");
+        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+        if (document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur();
+        }
+        var msg = $("updateMsg");
+        if (msg) {
+          msg.textContent = (config && config.message) || "";
+          msg.hidden = !msg.textContent;
+        }
+        var btn = $("btnUpdateNow");
+        if (btn) btn.href = (config && config.apkUrl) || UPDATE_APK_FALLBACK;
+        var sp = $("appSplash"); if (sp) sp.hidden = true;
+        var gt = $("authGate"); if (gt) gt.hidden = true;
+        var hw = $("homeWrap"); if (hw) hw.hidden = true;
+        var ms = $("maintenanceScreen"); if (ms) ms.hidden = true;
+        var us = $("updateScreen"); if (us) us.hidden = false;
+        document.body.style.overflow = "hidden";
+        window.scrollTo(0, 0);
+        if (btn && btn.focus) {
+          try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); }
+        }
+      }
+      function appPluginOrNull() {
+        var cap = window.Capacitor || null;
+        if (!cap || typeof cap.isPluginAvailable !== "function") return undefined;
+        try {
+          if (!cap.isPluginAvailable("App")) return null;
+        } catch (e) { return undefined; }
+        var app = (cap.Plugins && cap.Plugins.App) || null;
+        if (!app && typeof cap.registerPlugin === "function") {
+          try { app = cap.registerPlugin("App"); } catch (e) { app = null; }
+        }
+        return app && app.getInfo ? app : null;
+      }
+      /* Build APK terpasang. Plugin App tidak ada (APK lama)
+         berarti build 3. Bridge Capacitor yang belum siap
+         ditunggu sebentar dulu supaya APK baru tidak salah
+         dianggap lama. getInfo yang gagal mengembalikan null
+         (fail-open putaran ini, tidak disimpan). */
+      function nativeInstalledBuild() {
+        if (nativeBuildCache !== null) return Promise.resolve(nativeBuildCache);
+        return new Promise(function (resolve) {
+          var t0 = Date.now();
+          (function poll() {
+            var app = appPluginOrNull();
+            if (app === undefined && Date.now() - t0 < 2500) {
+              setTimeout(poll, 100);
+              return;
+            }
+            if (!app) {
+              nativeBuildCache = 3;
+              resolve(3);
+              return;
+            }
+            app.getInfo().then(function (info) {
+              var b = parseInt(info && info.build, 10);
+              if (!isFinite(b)) { resolve(null); return; }
+              nativeBuildCache = b;
+              resolve(b);
+            }, function () { resolve(null); });
+          })();
+        });
+      }
+      function checkUpdateRequiredNow(firstConfig) {
+        if (updateRequiredActive || updateCheckInFlight) return;
+        if (!window.__pkCheckMinNative) return;
+        updateCheckInFlight = true;
+        var configPromise = firstConfig || window.__pkCheckMinNative();
+        Promise.resolve(configPromise).then(function (config) {
+          if (!config) { updateCheckInFlight = false; return null; }
+          var nativePromise = nativeShellConfirmed
+            ? Promise.resolve(true)
+            : detectNativeShell(2500).then(function (sig) {
+                if (sig.native) nativeShellConfirmed = true;
+                return !!sig.native;
+              });
+          return nativePromise.then(function (isNative) {
+            if (!isNative) { updateCheckInFlight = false; return null; }
+            return nativeInstalledBuild().then(function (build) {
+              updateCheckInFlight = false;
+              if (window.__pkUpdateRequired && window.__pkUpdateRequired(true, build, config)) {
+                showUpdateRequired(config);
+              }
+              return null;
+            });
+          });
+        }).then(null, function () { updateCheckInFlight = false; });
+      }
+      if (window.__pkMinNative && window.__pkMinNative.then) {
+        checkUpdateRequiredNow(window.__pkMinNative);
+      } else {
+        checkUpdateRequiredNow();
       }
       function gateError(msg) {
         var el = $("gateErr");
@@ -8475,7 +8782,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
            karena versi belum dicatat sebagai sudah dilihat. */
         var tries = 0;
         function showWhenFree() {
-          if (maintenanceActive) return;
+          if (maintenanceActive || updateRequiredActive) return;
           var otherOpen = document.querySelector(".overlay.open:not(#whatsNewOverlay)");
           if (otherOpen && tries < 4) { tries++; setTimeout(showWhenFree, 1500); return; }
           if (otherOpen) return;
