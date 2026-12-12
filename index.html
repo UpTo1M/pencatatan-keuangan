@@ -1411,7 +1411,7 @@
         <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
         <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
-        <p class="app-version">Versi 1.9</p>
+        <p class="app-version">Versi 1.10</p>
       </div>
     </div>
 
@@ -1513,10 +1513,10 @@
             <button class="btn-save btn-gate" type="submit" id="btnGateOtp">Verifikasi</button>
           </form>
           <p class="gate-switch">Belum menerima kode? <button class="text-link" type="button" id="btnResendOtp">Kirim Ulang Kode</button></p>
-          <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
+          <button class="guest-link" type="button" id="linkOtpBack">Ganti Email / Daftar Ulang</button>
         </section>
 
-        <p class="app-version">Versi 1.9</p>
+        <p class="app-version">Versi 1.10</p>
       </div>
     </div>
 
@@ -1702,7 +1702,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 1.9</p>
+        <p class="app-version">Versi 1.10</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1893,7 +1893,7 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Pembaruan Versi 1.9</h3>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.10</h3>
             <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
@@ -2157,6 +2157,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var LS_PENDING = "pencatatan-keuangan-install-pending-v1";
       var LS_OWNER = "pencatatan-keuangan-install-owner-v1";
       var LS_NATIVE_NOTIF = "pencatatan-keuangan-install-native-notif-v1";
+      var LS_PENDING_OTP = "pencatatan-keuangan-install-pending-otp-v1";
 
       /* ---------------- versi aplikasi ----------------
          Penomoran gaya Play Store: 1.0, 1.1, 1.2, dan seterusnya
@@ -2171,8 +2172,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.9";
+      var APP_VERSION = "1.10";
       var WHATS_NEW = {
+        "1.10": [
+          "Verifikasi Email — kembali dari email kini tetap di layar kode."
+        ],
         "1.9": [
           "Scan Resi — kini dibaca lewat server."
         ],
@@ -2397,6 +2401,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Belum menerima kode?": "Didn't receive the code?",
         "Kirim Ulang Kode": "Resend Code",
         "Kembali": "Back",
+        "Ganti Email / Daftar Ulang": "Change Email / Register Again",
         "Masuk Sekarang": "Log In Now",
         "Email ini sudah terdaftar. Silakan masuk.": "This email is already registered. Please log in.",
         "Masukkan kode 6 digit dari email.": "Enter the 6-digit code from your email.",
@@ -5787,6 +5792,63 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           return { kode: kode, email: email };
         } catch (e) { return null; }
       })();
+      /* Verifikasi tertunda: saat kode dikirim, email + waktu kirim
+         disimpan di localStorage (kata sandi TIDAK pernah disimpan).
+         Bila halaman dimuat ulang / WebView dimulai ulang saat
+         pengguna pindah membuka aplikasi email, layar kode langsung
+         ditampilkan lagi dengan sisa waktu kirim ulang yang benar,
+         bukan mengulang ke pendaftaran. Status ini kedaluwarsa
+         setelah 60 menit dan dihapus setelah verifikasi berhasil,
+         setelah masuk, atau lewat tombol "Ganti Email / Daftar
+         Ulang". Tautan email (?kode=&email=) tetap menang atas
+         status tersimpan ini. */
+      var OTP_PENDING_TTL_MS = 60 * 60 * 1000;
+      var OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+      var pendingOtpRestored = false;
+      function savePendingOtp(email, username, sentAt) {
+        try {
+          localStorage.setItem(LS_PENDING_OTP, JSON.stringify({
+            email: email, username: username || "", sentAt: sentAt
+          }));
+        } catch (e) {}
+      }
+      function clearPendingOtp() {
+        pendingOtpRestored = false;
+        try { localStorage.removeItem(LS_PENDING_OTP); } catch (e) {}
+      }
+      function readPendingOtp() {
+        var raw = null;
+        try { raw = localStorage.getItem(LS_PENDING_OTP); } catch (e) {}
+        if (!raw) return null;
+        var data = null;
+        try { data = JSON.parse(raw); } catch (e) {}
+        var email = data && typeof data.email === "string" ? data.email.trim() : "";
+        var sentAt = data && typeof data.sentAt === "number" ? data.sentAt : 0;
+        if (!email || email.length > 254 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !sentAt ||
+            Date.now() - sentAt > OTP_PENDING_TTL_MS) {
+          clearPendingOtp();
+          return null;
+        }
+        return {
+          email: email,
+          username: typeof data.username === "string" ? data.username : "",
+          sentAt: sentAt
+        };
+      }
+      function resendCooldownLeft(sentAt) {
+        var left = Math.ceil((sentAt + OTP_RESEND_COOLDOWN_MS - Date.now()) / 1000);
+        return left > 0 ? Math.min(left, 60) : 0;
+      }
+      function restorePendingOtp() {
+        var pending = readPendingOtp();
+        if (!pending) return false;
+        pendingOtpRestored = true;
+        openOtpView(pending.email, pending.username, false, "", {
+          restored: true, sentAt: pending.sentAt
+        });
+        return true;
+      }
       /* Antrean unggahan (pending) dideklarasikan dan dimuat per
          pemilik di bagian state di atas. */
       function savePending() {
@@ -5921,13 +5983,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           else {
             updateAccountBar();
             if (recoveryMode) showGate("reset");
-            else if (otpLink) { /* Layar kode dari tautan email tetap tampil. */ }
+            else if (otpLink || pendingOtpRestored) { /* Layar kode tetap tampil. */ }
             else if (guestMode) showHome(); else showGate("register");
           }
         }).catch(function () {
           updateAccountBar();
           if (recoveryMode) showGate("reset");
-          else if (otpLink) { /* Layar kode dari tautan email tetap tampil. */ }
+          else if (otpLink || pendingOtpRestored) { /* Layar kode tetap tampil. */ }
           else if (guestMode) showHome(); else showGate("register");
           scheduleSyncRetry();
         });
@@ -5935,6 +5997,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function onSignedIn(user) {
         sbUser = user;
         if (recoveryMode) { updateAccountBar(); showGate("reset"); return; }
+        clearPendingOtp();
         guestMode = false;
         try { sessionStorage.removeItem("pk-guest-v1"); } catch (e) {}
         switchToAccount(user.id);
@@ -6488,7 +6551,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           maybeShowWhatsNew();
         });
       }
-      function showGate(which) {
+      function showGate(which, after) {
         if (maintenanceActive) return;
         gateDecided = true;
         runAfterSplash(function () {
@@ -6497,6 +6560,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var gt = $("authGate"); if (gt) gt.hidden = false;
           setGateView(which || "register");
           window.scrollTo(0, 0);
+          if (after) after();
         });
       }
       /* ---------------- mode pemeliharaan ----------------
@@ -6603,6 +6667,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         gateOk(null);
       }
       function enterGuest() {
+        clearPendingOtp();
         guestMode = true;
         switchToGuest();
         runRecurring(); render();
@@ -6718,6 +6783,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             gateError(friendlyAuthError(res.error)); return;
           }
           justRegistered = false;
+          clearPendingOtp();
           if (res.data && res.data.user) { sbUser = res.data.user; switchToAccount(sbUser.id); }
           updateAccountBar();
           showHome();
@@ -6786,6 +6852,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             authError(friendlyAuthError(res.error)); return;
           }
           justRegistered = false;
+          clearPendingOtp();
           if (res.data && res.data.user) { sbUser = res.data.user; switchToAccount(sbUser.id); }
           updateAccountBar();
           closeOverlay("authOverlay");
@@ -7608,6 +7675,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             return;
           }
           if (session) {
+            clearPendingOtp();
             if (session.user) { sbUser = session.user; switchToAccount(session.user.id); }
             if (ctx === "sheet") closeOverlay("authOverlay");
             updateAccountBar();
@@ -7646,34 +7714,73 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }, 1000);
         }
       }
-      function openOtpView(email, username, codeSent, prefillCode) {
+      function openOtpView(email, username, codeSent, prefillCode, opts) {
+        opts = opts || {};
         pendingOtpEmail = email;
         pendingOtpUsername = username || "";
         $("otpEmailText").textContent = email;
         $("otpCode").value = prefillCode || "";
-        showGate("otp");
+        var cooldownSec = 0;
+        var showMsg = null;
         if (prefillCode) {
           /* Dibuka dari tautan email: kode sudah terisi, pengguna
              tinggal ketuk Verifikasi. Kirim ulang langsung tersedia
-             kalau kode ternyata sudah kedaluwarsa. */
-          gateOk("Kode dari email sudah terisi. Ketuk Verifikasi.");
-          startResendCooldown(0);
+             kalau kode ternyata sudah kedaluwarsa. Tautan ini menang
+             atas status tertunda lama: status diganti email tautan
+             ini (waktu kirim dimundurkan semenit supaya kirim ulang
+             langsung tersedia) agar muat ulang tetap di layar kode. */
+          savePendingOtp(email, username, Date.now() - OTP_RESEND_COOLDOWN_MS);
+          showMsg = function () { gateOk("Kode dari email sudah terisi. Ketuk Verifikasi."); };
         } else if (codeSent) {
-          gateOk("Kode verifikasi telah dikirim ke " + email + ".");
-          startResendCooldown(60);
+          /* Kode baru saja dikirim: simpan status tertunda supaya
+             kembali dari aplikasi email tetap di layar kode. */
+          savePendingOtp(email, username, Date.now());
+          cooldownSec = 60;
+          showMsg = function () { gateOk("Kode verifikasi telah dikirim ke " + email + "."); };
+        } else if (opts.restored) {
+          /* Dipulihkan setelah halaman dimuat ulang: status tersimpan
+             tidak ditulis ulang, sisa kirim ulang dihitung dari
+             waktu kirim aslinya. */
+          cooldownSec = resendCooldownLeft(opts.sentAt || 0);
+          showMsg = function () { gateOk("Kode verifikasi telah dikirim ke " + email + "."); };
         } else {
-          gateError("Email belum terverifikasi. Masukkan kode verifikasi atau kirim ulang kode.");
-          startResendCooldown(0);
+          /* Email belum terverifikasi (mis. dari percobaan masuk):
+             simpan juga sebagai tertunda, kirim ulang langsung
+             tersedia karena kode lama mungkin sudah kedaluwarsa. */
+          savePendingOtp(email, username, Date.now() - OTP_RESEND_COOLDOWN_MS);
+          showMsg = function () {
+            gateError("Email belum terverifikasi. Masukkan kode verifikasi atau kirim ulang kode.");
+          };
         }
-        setTimeout(function () {
-          if (prefillCode) $("btnGateOtp").focus();
-          else $("otpCode").focus();
-        }, 80);
+        /* Pesan + fokus dipasang setelah layar pembuka selesai,
+           karena setGateView membersihkan pesan saat layar tampil. */
+        showGate("otp", function () {
+          if (showMsg) showMsg();
+          setTimeout(function () {
+            if (prefillCode) $("btnGateOtp").focus();
+            else $("otpCode").focus();
+          }, 80);
+        });
+        startResendCooldown(cooldownSec);
       }
       $("otpCode").addEventListener("input", function () {
         this.value = this.value.replace(/[^\d]/g, "").slice(0, 6);
       });
-      $("linkOtpBack").addEventListener("click", function () { setGateView("register"); });
+      $("linkOtpBack").addEventListener("click", function () {
+        /* Jalan keluar jelas dari layar kode: status tertunda dihapus
+           dan pengguna kembali ke pendaftaran (email/username terisi
+           supaya tinggal diperbaiki). */
+        var email = pendingOtpEmail;
+        var username = pendingOtpUsername;
+        clearPendingOtp();
+        pendingOtpEmail = "";
+        pendingOtpUsername = "";
+        startResendCooldown(0);
+        if (username) $("gRgUser").value = username;
+        if (email) $("gRgEmail").value = email;
+        setGateView("register");
+        $("gRgEmail").focus();
+      });
       $("gateOtpForm").addEventListener("submit", function (e) {
         e.preventDefault();
         var code = $("otpCode").value.replace(/[^\d]/g, "");
@@ -7705,6 +7812,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             (pendingOtpEmail ? pendingOtpEmail.split("@")[0] : "");
           pendingOtpEmail = "";
           pendingOtpUsername = "";
+          clearPendingOtp();
           if (user) {
             sbUser = user;
             guestMode = false;
@@ -7735,6 +7843,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             startResendCooldown(0);
             return;
           }
+          savePendingOtp(pendingOtpEmail, pendingOtpUsername, Date.now());
           gateOk("Kode baru telah dikirim ke " + pendingOtpEmail + ".");
           startResendCooldown(60);
         }).catch(function (err) {
@@ -7751,6 +7860,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       applyI18n(document.body);
       if (recoveryMode) showGate("reset");
       else if (otpLink) openOtpView(otpLink.email, "", false, otpLink.kode);
+      else if (restorePendingOtp()) { /* Tetap di layar kode verifikasi. */ }
       else if (guestMode) showHome();
       initCloud();
       /* Prepare the embedded OCR engine in the background now, while
