@@ -1411,7 +1411,7 @@
         <p class="maintenance-msg" id="maintenanceMsg" hidden></p>
         <div class="maintenance-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <button class="btn-save" type="button" id="btnMaintenanceRetry">Coba Lagi</button>
-        <p class="app-version">Versi 1.8</p>
+        <p class="app-version">Versi 1.9</p>
       </div>
     </div>
 
@@ -1516,7 +1516,7 @@
           <button class="guest-link" type="button" id="linkOtpBack">Kembali</button>
         </section>
 
-        <p class="app-version">Versi 1.8</p>
+        <p class="app-version">Versi 1.9</p>
       </div>
     </div>
 
@@ -1702,7 +1702,7 @@
           </button>
           <p class="csv-note">Unduh catatan dalam format CSV.</p>
         </div>
-        <p class="app-version">Versi 1.8</p>
+        <p class="app-version">Versi 1.9</p>
       </section>
 
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1893,7 +1893,7 @@
         <div class="wn-head">
           <span class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
           <div>
-            <h3 id="whatsNewTitle">Pembaruan Versi 1.8</h3>
+            <h3 id="whatsNewTitle">Pembaruan Versi 1.9</h3>
             <span class="wn-badge" id="whatsNewBadge">Apa Yang Baru</span>
           </div>
         </div>
@@ -2171,8 +2171,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.8";
+      var APP_VERSION = "1.9";
       var WHATS_NEW = {
+        "1.9": [
+          "Scan Resi — kini dibaca lewat server."
+        ],
         "1.8": [
           "Scan Resi — tidak macet lagi; bila gagal, form manual langsung terbuka."
         ],
@@ -2604,8 +2607,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Menyiapkan Foto…": "Preparing The Photo…",
         "Memeriksa Mesin Pembaca…": "Checking The Reader Engine…",
         "Membaca Teks Resi…": "Reading The Receipt Text…",
+        "Mengirim Foto Ke Server…": "Sending The Photo To The Server…",
+        "Membaca Resi Di Server…": "Reading The Receipt On The Server…",
         "Scan otomatis terlalu lama. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "Automatic scanning took too long. Enter the amount manually — the receipt photo is attached.",
-        "Scan otomatis tidak tersedia di aplikasi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "Automatic scanning isn't available in this app. Enter the amount manually — the receipt photo is attached.",
+        "Tidak ada koneksi internet untuk membaca resi di server. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "No internet connection to read the receipt on the server. Enter the amount manually — the receipt photo is attached.",
+        "Server terlalu lama membaca resi. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "The server took too long to read the receipt. Enter the amount manually — the receipt photo is attached.",
+        "Server gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "The server couldn't read this receipt. Enter the amount manually — the receipt photo is attached.",
         "Menyiapkan Data Bahasa…": "Preparing Language Data…",
         "Tulisan di resi kurang jelas terbaca. Isi jumlahnya secara manual, ya — foto resinya tetap terlampir.": "The receipt text wasn't clear enough. Enter the amount manually — the receipt photo is still attached.",
         "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.": "Automatic scanning couldn't read this receipt. Enter the amount manually — the receipt photo is attached.",
@@ -4717,6 +4724,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          menimpa teks progres jalur native. */
       var scanSeq = 0;
       var scanMode = null;
+      /* Permintaan cloud yang sedang berjalan, supaya tombol
+         Batalkan benar-benar menghentikannya (abort), bukan hanya
+         menutup lembar progres. */
+      var scanCloudXhr = null;
       /* The Scan button is a <label> wrapping #fileInput, so tapping it opens
          the phone's photo picker natively — no script-driven click() that a
          WebView could swallow. Picking a photo fires "change" below. */
@@ -4724,6 +4735,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         scanCancelled = true;
         scanSeq++;
         scanMode = null;
+        if (scanCloudXhr) {
+          try { scanCloudXhr.abort(); } catch (e) {}
+          scanCloudXhr = null;
+        }
         scanUiActive = false;
         closeOverlay("scanOverlay");
       });
@@ -5261,7 +5276,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
            dengan pemuatan awal aplikasi. */
         if (navigator.deviceMemory && navigator.deviceMemory < 4) return;
         /* Di aplikasi native/WebView scan memakai ML Kit bawaan HP
-           (atau form manual bila pluginnya tidak ada); mesin web
+           (atau cloud bila pluginnya tidak ada); mesin web
            tidak disentuh sama sekali karena di WebView ia macet.
            Deteksi ditunggu sebentar dulu: bridge Capacitor bisa
            baru siap sesaat setelah halaman terbuka, dan memanaskan
@@ -5318,10 +5333,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          tanda WebView Android di user agent. Bila ada petunjuk
          native/WebView tapi bridge/plugin belum siap, deteksi
          ditunggu sampai 3 detik. Di native/WebView mesin web
-         TIDAK PERNAH dijalankan: tanpa plugin ML Kit scan langsung
-         membuka form manual dengan foto terlampir, dan panggilan
-         ML Kit dibatasi 15 detik — lewat itu form manual juga yang
-         terbuka. Scan tidak pernah macet. */
+         TIDAK PERNAH dijalankan: tanpa plugin ML Kit — atau bila
+         ML Kit gagal/timeout (dibatasi 15 detik) — scan lanjut ke
+         pembaca cloud di server (runCloudOcr di bawah), dan hanya
+         bila cloud pun gagal form manual terbuka dengan foto
+         terlampir. Scan tidak pernah macet. */
       var LS_NATIVE_SHELL = "pencatatan-keuangan-install-native-shell-v1";
       function capPluginAvailable(cap, name) {
         try {
@@ -5429,6 +5445,117 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
 
+      /* ---------------- scan cloud (server) ----------------
+         Cara ke-2 membaca resi: foto dikirim ke Supabase Edge
+         Function scan-resi, dibaca di server, teksnya kembali dan
+         masuk parser resi yang sama. Urutan baca: (1) ML Kit
+         native bila pluginnya benar-benar ada, (2) cloud ini,
+         (3) form manual dengan foto terlampir. Di web biasa mesin
+         Tesseract tertanam tetap dicoba dulu (offline, tanpa
+         kuota) dan cloud menjadi cadangannya bila gagal.
+
+         Foto dikecilkan dulu di perangkat (sisi terpanjang maks
+         1280px, JPEG kualitas 0,72) supaya hemat kuota dan cepat
+         terkirim di koneksi lambat. Kemajuan kiriman dilaporkan
+         apa adanya dari peristiwa unggah XHR: teks progres
+         "Mengirim Foto Ke Server…" selama foto terkirim, lalu
+         "Membaca Resi Di Server…" setelah kiriman selesai dan
+         server membaca. Batas keseluruhan 90 detik; tombol
+         Batalkan meng-abort permintaan ini. Offline, gagal,
+         atau timeout semuanya berakhir di form manual dengan
+         pesan penyebab singkat — tidak pernah macet. */
+      function cloudScanToken() {
+        /* Token sesi pengguna bila sedang masuk; bila tidak (atau
+           pemeriksaan sesi menggantung di koneksi lambat), pakai
+           anon key yang sama dengan yang dipakai aplikasi. */
+        try {
+          if (typeof ensureClient !== "function") return Promise.resolve(SB_ANON);
+          var session = ensureClient().then(function () { return sb.auth.getSession(); })
+            .then(function (res) {
+              var sess = res && res.data && res.data.session;
+              return (sess && sess.access_token) || SB_ANON;
+            }).catch(function () { return SB_ANON; });
+          var wait = new Promise(function (resolve) {
+            setTimeout(function () { resolve(SB_ANON); }, 4000);
+          });
+          return Promise.race([session, wait]);
+        } catch (e) { return Promise.resolve(SB_ANON); }
+      }
+      function runCloudOcr(dataUrl) {
+        if (navigator.onLine === false) {
+          return Promise.reject(new Error("cloud-offline"));
+        }
+        scanMode = "cloud";
+        $("scanBar").style.width = "15%";
+        $("scanStatus").textContent = "Mengirim Foto Ke Server…";
+        return cloudScanToken().then(function (token) {
+          if (scanCancelled) throw new Error("cloud-batal");
+          return new Promise(function (resolve, reject) {
+            var xhr = new XMLHttpRequest();
+            scanCloudXhr = xhr;
+            var settled = false;
+            function done(fn, val) {
+              if (settled) return;
+              settled = true;
+              if (scanCloudXhr === xhr) scanCloudXhr = null;
+              fn(val);
+            }
+            xhr.open("POST", SB_URL + "/functions/v1/scan-resi", true);
+            xhr.timeout = 90000;
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.setRequestHeader("apikey", SB_ANON);
+            xhr.setRequestHeader("Authorization", "Bearer " + token);
+            if (xhr.upload) {
+              xhr.upload.onprogress = function (e) {
+                if (scanCancelled || !e.lengthComputable || !e.total) return;
+                $("scanBar").style.width =
+                  Math.round(15 + (e.loaded / e.total) * 45) + "%";
+              };
+              xhr.upload.onload = function () {
+                if (scanCancelled) return;
+                $("scanBar").style.width = "70%";
+                $("scanStatus").textContent = "Membaca Resi Di Server…";
+              };
+            }
+            xhr.onreadystatechange = function () {
+              if (scanCancelled) return;
+              if (xhr.readyState === 3) {
+                $("scanBar").style.width = "85%";
+                $("scanStatus").textContent = "Membaca Resi Di Server…";
+              }
+            };
+            xhr.onload = function () {
+              var body = null;
+              try { body = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+              if (xhr.status >= 200 && xhr.status < 300 && body &&
+                  typeof body.text === "string" && body.text.trim()) {
+                $("scanBar").style.width = "96%";
+                done(resolve, { data: { text: body.text } });
+              } else if (body && body.error) {
+                var err = new Error("cloud-error");
+                err.serverMessage = String(body.error);
+                done(reject, err);
+              } else if (xhr.status >= 200 && xhr.status < 300) {
+                done(reject, new Error("cloud-kosong"));
+              } else {
+                done(reject, new Error("cloud-error"));
+              }
+            };
+            xhr.onerror = function () {
+              done(reject, new Error(
+                navigator.onLine === false ? "cloud-offline" : "cloud-error"));
+            };
+            xhr.ontimeout = function () {
+              done(reject, new Error("cloud-timeout"));
+            };
+            xhr.onabort = function () {
+              done(reject, new Error("cloud-batal"));
+            };
+            xhr.send(JSON.stringify({ image: dataUrl }));
+          });
+        });
+      }
+
       function processReceipt(file) {
         var mySeq = ++scanSeq;
         scanCancelled = false;
@@ -5458,27 +5585,50 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           if (pre.hint && !pre.plugin) $("scanStatus").textContent = "Memeriksa Mesin Pembaca…";
           return detectNativeShell(3000).then(function (sig) {
             if (stale()) return null;
+            /* Salinan kecil khusus cloud, dibuat hanya bila jalur
+               cloud benar-benar dipakai: sisi terpanjang maks
+               1280px, JPEG kualitas 0,72. */
+            var cloudImage = null;
+            function cloudReading() {
+              if (stale()) return Promise.reject(new Error("cloud-batal"));
+              if (!cloudImage) cloudImage = resizeImage(img, 1280, 0.72);
+              return runCloudOcr(cloudImage);
+            }
+            function withCloudFallback(localReading) {
+              return localReading.then(function (result) {
+                if (result && result.data &&
+                    String(result.data.text || "").trim()) return result;
+                throw new Error("baca-kosong");
+              }).catch(function (err) {
+                if (stale()) throw err;
+                return cloudReading();
+              });
+            }
             var reading;
             if (sig.native || sig.webview) {
-              /* Native/WebView: ML Kit saja. Tanpa pluginnya scan
-                 langsung jatuh ke form manual — mesin web tidak
-                 disentuh, karena di WebView ia macet. */
-              scanMode = "native";
-              $("scanBar").style.width = "45%";
-              $("scanStatus").textContent = "Membaca Teks Resi…";
-              reading = nativeTextPlugin()
-                ? runNativeOcr(full)
-                : Promise.reject(new Error("mlkit-tidak-ada"));
+              /* Native/WebView: ML Kit bila pluginnya benar-benar
+                 ada; tanpa plugin, gagal, timeout, atau hasil
+                 kosong lanjut ke cloud — mesin web tidak disentuh,
+                 karena di WebView ia macet. */
+              if (nativeTextPlugin()) {
+                scanMode = "native";
+                $("scanBar").style.width = "45%";
+                $("scanStatus").textContent = "Membaca Teks Resi…";
+                reading = withCloudFallback(runNativeOcr(full));
+              } else {
+                reading = cloudReading();
+              }
             } else {
-              /* Web biasa: mesin Tesseract tertanam, dengan batas
-                 keseluruhan 75 detik sebelum form manual muncul. */
+              /* Web biasa: mesin Tesseract tertanam (batas 75
+                 detik), lalu cloud bila gagal/kosong, sebelum form
+                 manual muncul. */
               scanMode = "web";
               $("scanBar").style.width = "6%";
               $("scanStatus").textContent = "Menyiapkan Mesin Pembaca…";
               var deadline = new Promise(function (resolve, reject) {
                 setTimeout(function () { reject(new Error("ocr-deadline")); }, 75000);
               });
-              reading = Promise.race([runOcr(full), deadline]);
+              reading = withCloudFallback(Promise.race([runOcr(full), deadline]));
             }
             return reading.then(function (result) { return { text: result.data.text, thumb: thumb }; });
           });
@@ -5504,10 +5654,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           scanMode = null;
           closeOverlay("scanOverlay");
           var banner = "Scan otomatis gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
-          if (err && err.message === "mlkit-timeout") {
+          if (err && err.message === "cloud-offline") {
+            banner = "Tidak ada koneksi internet untuk membaca resi di server. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          } else if (err && err.message === "cloud-timeout") {
+            banner = "Server terlalu lama membaca resi. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          } else if (err && (err.message === "cloud-error" || err.message === "cloud-kosong")) {
+            banner = "Server gagal membaca resi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
+          } else if (err && /timeout/.test(err.message || "")) {
             banner = "Scan otomatis terlalu lama. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
-          } else if (err && err.message === "mlkit-tidak-ada") {
-            banner = "Scan otomatis tidak tersedia di aplikasi ini. Isi jumlahnya secara manual — foto resinya sudah terlampir.";
           }
           function manualForm(photo) {
             openForm({
@@ -5530,7 +5684,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          dilindungi Row Level Security (tiap akun hanya melihat datanya
          sendiri). Penyimpanan browser tetap menjadi cadangan offline:
          tanpa login aplikasi berjalan persis seperti sebelumnya, dan
-         foto resi tidak pernah diunggah — tetap lokal di HP ini.
+         foto resi yang tersimpan tetap lokal di HP ini; hanya saat
+         scan memakai jalur cloud, salinan kecil foto dikirim sekali
+         ke server pembaca resi (lihat runCloudOcr).
          Pustaka Supabase tertanam di file ini (script tepat di atas
          script utama), jadi tidak ada unduhan CDN yang bisa gagal di
          koneksi lambat. Bila sinkronisasi gagal karena koneksi,
