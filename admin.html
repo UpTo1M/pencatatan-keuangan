@@ -35,5 +35,5 @@ document.getElementById("updated").textContent="Terakhir dimuat "+new Date().toL
 var items=[["👥 Total User",d.total_users],["🌱 User Baru 7 Hari",d.new_users_7d],["📈 User Baru 30 Hari",d.new_users_30d],["🧾 Total Transaksi",d.transactions],["🎯 Target Tabungan",d.goals],["🤝 Utang dan Piutang",d.debts],["🔔 Tagihan Rutin",d.recurring],["💬 Masukan Masuk",d.feedback],["📲 Notifikasi Aktif",d.push_subscriptions]];
 document.getElementById("cards").innerHTML=items.map(function(x){return '<div class="card stat"><div class="num">'+x[1]+'</div><div class="lbl">'+x[0]+'</div></div>';}).join("");
 document.getElementById("rows").innerHTML=(d.recent_users||[]).map(function(u){return "<tr><td><b>"+esc(u.username||"-")+"</b></td><td>"+esc(u.email)+"</td><td>"+fmt(u.created_at)+"</td><td>"+fmt(u.last_sign_in_at)+"</td></tr>";}).join("")||'<tr><td colspan="4">Belum ada user.</td></tr>';}
-if(token)show();
+if(token)show();setInterval(function(){if(token&&document.visibilityState==="visible")load();},30000);
 </script></body></html>
