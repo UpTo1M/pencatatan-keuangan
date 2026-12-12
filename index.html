@@ -2172,8 +2172,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.10";
+      var APP_VERSION = "1.11";
       var WHATS_NEW = {
+        "1.11": [
+          "Statistik — grafik kedua kini Arus Kas Per Minggu."
+        ],
         "1.10": [
           "Verifikasi Email — kembali dari email kini tetap di layar kode."
         ],
@@ -2564,11 +2567,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "untuk membaca struk belanja, atau": "to read a shopping receipt, or",
         "untuk mencatat sendiri.": "to add one yourself.",
         "Arus Kas 6 Bulan Terakhir": "Cash Flow, Last 6 Months",
-        "Pengeluaran 6 Bulan Terakhir": "Expenses, Last 6 Months",
+        "Arus Kas Per Minggu": "Weekly Cash Flow",
         "Pemasukan & Pengeluaran Per Kategori": "Income & Expenses By Category",
         "Total Masuk": "Total Income",
         "Total Keluar": "Total Expenses",
-        "Grafik Batang Pengeluaran 6 Bulan Terakhir": "Bar Chart Of Expenses For The Last 6 Months",
+        "Grafik Arus Kas Masuk Dan Keluar Per Minggu": "Weekly Cash Flow Chart Of Income And Expenses",
         "Grafik Arus Kas Masuk Dan Keluar 6 Bulan Terakhir": "Cash Flow Chart Of Income And Expenses For The Last 6 Months",
         "Tidak Ketemu": "Not Found",
         "Ada 1 catatan di": "There is 1 record in",
@@ -2743,7 +2746,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         [/^Belum ada pengeluaran di (.+)\.$/, "No expenses in $1."],
         [/^Tidak ada catatan yang cocok dengan pencarianmu di (.+)\. Coba kata lain atau ganti bulan\.$/, "No records match your search in $1. Try another word or change the month."],
         [/^Ada (\d+) catatan di bulan lain — saldo di Beranda menghitung semua bulan\.$/, "There are $1 records in other months — the balance on Home counts all months."],
-        [/^Total (Rp [\d.,]+) · batang merah tua = (.+)$/, "Total $1 · dark red bar = $2"],
         [/^Kategori “(.+)” ditambahkan\.$/, "Category “$1” added."],
         [/^Kategori “(.+)” dihapus\.$/, "Category “$1” deleted."],
         [/^Hapus Kategori (.+)$/, function (m) { return "Delete Category " + catEn(m[1]); }],
@@ -3315,7 +3317,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function renderCharts() {
         var card = $("chartCard");
         if (!card) return;
-        /* Batang pengeluaran 6 bulan berakhir di bulan yang ditampilkan.
+        /* Arus kas 6 bulan berakhir di bulan yang ditampilkan.
            Aturan warna: keluar/pengeluaran selalu merah, masuk/pemasukan
            selalu hijau — jangan sampai tertukar. */
         var months = [];
@@ -3329,26 +3331,52 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (t.type === "out") m.out += t.amount; else m.inSum += t.amount;
           });
         });
-        var max = 0;
-        months.forEach(function (m) { if (m.out > max) max = m.out; });
         var shortMonth = new Intl.DateTimeFormat(dateLocale(), { month: "short" });
-        var W = 340, base = 148, top = 26, bw = 34, gap = (W - 6 * bw) / 7;
-        var bars = months.map(function (m, idx) {
-          var h = max > 0 ? Math.max(m.out > 0 ? 4 : 0, Math.round(m.out / max * (base - top))) : 0;
-          var x = gap + idx * (bw + gap), y = base - h;
-          var isView = idx === 5;
-          return (m.out > 0
-            ? '<text x="' + (x + bw / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">' + fmtCompact(m.out) + '</text>'
-            : "") +
-            '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="5" fill="' +
-            (isView ? "#bf3b21" : "#ff8266") + '" opacity="' + (isView ? "1" : "0.55") + '"></rect>' +
-            '<text x="' + (x + bw / 2) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="11" font-weight="' +
-            (isView ? "800" : "600") + '" fill="' + (isView ? "var(--ink)" : "var(--muted)") + '">' +
-            esc(shortMonth.format(m.date)) + '</text>';
+        var W = 340, base = 148, top = 26;
+        /* Arus kas per minggu: 6 minggu terakhir (mulai Senin),
+           berakhir di minggu berjalan pada bulan yang ditampilkan —
+           bulan berjalan memakai hari ini, bulan lain memakai
+           tanggal terakhir bulan itu. Label = tanggal awal minggu,
+           mis. "7 Des". Masuk hijau, keluar merah. */
+        var now = new Date();
+        var anchor = (viewMonth.getFullYear() === now.getFullYear() && viewMonth.getMonth() === now.getMonth())
+          ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+          : new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0);
+        var anchorMonday = new Date(anchor.getFullYear(), anchor.getMonth(),
+          anchor.getDate() - ((anchor.getDay() + 6) % 7));
+        var weeks = [];
+        for (var wi = 5; wi >= 0; wi--) {
+          var wStart = new Date(anchorMonday.getFullYear(), anchorMonday.getMonth(),
+            anchorMonday.getDate() - wi * 7);
+          weeks.push({ start: wStart, end: new Date(wStart.getFullYear(), wStart.getMonth(), wStart.getDate() + 7), inSum: 0, out: 0 });
+        }
+        txs.forEach(function (t) {
+          if (!t.date) return;
+          var td = new Date(t.date + "T00:00:00");
+          weeks.forEach(function (w) {
+            if (td < w.start || td >= w.end) return;
+            if (t.type === "out") w.out += t.amount; else w.inSum += t.amount;
+          });
+        });
+        var wkMax = 0, wkIn = 0, wkOut = 0;
+        weeks.forEach(function (w) {
+          wkMax = Math.max(wkMax, w.inSum, w.out);
+          wkIn += w.inSum; wkOut += w.out;
+        });
+        var weekLabel = new Intl.DateTimeFormat(dateLocale(), { day: "numeric", month: "short" });
+        var wkGap = (W - 6 * 40) / 7;
+        var wkBars = weeks.map(function (w, idx) {
+          var x = wkGap + idx * (40 + wkGap);
+          var hIn = wkMax > 0 ? Math.max(w.inSum > 0 ? 4 : 0, Math.round(w.inSum / wkMax * (base - top))) : 0;
+          var hOut = wkMax > 0 ? Math.max(w.out > 0 ? 4 : 0, Math.round(w.out / wkMax * (base - top))) : 0;
+          return '<rect x="' + x + '" y="' + (base - hIn) + '" width="18" height="' + hIn + '" rx="4" fill="#0c7a4c"></rect>' +
+            '<rect x="' + (x + 20) + '" y="' + (base - hOut) + '" width="18" height="' + hOut + '" rx="4" fill="#bf3b21" opacity="0.85"></rect>' +
+            '<text x="' + (x + 19) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="10.5" font-weight="' +
+            (idx === 5 ? "800" : "600") + '" fill="' + (idx === 5 ? "var(--ink)" : "var(--muted)") + '">' +
+            esc(weekLabel.format(w.start)) + '</text>';
         }).join("");
-        var barSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik Batang Pengeluaran 6 Bulan Terakhir">' +
-          '<line x1="6" y1="' + base + '" x2="' + (W - 6) + '" y2="' + base + '" stroke="var(--line)" stroke-width="1.5"></line>' + bars + '</svg>';
-        var total6 = months.reduce(function (a, m) { return a + m.out; }, 0);
+        var wkSvg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' 178" role="img" aria-label="Grafik Arus Kas Masuk Dan Keluar Per Minggu">' +
+          '<line x1="6" y1="' + base + '" x2="' + (W - 6) + '" y2="' + base + '" stroke="var(--line)" stroke-width="1.5"></line>' + wkBars + '</svg>';
         /* Arus kas: batang berpasangan masuk (hijau) vs keluar (merah). */
         var cfMax = 0;
         months.forEach(function (m) { cfMax = Math.max(cfMax, m.inSum, m.out); });
@@ -3368,8 +3396,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var html = '<div class="card chart-card"><div class="chart-title">Arus Kas 6 Bulan Terakhir</div>' +
           '<div class="legend-inline"><span><span class="dot in"></span>Masuk</span><span><span class="dot out"></span>Keluar</span></div>' +
           cfSvg + '</div>' +
-          '<div class="card chart-card"><div class="chart-title">Pengeluaran 6 Bulan Terakhir</div>' +
-          '<p class="chart-sub">Total ' + fmtRp(total6) + ' · batang merah tua = ' + monthFmt.format(viewMonth) + '</p>' + barSvg + '</div>';
+          '<div class="card chart-card"><div class="chart-title">Arus Kas Per Minggu</div>' +
+          '<div class="legend-inline donut-totals">' +
+          '<span><span class="dot in"></span>Masuk <b class="tot-in">' + fmtRp(wkIn) + '</b></span>' +
+          '<span><span class="dot out"></span>Keluar <b class="tot-out">' + fmtRp(wkOut) + '</b></span></div>' +
+          wkSvg + '</div>';
         /* Diagram donat per kategori untuk bulan yang ditampilkan:
            pemasukan dan pengeluaran disatukan dalam satu donat.
            Kategori pemasukan selalu hijau (beda corak tiap kategori),
