@@ -2331,7 +2331,7 @@
     <div class="overlay" id="debtOverlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="debtTitle">
         <h3 id="debtTitle">Utang / Piutang Baru</h3>
-        <p class="sub" id="debtFormHint">Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat sebagai pengeluaran kategori Piutang. Saat dibayar kembali, saldo bertambah lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.</p>
+        <p class="sub" id="debtFormHint">Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat kategori Piutang — bukan pengeluaran, jadi tidak masuk hitungan Pengeluaran bulan ini. Saat dibayar kembali, saldo bertambah lagi, juga bukan pemasukan baru. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.</p>
         <div class="seg" role="group" aria-label="Jenis Utang Piutang">
           <button type="button" id="dSegPiutang">Piutang</button>
           <button type="button" id="dSegUtang">Utang</button>
@@ -2456,8 +2456,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
          berbeda dari "1.0". Poin perubahan ditulis pendek dan
          simpel: satu baris, langsung ke intinya. Kunci lama
          ("v32" ke bawah) hanya riwayat, tidak dipakai lagi. */
-      var APP_VERSION = "1.18";
+      var APP_VERSION = "1.19";
       var WHATS_NEW = {
+        "1.19": [
+          "Utang & Piutang — tidak lagi mengacaukan pemasukan/pengeluaran."
+        ],
         "1.18": [
           "Keamanan — tautan kode verifikasi dan keluar akun kini lebih aman."
         ],
@@ -2995,6 +2998,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Mode tanpa akun.": "No-account mode.",
         "Tersimpan di perangkat ini.": "Saved on this device.",
         "Sudah keluar.": "You have logged out.",
+        "Utang & Piutang — tidak lagi mengacaukan pemasukan/pengeluaran.": "Debts & Receivables — they no longer skew your income/expenses.",
         "Keamanan — tautan kode verifikasi dan keluar akun kini lebih aman.": "Security — verification code links and logging out are now safer.",
         "Tautan kode hanya bisa dipakai di perangkat yang mendaftar. Masukkan kode dari email secara manual, atau daftar/masuk seperti biasa.": "A code link can only be used on the device that registered. Enter the code from your email manually, or register/log in as usual.",
         "Sudah keluar. Data akun di perangkat ini telah dihapus.": "You have logged out. This account's data on this device has been deleted.",
@@ -3051,14 +3055,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         "Jumlah Tabungan": "Savings Amount",
         "Utang / Piutang Baru": "New Debt / Receivable",
         "Ubah Utang / Piutang": "Edit Debt / Receivable",
-        "Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat sebagai pengeluaran kategori Piutang. Saat dibayar kembali, saldo bertambah lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.": "Receivable: you lend money, so your balance goes down by that amount and it is recorded in History as a Receivable expense. When it is paid back, your balance goes up again. If part of it is already paid, fill in Already Paid — that payment is recorded too.",
-        "Utang: kamu menerima pinjaman, jadi saldo bertambah sebesar jumlahnya dan tercatat di Riwayat sebagai pemasukan kategori Utang. Saat kamu membayarnya, saldo berkurang lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.": "Debt: you receive a loan, so your balance goes up by that amount and it is recorded in History as Debt income. When you pay it back, your balance goes down again. If part of it is already paid, fill in Already Paid — that payment is recorded too.",
+        "Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat kategori Piutang — bukan pengeluaran, jadi tidak masuk hitungan Pengeluaran bulan ini. Saat dibayar kembali, saldo bertambah lagi, juga bukan pemasukan baru. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.": "Receivable: you lend money, so your balance goes down by that amount and it is recorded in History under Receivable — not an expense, so it stays out of this month's Expenses. When it is paid back, your balance goes up again, and that is not new income either. If part of it is already paid, fill in Already Paid — that payment is recorded too.",
+        "Utang: kamu menerima pinjaman, jadi saldo bertambah sebesar jumlahnya dan tercatat di Riwayat kategori Utang — bukan pemasukan, jadi tidak masuk hitungan Pemasukan bulan ini. Saat kamu membayarnya, saldo berkurang lagi, juga bukan pengeluaran. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.": "Debt: you receive a loan, so your balance goes up by that amount and it is recorded in History under Debt — not income, so it stays out of this month's Income. When you pay it back, your balance goes down again, and that is not an expense either. If part of it is already paid, fill in Already Paid — that payment is recorded too.",
         "Saldo catatan ini otomatis. Mengubah jumlah atau sudah dibayar akan menyesuaikan saldo lewat catatan penyesuaian di Riwayat.": "This record updates your balance automatically. Changing the amount or already-paid will adjust your balance through an adjustment record in History.",
         "Catatan lama ini dibuat sebelum saldo otomatis, jadi mengubahnya tidak mengubah saldo. Pembayaran baru tetap tercatat di Riwayat dan mengubah saldo.": "This older record was made before automatic balance updates, so editing it does not change your balance. New payments are still recorded in History and do change your balance.",
         "Menghapus catatan ini tidak mengubah saldo.": "Deleting this record does not change your balance.",
         "Ya, Hapus Beserta Riwayatnya": "Yes, Delete With Its History",
-        "Uang yang diterima akan menambah saldo dan tercatat di Riwayat sebagai pemasukan kategori Piutang.": "Money received will increase your balance and be recorded in History as Receivable income.",
-        "Uang yang dibayar akan mengurangi saldo dan tercatat di Riwayat sebagai pengeluaran kategori Utang.": "Money paid will decrease your balance and be recorded in History as a Debt expense.",
+        "Uang yang diterima akan menambah saldo dan tercatat di Riwayat kategori Piutang — bukan pemasukan baru, jadi tidak menambah Pemasukan bulan ini.": "Money received will increase your balance and be recorded in History under Receivable — not new income, so it does not add to this month's Income.",
+        "Uang yang dibayar akan mengurangi saldo dan tercatat di Riwayat kategori Utang — bukan pengeluaran, jadi tidak menambah Pengeluaran bulan ini.": "Money paid will decrease your balance and be recorded in History under Debt — not an expense, so it does not add to this month's Expenses.",
         "Bayar sebagian? Ketik jumlahnya di atas, lalu ketuk Simpan. Mau langsung lunas? Ketuk tombol Lunas, tidak perlu mengetik.": "Paying in part? Type the amount above, then tap Save. Want to settle in full? Tap the Settle button, no typing needed.",
         "Catatan Otomatis": "Automatic Record",
         "Utang/piutang diperbarui, saldo disesuaikan.": "Debt/receivable updated, balance adjusted.",
@@ -3552,6 +3556,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth();
       }
 
+      /* Arus pokok utang/piutang adalah perpindahan uang, bukan
+         pemasukan/pengeluaran laporan: memberi piutang bukan
+         pengeluaran, piutang dibayar bukan pemasukan baru, utang
+         masuk bukan pemasukan, dan bayar utang bukan pengeluaran.
+         Catatan otomatisnya tetap mengubah Total Saldo mengikuti
+         uang kas dan tetap tampil di Riwayat, tetapi dikecualikan
+         dari semua hitungan laporan: Pemasukan/Pengeluaran bulan
+         ini dan Pengeluaran Terbesar di Beranda, serta ringkasan
+         per bulan, arus kas per minggu/bulan, dan donat kategori
+         di Statistik. Dikenali dari penanda kaitan
+         [utang-piutang:<id>:<peran>] di detail; untuk data lama
+         yang penandanya tidak ada, dari kategori Piutang/Utang +
+         detail "Catatan Otomatis" + pola keterangan otomatisnya.
+         Catatan manual biasa tidak ikut terkecuali. */
+      function isDebtFlowTx(t) {
+        if (!t) return false;
+        var detail = String(t.detail || "");
+        if (/\[utang-piutang:[^:\]]+:(awal|bayar|sesuai)\]/.test(detail)) return true;
+        if (t.category !== "Piutang" && t.category !== "Utang") return false;
+        if (!/(^|\n)\s*Catatan Otomatis\s*(\n|$)/.test(detail)) return false;
+        return /^(Piutang Ke|Pembayaran Piutang Dari|Penyesuaian Piutang (Ke|Dari)|Utang Dari|Bayar Utang Ke|Pembayaran Utang Ke|Penyesuaian Utang (Ke|Dari))\s+\S/.test(String(t.note || ""));
+      }
+
       /* Angka Total Saldo bergerak halus saat berubah (mis. setelah
          catatan disimpan). Diam saja bila saldo disembunyikan, saat
          tampilan pertama, atau pengguna memilih kurangi animasi. */
@@ -3584,8 +3611,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function render() {
         var totalIn = 0, totalOut = 0, mIn = 0, mOut = 0;
         txs.forEach(function (t) {
-          if (t.type === "in") { totalIn += t.amount; if (sameMonth(t.date, viewMonth)) mIn += t.amount; }
-          else { totalOut += t.amount; if (sameMonth(t.date, viewMonth)) mOut += t.amount; }
+          /* Saldo menghitung semua aliran kas termasuk utang/piutang;
+             Pemasukan/Pengeluaran bulan ini tidak (isDebtFlowTx). */
+          var laporan = !isDebtFlowTx(t) && sameMonth(t.date, viewMonth);
+          if (t.type === "in") { totalIn += t.amount; if (laporan) mIn += t.amount; }
+          else { totalOut += t.amount; if (laporan) mOut += t.amount; }
         });
         var saldo = totalIn - totalOut;
         animateSaldo(saldo);
@@ -3628,6 +3658,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             };
           }
           byMonth[key].count++;
+          if (isDebtFlowTx(t)) return;
           if (t.type === "in") byMonth[key].inSum += t.amount;
           else byMonth[key].outSum += t.amount;
         });
@@ -3693,7 +3724,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function renderHomeExtras() {
         var top = $("topOutCard"), recent = $("recentCard");
         if (!top || !recent) return;
-        var outs = txs.filter(function (t) { return t.type === "out" && sameMonth(t.date, viewMonth); })
+        var outs = txs.filter(function (t) { return t.type === "out" && !isDebtFlowTx(t) && sameMonth(t.date, viewMonth); })
           .sort(function (a, b) { return b.amount - a.amount; }).slice(0, 3);
         top.innerHTML = outs.length
           ? '<div class="tx-list">' + outs.map(function (t) { return txRowHtml(t, true); }).join("") + '</div>'
@@ -3727,6 +3758,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           months.push({ date: d, out: 0, inSum: 0 });
         }
         txs.forEach(function (t) {
+          if (isDebtFlowTx(t)) return;
           months.forEach(function (m) {
             if (!sameMonth(t.date, m.date)) return;
             if (t.type === "out") m.out += t.amount; else m.inSum += t.amount;
@@ -3752,7 +3784,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           weeks.push({ start: wStart, end: new Date(wStart.getFullYear(), wStart.getMonth(), wStart.getDate() + 7), inSum: 0, out: 0 });
         }
         txs.forEach(function (t) {
-          if (!t.date) return;
+          if (!t.date || isDebtFlowTx(t)) return;
           var td = new Date(t.date + "T00:00:00");
           weeks.forEach(function (w) {
             if (td < w.start || td >= w.end) return;
@@ -3807,12 +3839,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
            Kategori pemasukan selalu hijau (beda corak tiap kategori),
            kategori pengeluaran warna lain selain hijau. Kunci data
            memakai jenis + nama, jadi kategori bernama sama di kedua
-           jenis (mis. Piutang/Utang) tetap terpisah. Persen tiap
+           jenis (mis. Lainnya) tetap terpisah. Persen tiap
            kategori dihitung dari gabungan masuk + keluar, sama
            dengan besar potongan donatnya. */
         var byCat = {}, mIn = 0, mOut = 0;
         txs.forEach(function (t) {
-          if (!sameMonth(t.date, viewMonth)) return;
+          if (!sameMonth(t.date, viewMonth) || isDebtFlowTx(t)) return;
           var key = t.type + "|" + t.category;
           if (!byCat[key]) byCat[key] = { name: t.category, type: t.type, val: 0 };
           byCat[key].val += t.amount;
@@ -4978,15 +5010,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
 
       /* ---------- utang/piutang otomatis mengubah saldo ----------
-         Logikanya mengikuti aliran uangnya:
+         Logikanya mengikuti aliran uang kasnya:
          - Piutang baru (meminjamkan): saldo berkurang, tercatat
-           pengeluaran kategori Piutang, "Piutang Ke [nama]".
-         - Piutang dibayar: saldo bertambah, pemasukan kategori
-           Piutang, "Pembayaran Piutang Dari [nama]".
-         - Utang baru (menerima pinjaman): saldo bertambah, pemasukan
-           kategori Utang, "Utang Dari [nama]".
-         - Bayar utang: saldo berkurang, pengeluaran kategori Utang,
-           "Bayar Utang Ke [nama]".
+           keluar kategori Piutang, "Piutang Ke [nama]".
+         - Piutang dibayar: saldo bertambah, tercatat masuk
+           kategori Piutang, "Pembayaran Piutang Dari [nama]".
+         - Utang baru (menerima pinjaman): saldo bertambah, tercatat
+           masuk kategori Utang, "Utang Dari [nama]".
+         - Bayar utang: saldo berkurang, tercatat keluar kategori
+           Utang, "Bayar Utang Ke [nama]".
+         Arus pokok itu perpindahan uang, bukan pemasukan/
+         pengeluaran laporan, jadi hitungan laporan mengecualikannya
+         (lihat isDebtFlowTx) walau saldo dan Riwayat tetap
+         mengikutinya.
          Catatan otomatis itu ditandai penanda kaitan di baris kedua
          detail-nya ("[utang-piutang:<id>:<peran>]") supaya ikut
          tersinkron ke awan lewat kolom detail yang sudah ada, tanpa
@@ -5090,9 +5126,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             ? "Saldo catatan ini otomatis. Mengubah jumlah atau sudah dibayar akan menyesuaikan saldo lewat catatan penyesuaian di Riwayat."
             : "Catatan lama ini dibuat sebelum saldo otomatis, jadi mengubahnya tidak mengubah saldo. Pembayaran baru tetap tercatat di Riwayat dan mengubah saldo.";
         } else if (debtKind === "piutang") {
-          hint.textContent = "Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat sebagai pengeluaran kategori Piutang. Saat dibayar kembali, saldo bertambah lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.";
+          hint.textContent = "Piutang: kamu meminjamkan uang, jadi saldo berkurang sebesar jumlahnya dan tercatat di Riwayat kategori Piutang — bukan pengeluaran, jadi tidak masuk hitungan Pengeluaran bulan ini. Saat dibayar kembali, saldo bertambah lagi, juga bukan pemasukan baru. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.";
         } else {
-          hint.textContent = "Utang: kamu menerima pinjaman, jadi saldo bertambah sebesar jumlahnya dan tercatat di Riwayat sebagai pemasukan kategori Utang. Saat kamu membayarnya, saldo berkurang lagi. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.";
+          hint.textContent = "Utang: kamu menerima pinjaman, jadi saldo bertambah sebesar jumlahnya dan tercatat di Riwayat kategori Utang — bukan pemasukan, jadi tidak masuk hitungan Pemasukan bulan ini. Saat kamu membayarnya, saldo berkurang lagi, juga bukan pengeluaran. Kalau sebagian sudah dibayar, isi Sudah Dibayar — pembayaran itu juga tercatat.";
         }
       }
       function updateDebtDeleteHint(d) {
@@ -5310,8 +5346,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         debtPayingId = d.id;
         $("debtPayName").textContent = d.name;
         $("debtPayHint").textContent = d.kind === "piutang"
-          ? "Uang yang diterima akan menambah saldo dan tercatat di Riwayat sebagai pemasukan kategori Piutang."
-          : "Uang yang dibayar akan mengurangi saldo dan tercatat di Riwayat sebagai pengeluaran kategori Utang.";
+          ? "Uang yang diterima akan menambah saldo dan tercatat di Riwayat kategori Piutang — bukan pemasukan baru, jadi tidak menambah Pemasukan bulan ini."
+          : "Uang yang dibayar akan mengurangi saldo dan tercatat di Riwayat kategori Utang — bukan pengeluaran, jadi tidak menambah Pengeluaran bulan ini.";
         $("debtPaySisa").textContent = "Sisa " + money(debtRemaining(d));
         $("btnDebtLunas").textContent = "Lunas · " + money(debtRemaining(d));
         $("dpAmount").value = "";
